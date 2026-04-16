@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Accommodation Listings | Unified Support</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="https://img.icons8.com/?size=100&id=wKwdkAJsCGev&format=png&color=000000">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <style>
+    /* ---------- THEME VARIABLES ---------- */
+    :root {
+      --primary: #4f46e5;
+      --accent: #ec4899;
+      --gradient: linear-gradient(135deg, var(--primary), var(--accent));
+
+      --bg-body: #ffffff;
+      --bg-card: rgba(255, 255, 255, 0.85);
+      /* Glass effect */
+      --bg-glass: rgba(255, 255, 255, 0.9);
+
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: 1px solid rgba(0, 0, 0, 0.08);
+
+      --radius: 20px;
+      --shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.08);
+      --font: 'Outfit', sans-serif;
+    }
+
+
+    /* ---------- RESET & BASE ---------- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding-bottom: 0;
+    }
+
+    /* ---------- LAYOUT ---------- */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 5vw;
+    }
+
+    /* ---------- HEADER ---------- */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: var(--border);
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .page-title h1 {
+      font-size: 2rem;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 700;
+    }
+
+    .page-title p {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: var(--gradient);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
+      transition: 0.3s;
+      text-decoration: none;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(236, 72, 153, 0.4);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--text-muted);
+      color: var(--text-muted);
+      padding: 10px 20px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(79, 70, 229, 0.05);
+    }
+
+    /* ---------- GRID LAYOUT ---------- */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 25px;
+      margin-bottom: 40px;
+      align-items: start; /* Ensures all cards start at the same top position */
+      max-height: 80vh;    /* scrollable area */
+      overflow-y: auto;
+      padding-right: 6px;  /* breathing room for scrollbar */
+      scrollbar-width: thin;
+      scrollbar-color: var(--primary) transparent;
+    }
+    .grid::-webkit-scrollbar { width: 6px; }
+    .grid::-webkit-scrollbar-track { background: transparent; }
+    .grid::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; opacity: 0.5; }
+
+    /* Card Styles */
+    .card {
+      margin: 0;
+      align-self: start;
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .card-img-wrapper {
+      position: relative;
+      height: 220px;
+      overflow: hidden;
+    }
+
+    .card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .card:hover .card-img {
+      transform: scale(1.05);
+    }
+
+    .card-body {
+      padding: 24px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .card-location {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Badges */
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      background: rgba(79, 70, 229, 0.1);
+      color: var(--primary);
+    }
+
+    .tag.feature {
+      background: rgba(236, 72, 153, 0.1);
+      color: var(--accent);
+    }
+
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-actions {
+      margin-top: auto;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-sm {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      flex: 1;
+      transition: 0.2s;
+    }
+
+    .btn-action {
+      background: var(--text-main);
+      color: var(--bg-body);
+    }
+
+    .btn-action:hover {
+      opacity: 0.9;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-body);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* ---------- MODAL ---------- */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .modal.show {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-box {
+      background: var(--bg-glass);
+      width: 90%;
+      max-width: 500px;
+      padding: 30px;
+      border-radius: 24px;
+      border: var(--border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+      transform: scale(0.9);
+      transition: transform 0.3s;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal.show .modal-box {
+      transform: scale(1);
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      background: rgba(255, 255, 255, 0.5);
+      font-family: var(--font);
+      transition: 0.3s;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      outline: none;
+      background: #fff;
+    }
+
+    /* ---------- ALERTS & LOADING ---------- */
+    .alert {
+      padding: 12px;
+      border-radius: 12px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .alert-success {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .alert-error {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .loading-state {
+      text-align: center;
+      padding: 60px;
+      color: var(--text-muted);
+    }
+
+    .spinner {
+      font-size: 2rem;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    /* ---------- NAV BACK BUTTON ---------- */
+    .nav-back {
+      position: absolute;
+      top: 20px;
+      left: 5vw;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .nav-back:hover {
+      color: var(--primary);
+    }
+
+
+    /* ========== MOBILE RESPONSIVE STYLES ========== */
+    @media (max-width: 1024px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+      }
+
+      .filters-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 15px 4vw;
+      }
+
+      .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+        padding-bottom: 15px;
+        margin-bottom: 25px;
+      }
+
+      .page-title h1 {
+        font-size: 1.6rem;
+      }
+
+      .page-title p {
+        font-size: 0.9rem;
+      }
+
+      .nav-back {
+        position: relative;
+        top: 0;
+        left: 0;
+        margin-bottom: 15px;
+        font-size: 0.9rem;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .listings-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+      }
+      .card {
+        border-radius: 16px;
+      }
+
+      .card-img-wrapper {
+        height: 200px;
+      }
+
+      .card-body {
+        padding: 20px;
+      }
+
+      .card-title {
+        font-size: 1.15rem;
+      }
+
+      .card-location {
+        font-size: 0.85rem;
+      }
+
+      .card-desc {
+        font-size: 0.85rem;
+        -webkit-line-clamp: 4;
+        line-clamp: 4;
+      }
+
+      .btn-primary {
+        padding: 10px 20px;
+        font-size: 0.9rem;
+      }
+
+      .btn-ghost {
+        padding: 8px 16px;
+        font-size: 0.85rem;
+      }
+
+      .btn-sm {
+        padding: 10px 16px;
+        font-size: 0.85rem;
+      }
+
+      .filters-section {
+        padding: 18px;
+        margin-bottom: 25px;
+        border-radius: 16px;
+      }
+
+      .filters-grid {
+        gap: 12px;
+      }
+
+      .filter-group label {
+        font-size: 0.85rem;
+      }
+
+      .filter-group input,
+      .filter-group select {
+        padding: 10px;
+        font-size: 0.9rem;
+      }
+
+      .modal-box {
+        width: 95%;
+        max-width: 450px;
+        padding: 25px;
+        border-radius: 20px;
+      }
+
+      .form-group label {
+        font-size: 0.85rem;
+      }
+
+      input,
+      textarea {
+        padding: 11px;
+        font-size: 0.9rem;
+        border-radius: 10px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 12px 3vw;
+      }
+
+      .page-title h1 {
+        font-size: 1.4rem;
+      }
+
+      .page-title p {
+        font-size: 0.85rem;
+      }
+
+      .card-img-wrapper {
+        height: 180px;
+      }
+
+      .card-body {
+        padding: 16px;
+      }
+
+      .card-title {
+        font-size: 1.05rem;
+      }
+
+      .card-location,
+      .card-desc {
+        font-size: 0.8rem;
+      }
+
+      .tag {
+        font-size: 0.7rem;
+        padding: 4px 8px;
+      }
+
+      .btn-primary {
+        padding: 9px 18px;
+        font-size: 0.85rem;
+      }
+
+      .btn-ghost {
+        padding: 7px 14px;
+        font-size: 0.8rem;
+      }
+
+      .btn-sm {
+        padding: 9px 14px;
+        font-size: 0.8rem;
+      }
+
+      .card-actions {
+        gap: 8px;
+      }
+
+      .filters-section {
+        padding: 15px;
+      }
+
+      .filters-section h3 {
+        font-size: 1.1rem;
+        margin-bottom: 15px;
+      }
+
+      .modal-box {
+        width: 98%;
+        padding: 20px;
+      }
+
+      .modal-box h3 {
+        font-size: 1.2rem;
+      }
+
+      input,
+      textarea {
+        padding: 10px;
+        font-size: 0.85rem;
+      }
+    }
+
+    /* Image Viewer Styles */
+    #imageViewer.modal {
+      background: rgba(0, 0, 0, 0.95);
+      z-index: 3000;
+    }
+
+    .viewer-content {
+      position: relative;
+      width: 90%;
+      height: 90%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .viewer-img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 4px;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .viewer-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.3s;
+      z-index: 10;
+    }
+
+    .viewer-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-prev {
+      left: 20px;
+    }
+
+    .btn-next {
+      right: 20px;
+    }
+
+    .viewer-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: none;
+      border: none;
+      color: white;
+      font-size: 2rem;
+      cursor: pointer;
+      z-index: 20;
+    }
+
+    .viewer-counter {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: white;
+      font-size: 0.9rem;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 5px 15px;
+      border-radius: 20px;
+    }
+  </style>
+  <link rel="stylesheet" href="shared.css">
+</head>
+
+<body>
+
+  <header class="header">
+    <div class="brand">
+      <a href="index.html" style="display:flex; align-items:center; gap:12px;">
+        <img src="/assets/logo.png" alt="SDA NDIS Logo" class="brand-logo">
+        <h1>SDA & NDIS</h1>
+      </a>
+    </div>
+    <nav class="nav-links">
+      <a href="faq.html"
+        style="font-family:var(--nav-font); font-weight:500; font-size:0.92rem; color:var(--text-main); padding:8px 12px; border-radius:8px; border:1px solid transparent; transition:0.3s;"
+        onmouseover="this.style.background='rgba(26,100,150,0.05)'; this.style.color='var(--primary)'"
+        onmouseout="this.style.background='transparent'; this.style.color='var(--text-main)'">FAQ</a>
+    </nav>
+    <div class="header-actions">
+      <!-- Post Your AD button -->
+      <a href="/postpage/accommodationpost.html" id="postAdBtn" class="post-ad-btn">
+        <i class="fa-solid fa-plus"></i> Post Your AD
+      </a>
+      <!-- user badge (hidden by default) -->
+      <div class="user-badge" id="userBadge" style="display: none;">
+        <i class="fa-solid fa-user"></i>
+        <span id="userName"></span>
+      </div>
+      <!-- login button for guests -->
+      <a href="login.html" id="loginBtn" class="user-badge" style="display:none; text-decoration:none;">
+        <i class="fa-solid fa-right-to-bracket"></i> Login
+      </a>
+      <!-- logout button (hidden by default, shown when user logged in) -->
+      <button id="logoutBtn" class="logout-btn" title="Logout" style="display:none" onclick="logout()">
+        <i class="fa-solid fa-right-from-bracket"></i>
+      </button>
+      <!-- theme toggle -->
+      <div class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">
+        <i class="fa-solid fa-moon"></i>
+      </div>
+      <!-- mobile menu button -->
+      <div class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Open mobile menu">
+        <i class="fa-solid fa-bars"></i>
+      </div>
+    </div>
+  </header>
+  <div id="mobileMenu" class="mobile-menu">
+    <div class="mobile-links">
+      <div class="mobile-group-title">Help</div>
+      <a href="faq.html"><i class="fa-solid fa-circle-question"></i> FAQ</a>
+    </div>
+  </div>
+  <div class="layout-wrapper">
+    <div class="container" style="padding-top:20px;">
+
+
+
+      <header class="page-header" style="margin-top: 20px;">
+        <div class="page-title">
+          <h1><i class="fa-solid fa-house-chimney" style="color:var(--primary); margin-right:10px;"></i> Accommodation
+          </h1>
+          <p>Find SDA, SIL & accessible homes tailored to your needs.</p>
+        </div>
+        <div style="display:flex; gap:12px;">
+          <button id="refreshBtn" class="btn-ghost"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+          <a href="/postpage/accommodationpost.html" class="btn-primary"><i class="fa-solid fa-plus"></i> Post
+            Property</a>
+        </div>
+      </header>
+
+      <!-- Search and Filter Section -->
+      <div class="filters-section"
+        style="background: var(--bg-glass); backdrop-filter: blur(12px); border: var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 30px; box-shadow: var(--shadow);">
+        <h3 style="margin-bottom: 20px; font-size: 1.25rem; font-weight: 600; color: var(--text-main);">Search & Filter
+          Listings</h3>
+        <div class="filters-grid"
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: end;">
+          <div class="filter-group">
+            <label for="searchInput"
+              style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Search</label>
+            <input type="text" id="searchInput" placeholder="Search title, location, description..."
+              style="width: 100%; padding: 12px; border-radius: 12px; border: var(--border); background: var(--bg-glass); color: var(--text-main); font-family: var(--font); transition: 0.3s;">
+          </div>
+          <div class="filter-group">
+            <label for="locationFilter"
+              style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Location</label>
+            <input type="text" id="locationFilter" placeholder="e.g., Sydney, Melbourne..."
+              style="width: 100%; padding: 12px; border-radius: 12px; border: var(--border); background: var(--bg-glass); color: var(--text-main); font-family: var(--font); transition: 0.3s;">
+          </div>
+          <div class="filter-group">
+            <label for="stateFilter"
+              style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">State</label>
+            <select id="stateFilter"
+              style="width: 100%; padding: 12px; border-radius: 12px; border: var(--border); background: var(--bg-glass); color: var(--text-main); font-family: var(--font); transition: 0.3s;">
+              <option value="">All States</option>
+              <option value="ACT">Australian Capital Territory (ACT)</option>
+              <option value="NSW">New South Wales (NSW)</option>
+              <option value="NT">Northern Territory (NT)</option>
+              <option value="QLD">Queensland (QLD)</option>
+              <option value="SA">South Australia (SA)</option>
+              <option value="TAS">Tasmania (TAS)</option>
+              <option value="VIC">Victoria (VIC)</option>
+              <option value="WA">Western Australia (WA)</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="designCategoryFilter"
+              style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Design
+              Category</label>
+            <select id="designCategoryFilter"
+              style="width: 100%; padding: 12px; border-radius: 12px; border: var(--border); background: var(--bg-glass); color: var(--text-main); font-family: var(--font); transition: 0.3s;">
+              <option value="">All Categories</option>
+              <option value="Improved Livability">Improved Livability</option>
+              <option value="Fully Accessible">Fully Accessible</option>
+              <option value="High Physical Support">High Physical Support</option>
+              <option value="Robust">Robust</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="silFilter"
+              style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">SIL
+              Available</label>
+            <select id="silFilter"
+              style="width: 100%; padding: 12px; border-radius: 12px; border: var(--border); background: var(--bg-glass); color: var(--text-main); font-family: var(--font); transition: 0.3s;">
+              <option value="">Any</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <div class="filter-group" style="display: flex; gap: 8px; align-items: end;">
+            <button id="applyFilters" class="btn-primary" style="flex: 1; padding: 12px 16px; font-size: 0.9rem;">Apply
+              Filters</button>
+            <button id="clearFilters" class="btn-ghost" style="padding: 12px 16px; font-size: 0.9rem;">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="loadingState" class="loading-state">
+        <i class="fa-solid fa-circle-notch fa-spin spinner"></i>
+        <p>Searching for suitable homes...</p>
+      </div>
+
+      <div id="emptyState" class="loading-state" style="display:none">
+        <i class="fa-solid fa-folder-open" style="font-size:3rem; margin-bottom:15px; opacity:0.3"></i>
+        <h3>No Properties Found</h3>
+        <p>Be the first to list an accommodation option!</p>
+        <br>
+        <a href="/postpage/accommodationpost.html" class="btn-primary">Post a Listing</a>
+      </div>
+
+      <div id="grid" class="grid"></div>
+
+    </div>
+
+    <div id="modal" class="modal">
+      <div class="modal-box">
+        <h3 style="margin-bottom:5px; font-size:1.4rem;">Express Interest</h3>
+        <p id="modalTitle" style="color:var(--text-muted); font-size:0.9rem; margin-bottom:20px;">Loading property...
+        </p>
+
+        <div class="form-group">
+          <label>Your Name</label>
+          <input id="i_name" placeholder="Full Name" />
+        </div>
+
+        <div class="form-group">
+          <label>Contact Email</label>
+          <input id="i_email" type="email" placeholder="email@example.com" />
+        </div>
+
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input id="i_phone" type="tel" placeholder="0400 000 000" />
+        </div>
+
+        <div class="form-group">
+          <label>Message (Optional)</label>
+          <textarea id="i_message" rows="3" placeholder="I am interested in this property..."></textarea>
+        </div>
+
+        <div id="modalStatus"></div>
+
+        <div style="display:flex; gap:10px; margin-top:20px;">
+          <button id="sendInterest" class="btn-primary" style="flex:1; justify-content:center;">Send Interest</button>
+          <button id="closeModal" class="btn-ghost" style="flex:1; text-align:center;">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="detailsModal" class="modal">
+      <div class="modal-box" style="max-width: 700px; display:flex; flex-direction:column; max-height:90vh;">
+        <div id="detailsContent" style="overflow-y:auto; flex:1;"></div>
+        <div style="margin-top:20px; text-align:right; flex-shrink:0;">
+          <button id="closeDetailsModal" class="btn-ghost">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full Image Viewer Modal -->
+    <div id="imageViewer" class="modal">
+      <button class="viewer-close" onclick="closeImageViewer()"><i class="fa-solid fa-xmark"></i></button>
+      <div class="viewer-content">
+        <button class="viewer-btn btn-prev" onclick="prevImage()"><i class="fa-solid fa-chevron-left"></i></button>
+        <img id="viewerImg" class="viewer-img" src="" alt="Full preview">
+        <button class="viewer-btn btn-next" onclick="nextImage()"><i class="fa-solid fa-chevron-right"></i></button>
+        <div id="viewerCounter" class="viewer-counter"></div>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE = "/accommodation";
+      let currentPostId = null;
+
+      // Load Posts
+      async function loadPublicPosts(filters = {}) {
+        const loading = document.getElementById("loadingState");
+        const empty = document.getElementById("emptyState");
+        const grid = document.getElementById("grid");
+
+        loading.style.display = "block";
+        empty.style.display = "none";
+        grid.innerHTML = "";
+
+        try {
+          // Build query string from filters
+          const params = new URLSearchParams();
+          if (filters.search) params.append('search', filters.search);
+          if (filters.location) params.append('location', filters.location);
+          if (filters.state) params.append('state', filters.state);
+          if (filters.designCategory) params.append('designCategory', filters.designCategory);
+          if (filters.silAvailability) params.append('silAvailability', filters.silAvailability);
+
+          const queryString = params.toString();
+          const url = `${API_BASE}/public${queryString ? '?' + queryString : ''}`;
+
+          const res = await fetch(url);
+          const data = await res.json();
+
+          loading.style.display = "none";
+
+          if (!data.success || !data.data || data.data.length === 0) {
+            empty.style.display = "block";
+            return;
+          }
+
+          // GSAP Animation for cards
+          const posts = data.data;
+          posts.forEach((post, index) => {
+            const card = document.createElement("div");
+            card.className = "card";
+
+            // Handle Image
+            const imgUrl = (post.photos && post.photos.length > 0) ? post.photos[0] : null;
+            const imgHtml = imgUrl
+              ? `<div class="card-img-wrapper"><img src="${imgUrl}" class="card-img" alt="Property"></div>`
+              : `<div class="card-img-wrapper" style="background:var(--gradient); display:flex; align-items:center; justify-content:center; color:white;"><i class="fa-solid fa-image fa-2x"></i></div>`;
+
+            // Handle Tags
+            let tagsHtml = `<span class="tag">${escapeHtml(post.designCategory || "SDA")}</span>`;
+            if (post.silAvailability === "Yes") tagsHtml += `<span class="tag feature">SIL Available</span>`;
+
+            // Accessibility features (show max 2)
+            if (post.accessibilityFeatures && post.accessibilityFeatures.length > 0) {
+              post.accessibilityFeatures.slice(0, 2).forEach(f => {
+                tagsHtml += `<span class="tag" style="background:rgba(16, 185, 129, 0.1); color:#10b981;">${escapeHtml(f)}</span>`;
+              });
+            }
+
+            card.innerHTML = `
+        ${imgHtml}
+        <div class="card-body">
+          <div class="card-title">${escapeHtml(post.title || "Untitled Property")}</div>
+          <div class="card-location"><i class="fa-solid fa-location-dot"></i> ${escapeHtml(post.location || "Location unavailable")}${post.state ? ` <span style="font-size:0.75rem;background:rgba(79,70,229,0.1);color:var(--primary);padding:2px 7px;border-radius:10px;margin-left:4px;font-weight:600;">${escapeHtml(post.state)}</span>` : ""}</div>
+          <div class="tags">${tagsHtml}</div>
+          <div class="card-desc">${escapeHtml(post.description || "No description provided.")}</div>
+          
+          <div class="card-actions">
+            <button class="btn-sm btn-action" onclick='openInterestModal("${post._id}", "${escapeHtml(post.title)}")'>
+              I'm Interested
+            </button>
+            <a class="btn-sm btn-outline" href="/property-detail.html?id=${post._id}" target="_blank" rel="noopener"
+               style="text-align:center; text-decoration:none;">
+              <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.75rem;"></i> Details
+            </a>
+          </div>
+        </div>
+      `;
+            grid.appendChild(card);
+
+            // Store post data in element for easy retrieval if needed
+            card.dataset.post = JSON.stringify(post);
+          });
+
+          // Animate entries
+          gsap.from(".card", {
+            y: 20, opacity: 0, duration: 0.5, stagger: 0.05, ease: "power2.out"
+          });
+
+        } catch (err) {
+          console.error(err);
+          loading.style.display = "none";
+          grid.innerHTML = `<div class="alert alert-error">Failed to load listings. Please try again later.</div>`;
+        }
+      }
+
+      // Modal Logic
+      function openInterestModal(id, title) {
+        currentPostId = id;
+        document.getElementById("modalTitle").innerText = title;
+
+        // Reset Form
+        document.getElementById("modalStatus").innerHTML = "";
+        document.getElementById("i_message").value = "";
+
+        // Show Modal
+        const modal = document.getElementById("modal");
+        modal.classList.add("show");
+        gsap.from(".modal-box", { scale: 0.9, opacity: 0, duration: 0.3 });
+      }
+
+      document.getElementById("closeModal").addEventListener("click", () => {
+        document.getElementById("modal").classList.remove("show");
+      });
+
+      // Send Interest Logic
+      document.getElementById("sendInterest").addEventListener("click", async () => {
+        const btn = document.getElementById("sendInterest");
+        const status = document.getElementById("modalStatus");
+
+        const name = document.getElementById("i_name").value.trim();
+        const email = document.getElementById("i_email").value.trim();
+        const phone = document.getElementById("i_phone").value.trim();
+        const message = document.getElementById("i_message").value.trim();
+
+        if (!name || (!email && !phone)) {
+          status.innerHTML = `<div class="alert alert-error">Please enter Name and Email/Phone.</div>`;
+          return;
+        }
+
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Sending...`;
+        btn.disabled = true;
+
+        try {
+          const res = await fetch(`${API_BASE}/${currentPostId}/interest`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, email, phone, message })
+          });
+          const data = await res.json();
+
+          if (data.success) {
+            status.innerHTML = `<div class="alert alert-success"><i class="fa-solid fa-check"></i> Interest Sent!</div>`;
+            setTimeout(() => {
+              document.getElementById("modal").classList.remove("show");
+              btn.disabled = false;
+              btn.innerText = "Send Interest";
+            }, 2000);
+          } else {
+            throw new Error(data.message);
+          }
+        } catch (e) {
+          status.innerHTML = `<div class="alert alert-error">Error: ${e.message}</div>`;
+          btn.disabled = false;
+          btn.innerText = "Send Interest";
+        }
+      });
+
+      // Details Modal Logic
+      function showDetails(id) {
+        const card = document.querySelector(`.card button[onclick='showDetails("${id}")']`).closest('.card');
+        if (!card) return;
+
+        const post = JSON.parse(card.dataset.post);
+
+        const detailsModal = document.getElementById("detailsModal");
+        const content = document.getElementById("detailsContent");
+
+        // Build photos HTML
+        let photosHtml = '';
+        if (post.photos && post.photos.length > 0) {
+          photosHtml = `<div class="thumbs" style="display:flex; gap:10px; overflow-x:auto; padding-bottom:10px; margin-bottom:15px;">
+          ${post.photos.map((url, idx) => `<img src="${url}" onclick='openImageViewer(${JSON.stringify(post.photos)}, ${idx})' style="height:150px; border-radius:10px; object-fit:cover; cursor:pointer; transition:0.3s;" class="thumb-img">`).join('')}
+        </div>`;
+        }
+
+        // Build features HTML
+        let featuresHtml = '';
+        if (post.accessibilityFeatures && post.accessibilityFeatures.length > 0) {
+          featuresHtml = `<div style="margin-bottom:15px;"><strong>Accessibility Features:</strong><br>
+          <div class="tags" style="margin-top:5px;">
+            ${post.accessibilityFeatures.map(f => `<span class="tag" style="background:rgba(16, 185, 129, 0.1); color:#10b981;">${escapeHtml(f)}</span>`).join('')}
+          </div>
+        </div>`;
+        }
+
+        content.innerHTML = `
+        <h2 style="margin-bottom:5px;">${escapeHtml(post.title)}</h2>
+        <div style="color:var(--text-muted); margin-bottom:15px;"><i class="fa-solid fa-location-dot"></i> ${escapeHtml(post.location)}${post.state ? ` &bull; <strong>${escapeHtml(post.state)}</strong>` : ""}</div>
+        
+        ${photosHtml}
+        
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:15px;">
+           <span class="tag">${escapeHtml(post.designCategory || "SDA")}</span>
+           ${post.silAvailability === "Yes" ? `<span class="tag feature">SIL Available</span>` : ''}
+           <span class="tag">Funding: ${escapeHtml(post.fundingEligibility)}</span>
+        </div>
+
+        ${featuresHtml}
+
+        <div style="background:rgba(0,0,0,0.03); padding:15px; border-radius:10px; margin-bottom:15px;">
+          <strong>Description:</strong>
+          <p style="white-space: pre-wrap; margin-top:5px; color:var(--text-muted);">${escapeHtml(post.description)}</p>
+        </div>
+        
+        <div style="font-size:0.9rem; color:var(--text-muted);">
+           <strong>Available From:</strong> ${post.stayLength ? new Date(post.stayLength).toLocaleDateString() : 'Immediate'}
+        </div>
+      `;
+
+        detailsModal.classList.add("show");
+        gsap.from("#detailsModal .modal-box", { scale: 0.9, opacity: 0, duration: 0.3 });
+      }
+
+      document.getElementById("closeDetailsModal").addEventListener("click", () => {
+        document.getElementById("detailsModal").classList.remove("show");
+      });
+
+      // Image Viewer Functions
+      let currentPhotos = [];
+      let currentPhotoIndex = 0;
+
+      function openImageViewer(photos, index) {
+        currentPhotos = photos;
+        currentPhotoIndex = index;
+        updateViewer();
+        document.getElementById("imageViewer").classList.add("show");
+        gsap.from("#viewerImg", { scale: 0.8, opacity: 0, duration: 0.4, ease: "back.out(1.7)" });
+      }
+
+      function closeImageViewer() {
+        document.getElementById("imageViewer").classList.remove("show");
+      }
+
+      function updateViewer() {
+        const img = document.getElementById("viewerImg");
+        const counter = document.getElementById("viewerCounter");
+        img.src = currentPhotos[currentPhotoIndex];
+        counter.innerText = `${currentPhotoIndex + 1} / ${currentPhotos.length}`;
+      }
+
+      function nextImage() {
+        currentPhotoIndex = (currentPhotoIndex + 1) % currentPhotos.length;
+        updateViewer();
+      }
+
+      function prevImage() {
+        currentPhotoIndex = (currentPhotoIndex - 1 + currentPhotos.length) % currentPhotos.length;
+        updateViewer();
+      }
+
+      // Close on escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key === "Escape") {
+          closeImageViewer();
+          document.getElementById("detailsModal").classList.remove("show");
+          document.getElementById("modal").classList.remove("show");
+        }
+      });
+
+      // Helpers
+      function escapeHtml(text) {
+        if (!text) return "";
+        return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+      }
+
+      document.getElementById("refreshBtn").addEventListener("click", () => loadPublicPosts(getCurrentFilters()));
+
+      // Filter event listeners
+      document.getElementById("applyFilters").addEventListener("click", () => {
+        const filters = getCurrentFilters();
+        loadPublicPosts(filters);
+      });
+
+      document.getElementById("clearFilters").addEventListener("click", () => {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("locationFilter").value = "";
+        document.getElementById("stateFilter").value = "";
+        document.getElementById("designCategoryFilter").value = "";
+        document.getElementById("silFilter").value = "";
+        loadPublicPosts();
+      });
+
+      // Helper to get current filter values
+      function getCurrentFilters() {
+        return {
+          search: document.getElementById("searchInput").value.trim(),
+          location: document.getElementById("locationFilter").value.trim(),
+          state: document.getElementById("stateFilter").value,
+          designCategory: document.getElementById("designCategoryFilter").value,
+          silAvailability: document.getElementById("silFilter").value
+        };
+      }
+
+      // Init
+      loadPublicPosts();
+
+    </script>
+  </div>
+  </div>
+  <footer class="footer-enhanced">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="/assets/logo.png" alt="SDA NDIS Logo">
+        <p>Australia's trusted platform connecting participants with SDA housing, therapy, support workers and
+          employment opportunities.</p>
+        <p style="margin-top:12px; font-size:0.85rem;">
+          <i class="fa-solid fa-location-dot" style="margin-right:6px; color:rgba(255,255,255,0.6);"></i>Albert Road
+          Melbourne 3004
+        </p>
+        <p style="font-size:0.85rem; margin-top:6px;">
+          <i class="fa-solid fa-phone" style="margin-right:6px; color:rgba(255,255,255,0.6);"></i>
+          <a href="tel:+61370347651" style="color:rgba(255,255,255,0.8); text-decoration:none;">(+61) 3703 476 51</a>
+        </p>
+        <p style="font-size:0.85rem; margin-top:6px;">
+          <i class="fa-solid fa-envelope" style="margin-right:6px; color:rgba(255,255,255,0.6);"></i>
+          <a href="mailto:info@onsolve.com.au"
+            style="color:rgba(255,255,255,0.8); text-decoration:none;">info@onsolve.com.au</a>
+        </p>
+      </div>
+      <div class="footer-col">
+        <h5>Services</h5>
+        <a href="faq.html">FAQ</a>
+        <a href="/postpage/accommodationpost.html">Post Your AD</a>
+      </div>
+      <div class="footer-col">
+        <h5>Info</h5>
+        <a href="faq.html">Help Center</a>
+        <a href="login.html">Provider Login</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year"></span> OnSolve. Built for Accessibility.</span>
+      <span><a href="faq.html" style="color:rgba(255,255,255,0.7); text-decoration:none;">FAQ</a> | <a href="login.html"
+          style="color:rgba(255,255,255,0.7); text-decoration:none;">Login</a></span>
+    </div>
+  </footer>
+  <script>
+    // 1. Mobile Menu Toggle
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      menu.classList.toggle('active');
+      // Change icon based on state
+      const btnIcon = document.querySelector('.mobile-menu-btn i');
+      if (menu.classList.contains('active')) {
+        btnIcon.classList.remove('fa-bars');
+        btnIcon.classList.add('fa-xmark');
+      } else {
+        btnIcon.classList.remove('fa-xmark');
+        btnIcon.classList.add('fa-bars');
+      }
+    }
+    // 2. Theme Switcher (Light/Dark)
+    const toggle = document.getElementById('themeToggle');
+    const icon = toggle.querySelector('i');
+    // Check local storage for saved theme
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      icon.classList.replace('fa-moon', 'fa-sun');
+    }
+    toggle.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('theme', 'light');
+        icon.classList.replace('fa-sun', 'fa-moon');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem('theme', 'dark');
+        icon.classList.replace('fa-moon', 'fa-sun');
+      }
+    });
+    // 3. FAQ Logic
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        // Close others (optional)
+        document.querySelectorAll('.faq-item').forEach(i => {
+          if (i !== item) i.classList.remove('active');
+        });
+        item.classList.toggle('active');
+      });
+    });
+  </script>
+  <script>document.addEventListener("click", function (e) { const t = e.target.closest("a"); if (t && t.href && t.href.includes("/postpage/")) { if (!localStorage.getItem("token")) { e.preventDefault(); const r = encodeURIComponent(t.href); window.location.href = "login.html?redirect=" + r } } });</script>
+</body>
+
+</html>

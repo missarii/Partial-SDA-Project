@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin • Support Coordination Approval</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="exc/sup_style.css">
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Admin Panel</h1>
+        <p style="color:var(--muted); margin-top:8px; font-size:1.1rem;">
+          Review, approve, reject, or edit support coordination listings
+        </p>
+      </div>
+      <div class="user-info">
+        <i class="fas fa-user-shield" style="color:var(--primary);"></i>
+        <strong>Admin</strong>
+        <button id="logoutBtn" class="btn btn-ghost" style="padding:8px 16px; font-size:0.9rem;">
+          Back to Dashboard
+        </button>
+      </div>
+    </header>
+
+    <div class="controls">
+      <button id="refreshBtn" class="btn btn-primary">
+        Refresh List
+      </button>
+      <div style="margin-left:auto; font-size:1.1rem; color:var(--muted);">
+        Total Posts: <strong id="totalCount">0</strong>
+      </div>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">All Posts</button>
+      <button class="filter-btn" data-filter="pending">Pending Review</button>
+      <button class="filter-btn" data-filter="approved">Approved</button>
+      <button class="filter-btn" data-filter="rejected">Rejected</button>
+    </div>
+
+    <div id="postsContainer">
+      <div class="loading">
+        <i class="fas fa-spinner"></i><br><br>Loading posts...
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="editModal" class="modal"
+    style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:1000; align-items:center; justify-content:center;">
+    <div class="modal-box"
+      style="background:white; padding:30px; border-radius:15px; width:90%; max-width:500px; max-height:90vh; overflow-y:auto;">
+      <h2 style="margin-top:0;">Edit Post</h2>
+      <input type="hidden" id="editId">
+
+      <label style="display:block; margin-top:15px;">Name</label>
+      <input id="editName" type="text"
+        style="width:100%; padding:10px; margin-top:5px; border:1px solid #ccc; border-radius:5px;">
+
+      <label style="display:block; margin-top:15px;">Description</label>
+      <textarea id="editDesc" rows="5"
+        style="width:100%; padding:10px; margin-top:5px; border:1px solid #ccc; border-radius:5px;"></textarea>
+
+      <label style="display:block; margin-top:15px;">Current Photos</label>
+      <div id="editPhotos" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:5px;"></div>
+
+      <label style="display:block; margin-top:15px;">Upload New Photos</label>
+      <input id="editFiles" type="file" multiple accept="image/*" style="margin-top:5px;">
+
+      <div style="margin-top:20px; display:flex; gap:10px; justify-content:flex-end;">
+        <button id="cancelEdit" class="btn btn-ghost">Cancel</button>
+        <button id="saveEdit" class="btn btn-primary">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="exc/sup_script.js"></script>
+</body>
+
+</html>

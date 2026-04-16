@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin • Plan Management Approval</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="exc/pla_style.css">
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Plan Management Admin</h1>
+        <p style="color:var(--muted); margin-top:12px; font-size:1.1rem;">Review & approve NDIS Plan Managers</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:15px;">
+        <div
+          style="background:white; padding:10px 20px; border-radius:20px; border:1px solid var(--border); font-weight:600; font-size:1rem;">
+          <i class="fas fa-user-shield" style="color:var(--primary); margin-right:5px;"></i> admin@onsolve.au
+        </div>
+        <button id="refreshBtn" class="btn btn-primary">Refresh</button>
+        <button id="logoutBtn" class="btn btn-ghost" style="border:1px solid var(--muted);">Logout</button>
+      </div>
+    </header>
+
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="pending">Pending</button>
+      <button class="filter-btn" data-filter="approved">Approved</button>
+      <button class="filter-btn" data-filter="rejected">Rejected</button>
+    </div>
+
+    <div id="posts"></div>
+  </div>
+
+  <script src="exc/pla_script.js"></script>
+</body>
+
+</html>

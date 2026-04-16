@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Post Employment Opportunity • Unified Support</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="external/employmentpost_style.css">
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo"><i class="fa-solid fa-briefcase"></i></div>
+        <div class="page-title">
+          <h1>Employment Post Hub</h1>
+          <p>Post & Manage Your Employment Opportunities</p>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <a href="../index.html" class="btn-base btn-ghost" style="text-decoration:none;"><i
+            class="fa-solid fa-house"></i> Back to Home</a>
+        <div class="theme-toggle" id="themeToggle" title="Toggle Dark Mode"
+          style="cursor:pointer; font-size:1.2rem; width:40px; height:40px; display:grid; place-items:center; border-radius:50%; transition:0.3s; color:var(--text-main);">
+          <i class="fa-solid fa-moon"></i>
+        </div>
+        <div class="user-info" id="userInfo">
+          <i class="fa-solid fa-user" style="margin-right: 5px;"></i> <span id="userEmail">Loading...</span>
+        </div>
+      </div>
+    </header>
+
+    <script>
+      // Theme Toggle Logic
+      const themeToggle = document.getElementById('themeToggle');
+      const htmlElement = document.documentElement;
+
+      function setTheme(theme) {
+        htmlElement.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+        const icon = themeToggle.querySelector('i');
+        if (theme === 'dark') {
+          icon.classList.replace('fa-moon', 'fa-sun');
+        } else {
+          icon.classList.replace('fa-sun', 'fa-moon');
+        }
+      }
+
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      setTheme(savedTheme);
+
+      themeToggle.addEventListener('click', () => {
+        const currentTheme = htmlElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        setTheme(newTheme);
+      });
+    </script>
+    <div class="wrap">
+      <div class="card" id="formCard">
+        <h1 id="formTitle">Create Employment Post</h1>
+        <input id="employerName" placeholder="e.g., ABC Company" type="text" required />
+        <label for="registrationNumber">Registration Number (Optional)</label>
+        <input id="registrationNumber" placeholder="e.g., ABN 123456789" type="text" />
+        <label for="bio">Short Bio *</label>
+        <textarea id="bio" placeholder="Brief description of your company..." required></textarea>
+        <div class="row">
+          <div>
+            <label for="contactPhone">Contact Phone *</label>
+            <input id="contactPhone" placeholder="e.g., 0412 345 678" type="tel" required />
+          </div>
+          <div>
+            <label for="contactEmail">Contact Email *</label>
+            <input id="contactEmail" placeholder="e.g., jobs@abc.com" type="email" required />
+          </div>
+        </div>
+        <label for="location">Location *</label>
+        <input id="location" placeholder="Suburb, State" type="text" required />
+        <label for="postType">Post Type *</label>
+        <select id="postType">
+          <option>Job Listing</option>
+          <option>Training Program</option>
+        </select>
+        <div id="jobFields" style="display:block;">
+          <label for="jobTitle">Job Title *</label>
+          <input id="jobTitle" placeholder="e.g., Support Worker" type="text" />
+          <label for="industry">Industry *</label>
+          <input id="industry" placeholder="e.g., Disability Services" type="text" />
+          <label for="workType">Work Type *</label>
+          <select id="workType">
+            <option>Full Time</option>
+            <option>Part Time</option>
+          </select>
+          <label for="mode">Mode *</label>
+          <select id="mode">
+            <option>Online</option>
+            <option>Physical</option>
+            <option>Hybrid</option>
+          </select>
+          <label for="jobDescription">Short Description *</label>
+          <textarea id="jobDescription" placeholder="Brief job description..."></textarea>
+        </div>
+        <div id="programFields" style="display:none;">
+          <label for="programName">Program Name *</label>
+          <input id="programName" placeholder="e.g., Disability Training Workshop" type="text" />
+          <label for="startDateTime">Start Date & Time (Optional)</label>
+          <input id="startDateTime" type="datetime-local" />
+          <label for="videoUrl">Video URL (Optional)</label>
+          <input id="videoUrl" placeholder="e.g., https://youtube.com/video" type="text" />
+          <label for="programDescription">Brief Description *</label>
+          <textarea id="programDescription" placeholder="Describe the program..."></textarea>
+        </div>
+
+        <!-- Profile Photo -->
+        <label style="margin-top:15px" for="profilePhotoFile">Profile Photo / Main Logo (Optional)</label>
+        <input id="profilePhotoFile" type="file" accept="image/*" />
+        <div id="profilePhotoPreview" class="thumbs" style="margin-top:8px"></div>
+
+        <!-- Gallery Photos -->
+        <label style="margin-top:15px" for="photoFiles">Gallery Photos (Optional)</label>
+        <input id="photoFiles" type="file" accept="image/*" multiple />
+        <div id="photoPreview" class="thumbs" style="margin-top:8px"></div>
+
+        <div style="display:flex;gap:10px;margin-top:20px;align-items:center;flex-wrap:wrap">
+          <button id="createBtn" class="btn-base btn-primary"><i class="fa-solid fa-plus"></i> Create Post</button>
+          <button id="updateBtn" class="btn-base btn-ok" style="display:none"><i class="fa-solid fa-floppy-disk"></i>
+            Save Changes</button>
+          <button id="resetBtn" class="btn-base btn-ghost"><i class="fa-solid fa-rotate-left"></i> Reset Form</button>
+        </div>
+        <div id="status" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+          <h2 style="margin:0;"><i class="fa-solid fa-list-check" style="margin-right:5px; color: var(--primary);"></i>
+            My Posts</h2>
+          <button id="refreshBtn" class="btn-base btn-ghost" style="margin:0"><i class="fa-solid fa-rotate-right"></i>
+            Refresh</button>
+        </div>
+        <div style="margin-top:15px;display:flex;gap:8px; flex-wrap: wrap;">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="pending">Pending</button>
+          <button class="filter-btn" data-filter="approved">Approved</button>
+          <button class="filter-btn" data-filter="rejected">Rejected</button>
+        </div>
+        <div class="posts" id="postsList">
+          <div class="loading">
+            <div class="spinner"></div>
+            <div style="margin-top:10px">Loading your posts...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer>
+      Your posts will be reviewed by admin before appearing publicly. You can edit or delete your posts anytime.
+    </footer>
+  </div>
+  <script src="external/employmentpost_script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Property Details | Unified Support</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="https://img.icons8.com/?size=100&id=wKwdkAJsCGev&format=png&color=000000">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --accent: #ec4899;
+      --gradient: linear-gradient(135deg, var(--primary), var(--accent));
+      --bg-body: #f8fafc;
+      --bg-card: rgba(255, 255, 255, 0.95);
+      --bg-glass: rgba(255, 255, 255, 0.9);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: 1px solid rgba(0, 0, 0, 0.08);
+      --radius: 20px;
+      --shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.1);
+      --font: 'Outfit', sans-serif;
+    }
+    [data-theme="dark"] {
+      --bg-body: #071825;
+      --bg-card: rgba(10, 40, 65, 0.85);
+      --bg-glass: rgba(7, 24, 37, 0.92);
+      --text-main: #e8f4fd;
+      --text-muted: #90b8d4;
+      --border: 1px solid rgba(26, 100, 150, 0.3);
+      --shadow: 0 15px 40px -5px rgba(0, 0, 0, 0.5);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ===== TOP NAV BAR ===== */
+    .top-bar {
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: var(--border);
+      padding: 14px 5vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .top-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      border: var(--border);
+      color: var(--text-muted);
+      padding: 9px 18px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: var(--font);
+      transition: 0.25s;
+    }
+    .back-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(79, 70, 229, 0.05);
+    }
+    .page-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .theme-toggle {
+      cursor: pointer;
+      font-size: 1.15rem;
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      transition: 0.3s;
+      color: var(--text-muted);
+    }
+    .theme-toggle:hover { background: rgba(0, 0, 0, 0.05); color: var(--primary); }
+
+    /* ===== MAIN CONTAINER ===== */
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 40px 5vw 80px;
+    }
+
+    /* ===== HERO IMAGE GALLERY ===== */
+    .gallery-hero {
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 32px;
+      background: var(--bg-card);
+      border: var(--border);
+      box-shadow: var(--shadow);
+    }
+    .gallery-main {
+      position: relative;
+      height: 440px;
+      background: var(--gradient);
+      cursor: pointer;
+    }
+    .gallery-main img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .gallery-main .no-photo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 3.5rem;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .gallery-main .no-photo span {
+      font-size: 1rem;
+      font-weight: 500;
+    }
+    .gallery-count-badge {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      background: rgba(0, 0, 0, 0.55);
+      color: white;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .gallery-click-hint {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      background: rgba(0, 0, 0, 0.45);
+      color: rgba(255, 255, 255, 0.85);
+      padding: 5px 12px;
+      border-radius: 16px;
+      font-size: 0.8rem;
+      backdrop-filter: blur(4px);
+    }
+    .gallery-thumbs {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      background: var(--bg-card);
+      scrollbar-width: thin;
+      scrollbar-color: var(--primary) transparent;
+    }
+    .gallery-thumbs::-webkit-scrollbar { height: 4px; }
+    .gallery-thumbs::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+    .gallery-thumb {
+      flex-shrink: 0;
+      width: 90px;
+      height: 68px;
+      border-radius: 10px;
+      object-fit: cover;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: 0.2s;
+      opacity: 0.72;
+    }
+    .gallery-thumb:hover,
+    .gallery-thumb.active {
+      border-color: var(--primary);
+      opacity: 1;
+    }
+
+    /* ===== PROPERTY HEADER ===== */
+    .property-header {
+      margin-bottom: 28px;
+    }
+    .property-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      line-height: 1.25;
+    }
+    .property-location {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-bottom: 18px;
+    }
+    .property-location .state-badge {
+      background: rgba(79, 70, 229, 0.1);
+      color: var(--primary);
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 0;
+    }
+    .tag {
+      font-size: 0.8rem;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: 600;
+      background: rgba(79, 70, 229, 0.1);
+      color: var(--primary);
+    }
+    .tag.green { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+    .tag.pink { background: rgba(236, 72, 153, 0.1); color: var(--accent); }
+
+    /* ===== SECTIONS ===== */
+    .section-block {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+    .section-block h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-block h3 i { color: var(--primary); }
+
+    /* ===== DETAILS TABLE ===== */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: var(--border);
+      font-size: 0.95rem;
+      grid-column: span 1;
+    }
+    .info-row.full { grid-column: span 2; }
+    .info-row:last-child { border-bottom: none; }
+    .info-label { color: var(--text-muted); font-weight: 500; }
+    .info-value { font-weight: 600; color: var(--text-main); }
+    .info-value.yes { color: #10b981; }
+    .info-value.no { color: var(--text-muted); font-weight: 500; }
+
+    /* ===== DESCRIPTION ===== */
+    .description-text {
+      white-space: pre-wrap;
+      color: var(--text-muted);
+      font-size: 0.97rem;
+      line-height: 1.85;
+    }
+
+    /* ===== BACK TO LISTINGS CTA ===== */
+    .back-cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 30px;
+    }
+    .back-cta a {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--gradient);
+      color: white;
+      padding: 14px 32px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
+      transition: 0.3s;
+    }
+    .back-cta a:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(236, 72, 153, 0.45);
+    }
+
+    /* ===== IMAGE LIGHTBOX ===== */
+    #lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      z-index: 9000;
+      align-items: center;
+      justify-content: center;
+    }
+    #lightbox.open { display: flex; }
+    .lb-content {
+      position: relative;
+      width: 90%;
+      max-width: 900px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #lbImg {
+      max-width: 100%;
+      max-height: 86vh;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+    .lb-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.12);
+      color: white;
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      font-size: 1.3rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+    }
+    .lb-nav:hover { background: rgba(255, 255, 255, 0.28); }
+    #lbPrev { left: -66px; }
+    #lbNext { right: -66px; }
+    #lbClose {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      background: none;
+      border: none;
+      color: white;
+      font-size: 2.2rem;
+      cursor: pointer;
+      opacity: 0.7;
+      z-index: 10;
+      transition: 0.2s;
+    }
+    #lbClose:hover { opacity: 1; }
+    #lbCounter {
+      position: absolute;
+      bottom: -34px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 0.88rem;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 4px 14px;
+      border-radius: 20px;
+    }
+
+    /* ===== LOADING / ERROR ===== */
+    .page-loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 60vh;
+      gap: 16px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .page-loading i { font-size: 2.5rem; color: var(--primary); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 640px) {
+      .info-grid { grid-template-columns: 1fr; }
+      .info-row.full { grid-column: span 1; }
+    }
+    @media (max-width: 768px) {
+      .gallery-main { height: 280px; }
+      .property-title { font-size: 1.5rem; }
+      #lbPrev { left: 4px; }
+      #lbNext { right: 4px; }
+    }
+    @media (max-width: 480px) {
+      .gallery-main { height: 220px; }
+      .container { padding: 24px 4vw 60px; }
+      .property-title { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <a href="accommodation.html" class="back-btn">
+        <i class="fa-solid fa-arrow-left"></i> Back to Listings
+      </a>
+      <span class="page-label">Property Detail</span>
+    </div>
+    <div class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">
+      <i class="fa-solid fa-moon"></i>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="container">
+    <div class="page-loading" id="loadingState">
+      <i class="fa-solid fa-circle-notch fa-spin"></i>
+      <p>Loading property details...</p>
+    </div>
+    <div id="pageContent" style="display:none;"></div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div id="lightbox">
+    <button id="lbClose" title="Close (Esc)"><i class="fa-solid fa-xmark"></i></button>
+    <div class="lb-content">
+      <button class="lb-nav" id="lbPrev"><i class="fa-solid fa-chevron-left"></i></button>
+      <img id="lbImg" src="" alt="Property Photo">
+      <button class="lb-nav" id="lbNext"><i class="fa-solid fa-chevron-right"></i></button>
+      <div id="lbCounter"></div>
+    </div>
+  </div>
+
+  <script>
+    // ===== THEME =====
+    const themeToggle = document.getElementById('themeToggle');
+    function setTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('theme', t);
+      themeToggle.querySelector('i').className = t === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+    }
+    setTheme(localStorage.getItem('theme') || 'light');
+    themeToggle.addEventListener('click', () => {
+      setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    // ===== URL PARAMS =====
+    const postId = new URLSearchParams(location.search).get('id');
+
+    // ===== LIGHTBOX =====
+    let lbPhotos = [], lbIdx = 0;
+
+    function openLightbox(photos, idx) {
+      lbPhotos = photos;
+      lbIdx = idx;
+      updateLb();
+      document.getElementById('lightbox').classList.add('open');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+    function updateLb() {
+      if (!lbPhotos.length) return;
+      document.getElementById('lbImg').src = lbPhotos[lbIdx];
+      document.getElementById('lbCounter').textContent = `${lbIdx + 1} / ${lbPhotos.length}`;
+    }
+
+    document.getElementById('lbClose').onclick = closeLightbox;
+    document.getElementById('lbPrev').onclick = () => { lbIdx = (lbIdx - 1 + lbPhotos.length) % lbPhotos.length; updateLb(); };
+    document.getElementById('lbNext').onclick = () => { lbIdx = (lbIdx + 1) % lbPhotos.length; updateLb(); };
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') { lbIdx = (lbIdx - 1 + lbPhotos.length) % lbPhotos.length; updateLb(); }
+      if (e.key === 'ArrowRight') { lbIdx = (lbIdx + 1) % lbPhotos.length; updateLb(); }
+    });
+
+    // ===== ESCAPE HTML =====
+    function esc(s) {
+      if (!s) return '';
+      return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]);
+    }
+
+    // ===== LOAD PROPERTY =====
+    async function loadProperty() {
+      const loadEl = document.getElementById('loadingState');
+
+      if (!postId) {
+        loadEl.innerHTML = `
+          <i class="fa-solid fa-circle-exclamation" style="color:#ef4444;"></i>
+          <p>No property ID provided.</p>
+          <a href="accommodation.html" style="color:var(--primary); font-weight:600;">← Back to Listings</a>`;
+        return;
+      }
+
+      try {
+        const res = await fetch(`/accommodation/${postId}`);
+        const data = await res.json();
+
+        if (!data.success || !data.data) throw new Error('Not found');
+        const post = data.data;
+
+        document.title = `${post.title || 'Property'} | Unified Support`;
+
+        loadEl.style.display = 'none';
+        const content = document.getElementById('pageContent');
+        content.style.display = 'block';
+
+        const photos = post.photos || [];
+        const hasPhotos = photos.length > 0;
+        const photosJson = esc(JSON.stringify(photos));
+
+        // ---- Gallery ----
+        const galleryHtml = `
+          <div class="gallery-hero">
+            <div class="gallery-main" ${hasPhotos ? `onclick="openLightbox(${photosJson}, 0)" title="Click to view fullscreen"` : 'style="cursor:default;"'}>
+              ${hasPhotos
+                ? `<img id="galleryMainImg" src="${photos[0]}" alt="${esc(post.title)}">`
+                : `<div class="no-photo"><i class="fa-solid fa-image"></i><span>No photos uploaded</span></div>`
+              }
+              ${hasPhotos && photos.length > 1 ? `<div class="gallery-count-badge"><i class="fa-solid fa-images"></i> ${photos.length} photos</div>` : ''}
+              ${hasPhotos ? `<div class="gallery-click-hint"><i class="fa-solid fa-magnifying-glass-plus"></i> Click to enlarge</div>` : ''}
+            </div>
+            ${hasPhotos && photos.length > 1 ? `
+              <div class="gallery-thumbs">
+                ${photos.map((url, idx) => `
+                  <img src="${url}"
+                    class="gallery-thumb ${idx === 0 ? 'active' : ''}"
+                    data-idx="${idx}"
+                    alt="Photo ${idx + 1}"
+                    title="Photo ${idx + 1}">
+                `).join('')}
+              </div>` : ''}
+          </div>`;
+
+        // ---- Tags ----
+        let tagsHtml = `<span class="tag">${esc(post.designCategory || 'SDA')}</span>`;
+        if (post.silAvailability === 'Yes') tagsHtml += `<span class="tag pink"><i class="fa-solid fa-check" style="font-size:0.7rem;"></i> SIL Available</span>`;
+        if (post.respiteAvailability === 'Yes') tagsHtml += `<span class="tag green"><i class="fa-solid fa-check" style="font-size:0.7rem;"></i> Respite Available</span>`;
+        if (post.fundingEligibility) tagsHtml += `<span class="tag">${esc(post.fundingEligibility)}</span>`;
+
+        // ---- Accessibility features ----
+        const featuresHtml = (post.accessibilityFeatures && post.accessibilityFeatures.length)
+          ? `<div class="section-block">
+              <h3><i class="fa-solid fa-wheelchair"></i> Accessibility Features</h3>
+              <div class="tags">
+                ${post.accessibilityFeatures.map(f => `<span class="tag green"><i class="fa-solid fa-check" style="font-size:0.7rem;"></i> ${esc(f)}</span>`).join('')}
+              </div>
+            </div>`
+          : '';
+
+        // ---- Available from ----
+        const availFrom = post.stayLength
+          ? new Date(post.stayLength).toLocaleDateString('en-AU', { year: 'numeric', month: 'long', day: 'numeric' })
+          : 'Immediate';
+
+        // ---- Build full page ----
+        content.innerHTML = `
+          ${galleryHtml}
+
+          <div class="property-header">
+            <div class="property-title">${esc(post.title || 'Untitled Property')}</div>
+            <div class="property-location">
+              <i class="fa-solid fa-location-dot" style="color:var(--primary);"></i>
+              ${esc(post.location || 'Location not specified')}
+              ${post.state ? `<span class="state-badge">${esc(post.state)}</span>` : ''}
+            </div>
+            <div class="tags">${tagsHtml}</div>
+          </div>
+
+          <div class="section-block">
+            <h3><i class="fa-solid fa-circle-info"></i> Property Details</h3>
+            <div class="info-grid">
+              <div class="info-row">
+                <span class="info-label">Design Category</span>
+                <span class="info-value">${esc(post.designCategory || 'N/A')}</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Funding Eligibility</span>
+                <span class="info-value">${esc(post.fundingEligibility || 'N/A')}</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">SIL Available</span>
+                <span class="info-value ${post.silAvailability === 'Yes' ? 'yes' : 'no'}">${esc(post.silAvailability || 'No')}</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Short-Term / Respite</span>
+                <span class="info-value ${post.respiteAvailability === 'Yes' ? 'yes' : 'no'}">${esc(post.respiteAvailability || 'No')}</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Available From</span>
+                <span class="info-value">${availFrom}</span>
+              </div>
+              ${post.state ? `<div class="info-row">
+                <span class="info-label">State</span>
+                <span class="info-value">${esc(post.state)}</span>
+              </div>` : ''}
+            </div>
+          </div>
+
+          ${featuresHtml}
+
+          <div class="section-block">
+            <h3><i class="fa-solid fa-file-lines"></i> Description</h3>
+            <div class="description-text">${esc(post.description || 'No description provided.')}</div>
+          </div>
+
+          <div class="back-cta">
+            <a href="accommodation.html">
+              <i class="fa-solid fa-arrow-left"></i> Back to All Listings
+            </a>
+          </div>`;
+
+        // Attach thumb click events after innerHTML is set
+        if (hasPhotos) {
+          document.querySelectorAll('.gallery-thumb').forEach(thumb => {
+            thumb.addEventListener('click', () => {
+              const idx = parseInt(thumb.dataset.idx);
+              const mainImg = document.getElementById('galleryMainImg');
+              if (mainImg) mainImg.src = photos[idx];
+              document.querySelectorAll('.gallery-thumb').forEach((t, i) => t.classList.toggle('active', i === idx));
+            });
+          });
+        }
+
+      } catch (err) {
+        document.getElementById('loadingState').innerHTML = `
+          <i class="fa-solid fa-triangle-exclamation" style="color:#f59e0b;"></i>
+          <p>Could not load this property. It may no longer be available.</p>
+          <a href="accommodation.html" style="color:var(--primary); font-weight:600; margin-top:10px; display:inline-block;">← Back to Listings</a>`;
+      }
+    }
+
+    loadProperty();
+  </script>
+</body>
+</html>

@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Early Childhood Intervention | Unified Support</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="https://img.icons8.com/?size=100&id=wKwdkAJsCGev&format=png&color=000000">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --accent: #ec4899;
+      --gradient: linear-gradient(135deg, var(--primary), var(--accent));
+      --bg-body: #ffffff;
+      --bg-card: rgba(255, 255, 255, 0.88);
+      --bg-glass: rgba(255, 255, 255, 0.95);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: 1px solid rgba(0, 0, 0, 0.08);
+      --radius: 24px;
+      --shadow: 0 12px 45px -12px rgba(0, 0, 0, 0.1);
+      --font: 'Outfit', sans-serif;
+    }
+
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding-bottom: 80px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 5vw;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 36px;
+      padding-bottom: 24px;
+      border-bottom: var(--border);
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .page-title h1 {
+      font-size: 2rem;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 700;
+    }
+
+    .page-title p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      margin-top: 8px;
+    }
+
+    .btn-primary {
+      background: var(--gradient);
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 50px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 20px rgba(236, 72, 153, 0.35);
+      transition: all 0.3s;
+      text-decoration: none;
+      font-size: 1rem;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(236, 72, 153, 0.45);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1.5px solid var(--text-muted);
+      color: var(--text-muted);
+      padding: 12px 24px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: 500;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(79, 70, 229, 0.08);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 25px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: all 0.4s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-img-wrapper {
+      position: relative;
+      height: 240px;
+      overflow: hidden;
+      background: var(--gradient);
+    }
+
+    .card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+
+    .card:hover .card-img {
+      transform: scale(1.08);
+    }
+
+    .card-body {
+      padding: 28px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+
+    .card-location {
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tag {
+      font-size: 0.8rem;
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-weight: 600;
+      background: rgba(79, 70, 229, 0.12);
+      color: var(--primary);
+    }
+
+    .tag.ot {
+      background: rgba(34, 197, 94, 0.15);
+      color: #16a34a;
+    }
+
+    .tag.speech {
+      background: rgba(239, 68, 68, 0.15);
+      color: #dc2626;
+    }
+
+    .tag.physio {
+      background: rgba(168, 85, 247, 0.15);
+      color: #a855f7;
+    }
+
+    .tag.behavior {
+      background: rgba(251, 146, 60, 0.15);
+      color: #ea580c;
+    }
+
+    .card-desc {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+      flex-grow: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      line-clamp: 4;
+      line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-actions {
+      margin-top: auto;
+      display: flex;
+      gap: 14px;
+    }
+
+    .btn-sm {
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      flex: 1;
+      transition: 0.25s;
+    }
+
+    .btn-action {
+      background: var(--text-main);
+      color: var(--bg-body);
+    }
+
+    .btn-action:hover {
+      opacity: 0.92;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-body);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .modal.show {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-box {
+      background: var(--bg-glass);
+      width: 90%;
+      max-width: 540px;
+      padding: 36px;
+      border-radius: 28px;
+      border: var(--border);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.3);
+      transform: scale(0.9);
+      transition: transform 0.4s ease;
+    }
+
+    .modal.show .modal-box {
+      transform: scale(1);
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(0, 0, 0, 0.12);
+      background: rgba(255, 255, 255, 0.6);
+      font-family: var(--font);
+      transition: all 0.3s;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      outline: none;
+      background: #fff;
+    }
+
+    .alert {
+      padding: 16px;
+      border-radius: 14px;
+      margin-top: 14px;
+      font-size: 0.95rem;
+      text-align: center;
+    }
+
+    .alert-success {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .alert-error {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .loading-state {
+      text-align: center;
+      padding: 80px;
+      color: var(--text-muted);
+    }
+
+    .spinner {
+      font-size: 2.5rem;
+      color: var(--primary);
+      margin-bottom: 16px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .nav-back {
+      position: absolute;
+      top: 20px;
+      left: 5vw;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .nav-back:hover {
+      color: var(--primary);
+    }
+
+    @media (max-width: 768px) {
+      .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .nav-back {
+        position: relative;
+        top: 0;
+        left: 0;
+        margin-bottom: 16px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="shared.css">
+</head>
+
+<body>
+  <header class="header">
+    <div class="brand">
+      <a href="index.html" style="display:flex; align-items:center; gap:12px;">
+        <img src="/assets/logo.png" alt="SDA NDIS Logo" class="brand-logo">
+        <h1>SDA & NDIS</h1>
+      </a>
+    </div>
+    <nav class="nav-links">
+      <div class="dropdown">
+        <button class="dropbtn">Housing <i class="fa-solid fa-chevron-down"></i></button>
+        <div class="dropdown-content">
+          <a href="accommodation.html"><i class="fa-solid fa-house"></i> Accommodation</a>
+          <a href="gardening.html"><i class="fa-solid fa-leaf"></i> Gardening</a>
+          <a href="cleaning.html"><i class="fa-solid fa-broom"></i> Cleaning</a>
+        </div>
+      </div>
+      <div class="dropdown">
+        <button class="dropbtn">Care <i class="fa-solid fa-chevron-down"></i></button>
+        <div class="dropdown-content">
+          <a href="therapy.html"><i class="fa-solid fa-user-doctor"></i> Therapy</a>
+          <a href="support.html"><i class="fa-solid fa-hands-holding-circle"></i> Support</a>
+          <a href="assistive.html"><i class="fa-solid fa-wheelchair"></i> Assistive Tech</a>
+          <a href="early-childhood.html"><i class="fa-solid fa-baby"></i> Early Childhood</a>
+        </div>
+      </div>
+      <div class="dropdown">
+        <button class="dropbtn">Lifestyle <i class="fa-solid fa-chevron-down"></i></button>
+        <div class="dropdown-content">
+          <a href="employment.html"><i class="fa-solid fa-briefcase"></i> Employment</a>
+          <a href="social.html"><i class="fa-solid fa-users"></i> Social</a>
+          <a href="transport.html"><i class="fa-solid fa-car"></i> Transport</a>
+        </div>
+      </div>
+      <div class="dropdown">
+        <button class="dropbtn">Manage <i class="fa-solid fa-chevron-down"></i></button>
+        <div class="dropdown-content">
+          <a href="plan-manage.html"><i class="fa-solid fa-file-invoice-dollar"></i> Plan Management</a>
+        </div>
+      </div>
+      <a href="faq.html"
+        style="font-family:var(--nav-font); font-weight:500; font-size:0.92rem; color:var(--text-main); padding:8px 2px;">FAQ</a>
+    </nav>
+    <div class="header-actions">
+      <!-- Post Your AD button -->
+      <a href="/postpage/earlychildhoodpost.html" id="postAdBtn" class="post-ad-btn">
+        <i class="fa-solid fa-plus"></i> Post Your AD
+      </a>
+      <!-- user badge (hidden by default) -->
+      <div class="user-badge" id="userBadge" style="display: none;">
+        <i class="fa-solid fa-user"></i>
+        <span id="userName"></span>
+      </div>
+      <!-- login button for guests -->
+      <a href="login.html" id="loginBtn" class="user-badge" style="display:none; text-decoration:none;">
+        <i class="fa-solid fa-right-to-bracket"></i> Login
+      </a>
+      <!-- logout button (hidden by default, shown when user logged in) -->
+      <button id="logoutBtn" class="logout-btn" title="Logout" style="display:none" onclick="logout()">
+        <i class="fa-solid fa-right-from-bracket"></i>
+      </button>
+      <!-- theme toggle -->
+      <div class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">
+        <i class="fa-solid fa-moon"></i>
+      </div>
+      <!-- mobile menu button -->
+      <div class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Open mobile menu">
+        <i class="fa-solid fa-bars"></i>
+      </div>
+    </div>
+  </header>
+  <div id="mobileMenu" class="mobile-menu">
+    <div class="mobile-links">
+      <div class="mobile-group-title">Housing & Home</div>
+      <a href="accommodation.html"><i class="fa-solid fa-house"></i> Accommodation</a>
+      <a href="gardening.html"><i class="fa-solid fa-leaf"></i> Gardening</a>
+      <a href="cleaning.html"><i class="fa-solid fa-broom"></i> Cleaning</a>
+      <div class="mobile-group-title">Health & Support</div>
+      <a href="therapy.html"><i class="fa-solid fa-user-doctor"></i> Therapy</a>
+      <a href="support.html"><i class="fa-solid fa-hands-holding-circle"></i> Support</a>
+      <a href="assistive.html"><i class="fa-solid fa-wheelchair"></i> Assistive Tech</a>
+      <a href="early-childhood.html"><i class="fa-solid fa-baby"></i> Early Childhood</a>
+      <div class="mobile-group-title">Lifestyle & Work</div>
+      <a href="employment.html"><i class="fa-solid fa-briefcase"></i> Employment</a>
+      <a href="social.html"><i class="fa-solid fa-users"></i> Social</a>
+      <a href="transport.html"><i class="fa-solid fa-car"></i> Transport</a>
+      <div class="mobile-group-title">More</div>
+      <a href="plan-manage.html"><i class="fa-solid fa-file-invoice-dollar"></i> Plan Management</a>
+      <a href="faq.html"><i class="fa-solid fa-circle-question"></i> FAQ</a>
+      <a href="/postpage/earlychildhoodpost.html" style="color:var(--primary); font-weight:600;"><i
+          class="fa-solid fa-plus"></i> Post Your AD</a>
+    </div>
+  </div>
+  <div class="layout-wrapper">
+    <div class="container" style="padding-top:20px;">
+
+
+      <header class="page-header" style="margin-top: 20px;">
+        <div class="page-title">
+          <h1><i class="fa-solid fa-child-reaching" style="color:var(--primary); margin-right:14px;"></i> Early
+            Childhood
+            Intervention</h1>
+          <p>Find trusted therapists & support services for children 0–9 years</p>
+        </div>
+        <div style="display:flex; gap:14px;">
+          <button id="refreshBtn" class="btn-ghost"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+          <a href="/postpage/earlychildhoodpost.html" class="btn-primary">
+            <i class="fa-solid fa-plus"></i> List Your Service
+          </a>
+        </div>
+      </header>
+
+      <!-- Search and Filter Section -->
+      <div class="filters-section"
+        style="background: var(--bg-glass); backdrop-filter: blur(12px); border: var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 30px; box-shadow: var(--shadow);">
+        <h3 style="margin-bottom: 20px; font-size: 1.25rem; font-weight: 600; color: var(--text-main);">Search & Filter
+          Providers</h3>
+        <div class="filters-grid"
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: end;">
+          <div class="filter-group">
+            <label for="searchInput"
+              style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Search</label>
+            <input type="text" id="searchInput" placeholder="Search name, service area, description..."
+              style="width: 100%; padding: 12px; border-radius: 12px; border: var(--border); background: var(--bg-glass); color: var(--text-main); font-family: var(--font); transition: 0.3s;">
+          </div>
+          <div class="filter-group">
+            <label for="serviceAreaFilter"
+              style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Service
+              Area</label>
+            <input type="text" id="serviceAreaFilter" placeholder="e.g., Sydney, Melbourne..."
+              style="width: 100%; padding: 12px; border-radius: 12px; border: var(--border); background: var(--bg-glass); color: var(--text-main); font-family: var(--font); transition: 0.3s;">
+          </div>
+          <div class="filter-group">
+            <label for="typeFilter"
+              style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Provider
+              Type</label>
+            <select id="typeFilter"
+              style="width: 100%; padding: 12px; border-radius: 12px; border: var(--border); background: var(--bg-glass); color: var(--text-main); font-family: var(--font); transition: 0.3s;">
+              <option value="">All Types</option>
+              <option value="Occupational Therapy">Occupational Therapy</option>
+              <option value="Speech Therapy">Speech Therapy</option>
+              <option value="Physiotherapy">Physiotherapy</option>
+              <option value="Psychology">Psychology</option>
+              <option value="Counselling">Counselling</option>
+              <option value="Behavioural Support">Behavioural Support</option>
+            </select>
+          </div>
+          <div class="filter-group" style="display: flex; gap: 8px; align-items: end;">
+            <button id="applyFilters" class="btn-primary" style="flex: 1; padding: 12px 16px; font-size: 0.9rem;">Apply
+              Filters</button>
+            <button id="clearFilters" class="btn-ghost" style="padding: 12px 16px; font-size: 0.9rem;">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="loadingState" class="loading-state">
+        <div class="spinner"><i class="fa-solid fa-circle-notch"></i></div>
+        <p>Connecting families with amazing early intervention providers...</p>
+      </div>
+
+      <div id="emptyState" class="loading-state" style="display:none">
+        <i class="fa-solid fa-hands-holding-child" style="font-size:4rem; margin-bottom:20px; opacity:0.3"></i>
+        <h3>No Providers Listed Yet</h3>
+        <p>Help families find your early childhood services — be the first!</p>
+        <br>
+        <a href="/postpage/earlychildhoodpost.html" class="btn-primary">List Your Practice</a>
+      </div>
+
+      <div id="grid" class="grid"></div>
+    </div>
+
+    <div id="modal" class="modal">
+      <div class="modal-box">
+        <h3 style="margin-bottom:5px; font-size:1.4rem;">Express Interest</h3>
+        <p id="modalTitle" style="color:var(--text-muted); font-size:0.9rem; margin-bottom:20px;">Loading provider...
+        </p>
+
+        <div class="form-group">
+          <label>Your Name</label>
+          <input id="i_name" placeholder="Full Name" />
+        </div>
+
+        <div class="form-group">
+          <label>Contact Email</label>
+          <input id="i_email" type="email" placeholder="email@example.com" />
+        </div>
+
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input id="i_phone" type="tel" placeholder="0400 000 000" />
+        </div>
+
+        <div class="form-group">
+          <label>Message (Optional)</label>
+          <textarea id="i_message" rows="3" placeholder="I am interested in this provider..."></textarea>
+        </div>
+
+        <div id="modalStatus"></div>
+
+        <div style="display:flex; gap:10px; margin-top:20px;">
+          <button id="sendInterest" class="btn-primary" style="flex:1; justify-content:center;">Send Interest</button>
+          <button id="closeModal" class="btn-ghost" style="flex:1; text-align:center;">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Details Modal -->
+    <div id="detailsModal" class="modal">
+      <div class="modal-box" style="max-width: 700px;">
+        <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:15px;">
+          <h3 id="d_name" style="font-size:1.6rem; font-weight:700; color:var(--text-main);">Provider Name</h3>
+          <button id="closeDetails"
+            style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:var(--text-muted);">&times;</button>
+        </div>
+
+        <div id="d_content" style="max-height: 70vh; overflow-y: auto; padding-right: 5px;">
+          <!-- Dynamic Content -->
+        </div>
+
+        <div style="margin-top:20px; text-align:right;">
+          <button class="btn-primary" id="d_contactBtn">Contact Provider</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE = "/early-childhood";
+      let currentProviderId = null;
+
+      async function loadProviders(filters = {}) {
+        const loading = document.getElementById("loadingState");
+        const empty = document.getElementById("emptyState");
+        const grid = document.getElementById("grid");
+        loading.style.display = "block";
+        empty.style.display = "none";
+        grid.innerHTML = "";
+
+        try {
+          const params = new URLSearchParams();
+          if (filters.search) params.append('search', filters.search);
+          if (filters.serviceArea) params.append('serviceArea', filters.serviceArea);
+          if (filters.type) params.append('type', filters.type);
+
+          const queryString = params.toString();
+          const url = `${API_BASE}/public${queryString ? '?' + queryString : ''}`;
+
+          const res = await fetch(url);
+          const { success, data } = await res.json();
+
+          loading.style.display = "none";
+          if (!success || !data || data.length === 0) {
+            empty.style.display = "block";
+            return;
+          }
+
+          data.forEach(provider => {
+            const card = document.createElement("div");
+            card.className = "card";
+
+            const photoUrl = provider.photos?.[0] || null;
+            const imgHtml = photoUrl
+              ? `<div class="card-img-wrapper"><img src="${photoUrl}" class="card-img" alt="${escapeHtml(provider.name)}"></div>`
+              : `<div class="card-img-wrapper" style="display:flex; align-items:center; justify-content:center; color:white;">
+             <i class="fa-solid fa-child-reaching fa-4x" style="opacity:0.9"></i>
+           </div>`;
+
+            let tagsHtml = "";
+            if (provider.types && provider.types.length > 0) {
+              provider.types.forEach(type => {
+                const normalized = type.toLowerCase();
+                let tagClass = "tag";
+                if (normalized.includes("occupational") || normalized.includes("ot")) tagClass = "tag ot";
+                else if (normalized.includes("speech")) tagClass = "tag speech";
+                else if (normalized.includes("physio")) tagClass = "tag physio";
+                else if (normalized.includes("behavior") || normalized.includes("aba")) tagClass = "tag behavior";
+                tagsHtml += `<span class="${tagClass}">${escapeHtml(type)}</span>`;
+              });
+            } else {
+              tagsHtml = '<span class="tag">Early Intervention</span>';
+            }
+
+            card.innerHTML = `
+        ${imgHtml}
+        <div class="card-body">
+          <div class="card-title">${escapeHtml(provider.name || "Unnamed Provider")}</div>
+          <div class="card-location">
+            <i class="fa-solid fa-location-dot"></i> ${escapeHtml(provider.serviceArea || provider.address || "Location not specified")}
+          </div>
+          <div class="tags">${tagsHtml}</div>
+          <div class="card-desc">${escapeHtml(provider.description || "Dedicated early childhood intervention services for children and families.")}</div>
+          <div class="card-actions">
+            <button class="btn-sm btn-action" onclick='openContactModal("${provider._id}", "${escapeHtml(provider.name)}")'>
+              Contact Provider
+            </button>
+            <button class="btn-sm btn-outline" onclick='openDetailsModal(${JSON.stringify(provider).replace(/'/g, "&#39;")})'>
+              View Details
+            </button>
+          </div>
+        </div>
+      `;
+            grid.appendChild(card);
+          });
+
+          gsap.from(".card", { y: 50, opacity: 0, duration: 0.8, stagger: 0.15, ease: "power3.out" });
+
+        } catch (err) {
+          console.error(err);
+          loading.style.display = "none";
+          grid.innerHTML = `<div class="alert alert-error">Failed to load providers. Please try again later.</div>`;
+        }
+      }
+
+      function openContactModal(id, name) {
+        currentProviderId = id;
+        document.getElementById("modalTitle").textContent = name;
+        document.getElementById("modalStatus").innerHTML = "";
+        ["i_name", "i_email", "i_phone", "i_message"].forEach(fid => document.getElementById(fid).value = "");
+        document.getElementById("modal").classList.add("show");
+        gsap.from(".modal-box", { scale: 0.88, opacity: 0, duration: 0.4, ease: "back.out(1.7)" });
+      }
+
+      document.getElementById("closeModal").addEventListener("click", () => {
+        document.getElementById("modal").classList.remove("show");
+      });
+
+      // Send Interest Logic
+      document.getElementById("sendInterest").addEventListener("click", async () => {
+        const btn = document.getElementById("sendInterest");
+        const status = document.getElementById("modalStatus");
+
+        const name = document.getElementById("i_name").value.trim();
+        const email = document.getElementById("i_email").value.trim();
+        const phone = document.getElementById("i_phone").value.trim();
+        const message = document.getElementById("i_message").value.trim();
+
+        if (!name || (!email && !phone)) {
+          status.innerHTML = `<div class="alert alert-error">Please enter Name and Email/Phone.</div>`;
+          return;
+        }
+
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Sending...`;
+        btn.disabled = true;
+
+        try {
+          const res = await fetch(`${API_BASE}/${currentProviderId}/interest`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, email, phone, message })
+          });
+          const data = await res.json();
+
+          if (data.success) {
+            status.innerHTML = `<div class="alert alert-success"><i class="fa-solid fa-check"></i> Interest Sent!</div>`;
+            setTimeout(() => {
+              document.getElementById("modal").classList.remove("show");
+              btn.disabled = false;
+              btn.innerText = "Send Interest";
+            }, 2000);
+          } else {
+            throw new Error(data.message);
+          }
+        } catch (e) {
+          status.innerHTML = `<div class="alert alert-error">Error: ${e.message}</div>`;
+          btn.disabled = false;
+          btn.innerText = "Send Interest";
+        }
+      });
+
+      // Details Modal Logic
+      function openDetailsModal(provider) {
+        const modal = document.getElementById("detailsModal");
+        const content = document.getElementById("d_content");
+        document.getElementById("d_name").textContent = provider.name;
+
+        // Build content
+        let photosHtml = "";
+        if (provider.photos && provider.photos.length > 0) {
+          photosHtml = `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(100px, 1fr)); gap:10px; margin-bottom:20px;">
+          ${provider.photos.map(p => `<img src="${p}" style="width:100%; height:100px; object-fit:cover; border-radius:10px; cursor:pointer;" onclick="window.open('${p}', '_blank')">`).join("")}
+        </div>`;
+        }
+
+        let typesHtml = "";
+        if (provider.types && provider.types.length > 0) {
+          typesHtml = `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:15px;">
+          ${provider.types.map(t => `<span class="tag" style="background:rgba(79, 70, 229, 0.1); color:var(--primary); padding:4px 10px; border-radius:20px; font-size:0.85rem;">${escapeHtml(t)}</span>`).join("")}
+        </div>`;
+        }
+
+        content.innerHTML = `
+        ${photosHtml}
+        ${typesHtml}
+        <div style="margin-bottom:15px; color:var(--text-muted); font-size:0.95rem;">
+          <i class="fa-solid fa-location-dot" style="width:20px; text-align:center;"></i> ${escapeHtml(provider.address)}<br>
+          <i class="fa-solid fa-map" style="width:20px; text-align:center;"></i> Service Area: ${escapeHtml(provider.serviceArea)}<br>
+          <i class="fa-solid fa-clock" style="width:20px; text-align:center;"></i> ${escapeHtml(provider.availableHours)}
+        </div>
+        <div style="line-height:1.6; color:var(--text-main);">
+          <strong>About the Service:</strong><br>
+          ${escapeHtml(provider.description).replace(/\n/g, "<br>")}
+        </div>
+      `;
+
+        // Setup contact button in details modal
+        const contactBtn = document.getElementById("d_contactBtn");
+        contactBtn.onclick = () => {
+          modal.classList.remove("show");
+          openContactModal(provider._id, provider.name);
+        };
+
+        modal.classList.add("show");
+        gsap.from("#detailsModal .modal-box", { scale: 0.9, opacity: 0, duration: 0.3 });
+      }
+
+      document.getElementById("closeDetails").addEventListener("click", () => {
+        document.getElementById("detailsModal").classList.remove("show");
+      });
+
+      // Close modals on outside click
+      window.onclick = (e) => {
+        if (e.target.classList.contains("modal")) {
+          e.target.classList.remove("show");
+        }
+      };
+
+      // Filter state variables
+      let currentSearch = "";
+      let currentServiceArea = "";
+      let currentType = "";
+
+      document.getElementById("refreshBtn").addEventListener("click", () => {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("serviceAreaFilter").value = "";
+        document.getElementById("typeFilter").value = "";
+        currentSearch = "";
+        currentServiceArea = "";
+        currentType = "";
+        loadProviders();
+      });
+
+      // Apply Filters button logic
+      document.getElementById("applyFilters").addEventListener("click", () => {
+        currentSearch = document.getElementById("searchInput").value.trim();
+        currentServiceArea = document.getElementById("serviceAreaFilter").value.trim();
+        currentType = document.getElementById("typeFilter").value;
+        loadProviders({ search: currentSearch, serviceArea: currentServiceArea, type: currentType });
+      });
+
+      // Clear Filters button logic
+      document.getElementById("clearFilters").addEventListener("click", () => {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("serviceAreaFilter").value = "";
+        document.getElementById("typeFilter").value = "";
+        currentSearch = "";
+        currentServiceArea = "";
+        currentType = "";
+        loadProviders();
+      });
+
+      // Initial load
+      loadProviders();
+    </script>
+  </div>
+  </div>
+  <footer class="footer-enhanced">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="/assets/logo.png" alt="SDA NDIS Logo">
+        <p>Australia's trusted platform connecting participants with SDA housing, therapy, support workers and
+          employment opportunities.</p>
+        <p style="margin-top:12px; font-size:0.85rem;">
+          <i class="fa-solid fa-location-dot" style="margin-right:6px; color:rgba(255,255,255,0.6);"></i>Albert Road
+          Melbourne 3004
+        </p>
+        <p style="font-size:0.85rem; margin-top:6px;">
+          <i class="fa-solid fa-phone" style="margin-right:6px; color:rgba(255,255,255,0.6);"></i>
+          <a href="tel:+61370347651" style="color:rgba(255,255,255,0.8); text-decoration:none;">(+61) 3703 476 51</a>
+        </p>
+        <p style="font-size:0.85rem; margin-top:6px;">
+          <i class="fa-solid fa-envelope" style="margin-right:6px; color:rgba(255,255,255,0.6);"></i>
+          <a href="mailto:info@onsolve.com.au"
+            style="color:rgba(255,255,255,0.8); text-decoration:none;">info@onsolve.com.au</a>
+        </p>
+      </div>
+      <div class="footer-col">
+        <h5>Housing</h5>
+        <a href="accommodation.html">Accommodation</a>
+        <a href="gardening.html">Gardening</a>
+        <a href="cleaning.html">Cleaning</a>
+      </div>
+      <div class="footer-col">
+        <h5>Care & Support</h5>
+        <a href="therapy.html">Therapy</a>
+        <a href="support.html">Support Coordination</a>
+        <a href="assistive.html">Assistive Tech</a>
+        <a href="early-childhood.html">Early Childhood</a>
+      </div>
+      <div class="footer-col">
+        <h5>Quick Links</h5>
+        <a href="employment.html">Employment</a>
+        <a href="social.html">Social Activities</a>
+        <a href="transport.html">Transport</a>
+        <a href="plan-manage.html">Plan Management</a>
+        <a href="faq.html">FAQ</a>
+        <a href="/postpage/earlychildhoodpost.html">Post Your AD</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year"></span> OnSolve. Built for Accessibility.</span>
+      <span><a href="faq.html" style="color:rgba(255,255,255,0.7); text-decoration:none;">FAQ</a> | <a href="login.html"
+          style="color:rgba(255,255,255,0.7); text-decoration:none;">Login</a></span>
+    </div>
+  </footer>
+  <script>
+    // 1. Mobile Menu Toggle
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      menu.classList.toggle('active');
+      // Change icon based on state
+      const btnIcon = document.querySelector('.mobile-menu-btn i');
+      if (menu.classList.contains('active')) {
+        btnIcon.classList.remove('fa-bars');
+        btnIcon.classList.add('fa-xmark');
+      } else {
+        btnIcon.classList.remove('fa-xmark');
+        btnIcon.classList.add('fa-bars');
+      }
+    }
+    // 2. Theme Switcher (Light/Dark)
+    const toggle = document.getElementById('themeToggle');
+    const icon = toggle.querySelector('i');
+    // Check local storage for saved theme
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      icon.classList.replace('fa-moon', 'fa-sun');
+    }
+    toggle.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('theme', 'light');
+        icon.classList.replace('fa-sun', 'fa-moon');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem('theme', 'dark');
+        icon.classList.replace('fa-moon', 'fa-sun');
+      }
+    });
+    // 3. FAQ Logic
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        // Close others (optional)
+        document.querySelectorAll('.faq-item').forEach(i => {
+          if (i !== item) i.classList.remove('active');
+        });
+        item.classList.toggle('active');
+      });
+    });
+  </script>
+  <script>document.addEventListener("click", function (e) { const t = e.target.closest("a"); if (t && t.href && t.href.includes("/postpage/")) { if (!localStorage.getItem("token")) { e.preventDefault(); const r = encodeURIComponent(t.href); window.location.href = "login.html?redirect=" + r } } });</script>
+</body>
+
+</html>

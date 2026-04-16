@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Gardening & Landscaping | Unified Support</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="https://img.icons8.com/?size=100&id=wKwdkAJsCGev&format=png&color=000000">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <style>
+    :root {
+      --primary: #16a34a;
+      /* Fresh green */
+      --accent: #22c55e;
+      /* Bright green accent */
+      --gradient: linear-gradient(135deg, #16a34a, #22c55e);
+      --bg-body: #ffffff;
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --bg-glass: rgba(255, 255, 255, 0.97);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: 1px solid rgba(0, 0, 0, 0.08);
+      --radius: 26px;
+      --shadow: 0 14px 50px -12px rgba(0, 0, 0, 0.1);
+      --font: 'Outfit', sans-serif;
+    }
+
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding-bottom: 90px;
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 20px 5vw;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+      padding-bottom: 26px;
+      border-bottom: var(--border);
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .page-title h1 {
+      font-size: 2.6rem;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 700;
+    }
+
+    .page-title p {
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      margin-top: 12px;
+    }
+
+    .btn-primary {
+      background: var(--gradient);
+      color: white;
+      border: none;
+      padding: 15px 32px;
+      border-radius: 50px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 24px rgba(34, 197, 94, 0.35);
+      transition: all 0.3s;
+      text-decoration: none;
+      font-size: 1.02rem;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 35px rgba(34, 197, 94, 0.45);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1.8px solid var(--text-muted);
+      color: var(--text-muted);
+      padding: 13px 28px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: 500;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: all 0.45s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-12px);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.18);
+    }
+
+    .card-img-wrapper {
+      position: relative;
+      height: 200px;
+      overflow: hidden;
+    }
+
+    .card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.7s ease;
+    }
+
+    .card:hover .card-img {
+      transform: scale(1.1);
+    }
+
+    .card-body {
+      padding: 30px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .type-badge {
+      align-self: flex-start;
+      padding: 7px 18px;
+      border-radius: 30px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .badge-general {
+      background: rgba(34, 197, 94, 0.15);
+      color: #16a34a;
+    }
+
+    .badge-landscaping {
+      background: rgba(168, 85, 247, 0.15);
+      color: #a855f7;
+    }
+
+    .badge-maintenance {
+      background: rgba(59, 130, 246, 0.15);
+      color: #2563eb;
+    }
+
+    .card-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+
+    .card-location {
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tag {
+      font-size: 0.8rem;
+      padding: 7px 15px;
+      border-radius: 30px;
+      font-weight: 600;
+      background: rgba(34, 197, 94, 0.12);
+      color: #16a34a;
+    }
+
+    .card-desc {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      flex-grow: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-actions {
+      margin-top: auto;
+      display: flex;
+      gap: 16px;
+    }
+
+    .btn-sm {
+      padding: 12px 24px;
+      border-radius: 14px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      flex: 1;
+      transition: 0.25s;
+    }
+
+    .btn-action {
+      background: var(--text-main);
+      color: var(--bg-body);
+    }
+
+    .btn-action:hover {
+      opacity: 0.94;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.8px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-body);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .modal.show {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-box {
+      background: var(--bg-glass);
+      width: 90%;
+      max-width: 580px;
+      padding: 40px;
+      border-radius: 32px;
+      border: var(--border);
+      box-shadow: 0 40px 90px rgba(0, 0, 0, 0.35);
+      transform: scale(0.9);
+      transition: transform 0.5s ease;
+    }
+
+    .modal.show .modal-box {
+      transform: scale(1);
+    }
+
+    .form-group {
+      margin-bottom: 22px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.98rem;
+      font-weight: 500;
+      margin-bottom: 9px;
+      color: var(--text-main);
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 16px;
+      border-radius: 18px;
+      border: 1.8px solid rgba(0, 0, 0, 0.12);
+      background: rgba(255, 255, 255, 0.65);
+      font-family: var(--font);
+      transition: all 0.3s;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      outline: none;
+      background: #fff;
+    }
+
+    .alert {
+      padding: 18px;
+      border-radius: 16px;
+      margin-top: 16px;
+      font-size: 0.98rem;
+      text-align: center;
+    }
+
+    .alert-success {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .alert-error {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .loading-state {
+      text-align: center;
+      padding: 100px;
+      color: var(--text-muted);
+    }
+
+    .spinner {
+      font-size: 3rem;
+      color: var(--primary);
+      margin-bottom: 20px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .nav-back {
+      position: absolute;
+      top: 20px;
+      left: 5vw;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .nav-back:hover {
+      color: var(--primary);
+    }
+
+    /* ========== MOBILE RESPONSIVE STYLES ========== */
+    @media (max-width: 1024px) {
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 25px;
+      }
+
+      .filters-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 15px 4vw;
+      }
+
+      .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+      }
+
+      .page-title h1 {
+        font-size: 2rem;
+      }
+
+      .page-title p {
+        font-size: 1rem;
+      }
+
+      .nav-back {
+        position: relative;
+        top: 0;
+        left: 0;
+        margin-bottom: 18px;
+        font-size: 0.9rem;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 22px;
+      }
+
+      .card {
+        border-radius: 20px;
+      }
+
+      .card-img-wrapper {
+        height: 210px;
+      }
+
+      .card-body {
+        padding: 24px;
+      }
+
+      .provider,
+      .card-title {
+        font-size: 1.4rem;
+      }
+
+      .card-location,
+      .area {
+        font-size: 0.95rem;
+      }
+
+      .card-desc {
+        font-size: 0.9rem;
+      }
+
+      .type-badge {
+        padding: 6px 16px;
+        font-size: 0.78rem;
+      }
+
+      .tag {
+        font-size: 0.75rem;
+        padding: 6px 14px;
+      }
+
+      .btn-primary {
+        padding: 13px 26px;
+        font-size: 0.95rem;
+      }
+
+      .btn-ghost {
+        padding: 11px 24px;
+        font-size: 0.9rem;
+      }
+
+      .btn-sm {
+        padding: 11px 20px;
+        font-size: 0.88rem;
+      }
+
+      .filters-section {
+        padding: 20px;
+        margin-bottom: 25px;
+      }
+
+      .filters-grid {
+        gap: 14px;
+      }
+
+      .modal-box {
+        width: 92%;
+        max-width: 520px;
+        padding: 32px;
+      }
+
+      input,
+      textarea {
+        padding: 14px;
+        font-size: 0.95rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 12px 3vw;
+      }
+
+      .page-title h1 {
+        font-size: 1.7rem;
+      }
+
+      .page-title p {
+        font-size: 0.9rem;
+      }
+
+      .nav-back {
+        font-size: 0.85rem;
+        gap: 8px;
+      }
+
+      .card-img-wrapper {
+        height: 190px;
+      }
+
+      .card-body {
+        padding: 20px;
+      }
+
+      .provider,
+      .card-title {
+        font-size: 1.25rem;
+      }
+
+      .card-location,
+      .area {
+        font-size: 0.85rem;
+      }
+
+      .card-desc {
+        font-size: 0.85rem;
+      }
+
+      .type-badge {
+        padding: 5px 14px;
+        font-size: 0.72rem;
+      }
+
+      .tag {
+        font-size: 0.7rem;
+        padding: 5px 12px;
+      }
+
+      .btn-primary {
+        padding: 12px 24px;
+        font-size: 0.9rem;
+      }
+
+      .btn-ghost {
+        padding: 10px 20px;
+        font-size: 0.85rem;
+      }
+
+      .btn-sm {
+        padding: 10px 18px;
+        font-size: 0.82rem;
+      }
+
+      .card-actions {
+        gap: 12px;
+      }
+
+      .filters-section {
+        padding: 16px;
+      }
+
+      .filters-section h3 {
+        font-size: 1.1rem;
+      }
+
+      .modal-box {
+        width: 96%;
+        padding: 28px;
+      }
+
+      .modal-box h3 {
+        font-size: 1.25rem;
+      }
+
+      input,
+      textarea {
+        padding: 13px;
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="shared.css">
+</head>
+
+<body>
+  <header class="header">
+    <div class="brand">
+      <a href="index.html" style="display:flex; align-items:center; gap:12px;">
+        <img src="/assets/logo.png" alt="SDA NDIS Logo" class="brand-logo">
+        <h1>SDA & NDIS</h1>
+      </a>
+    </div>
+    <nav class="nav-links">
+      <div class="dropdown">
+        <button class="dropbtn">Housing <i class="fa-solid fa-chevron-down"></i></button>
+        <div class="dropdown-content">
+          <a href="accommodation.html"><i class="fa-solid fa-house"></i> Accommodation</a>
+          <a href="gardening.html"><i class="fa-solid fa-leaf"></i> Gardening</a>
+          <a href="cleaning.html"><i class="fa-solid fa-broom"></i> Cleaning</a>
+        </div>
+      </div>
+      <div class="dropdown">
+        <button class="dropbtn">Care <i class="fa-solid fa-chevron-down"></i></button>
+        <div class="dropdown-content">
+          <a href="therapy.html"><i class="fa-solid fa-user-doctor"></i> Therapy</a>
+          <a href="support.html"><i class="fa-solid fa-hands-holding-circle"></i> Support</a>
+          <a href="assistive.html"><i class="fa-solid fa-wheelchair"></i> Assistive Tech</a>
+          <a href="early-childhood.html"><i class="fa-solid fa-baby"></i> Early Childhood</a>
+        </div>
+      </div>
+      <div class="dropdown">
+        <button class="dropbtn">Lifestyle <i class="fa-solid fa-chevron-down"></i></button>
+        <div class="dropdown-content">
+          <a href="employment.html"><i class="fa-solid fa-briefcase"></i> Employment</a>
+          <a href="social.html"><i class="fa-solid fa-users"></i> Social</a>
+          <a href="transport.html"><i class="fa-solid fa-car"></i> Transport</a>
+        </div>
+      </div>
+      <div class="dropdown">
+        <button class="dropbtn">Manage <i class="fa-solid fa-chevron-down"></i></button>
+        <div class="dropdown-content">
+          <a href="plan-manage.html"><i class="fa-solid fa-file-invoice-dollar"></i> Plan Management</a>
+        </div>
+      </div>
+      <a href="faq.html"
+        style="font-family:var(--nav-font); font-weight:500; font-size:0.92rem; color:var(--text-main); padding:8px 2px;">FAQ</a>
+    </nav>
+    <div class="header-actions">
+      <!-- Post Your AD button -->
+      <a href="/postpage/gardeningpost.html" id="postAdBtn" class="post-ad-btn">
+        <i class="fa-solid fa-plus"></i> Post Your AD
+      </a>
+      <!-- user badge (hidden by default) -->
+      <div class="user-badge" id="userBadge" style="display: none;">
+        <i class="fa-solid fa-user"></i>
+        <span id="userName"></span>
+      </div>
+      <!-- login button for guests -->
+      <a href="login.html" id="loginBtn" class="user-badge" style="display:none; text-decoration:none;">
+        <i class="fa-solid fa-right-to-bracket"></i> Login
+      </a>
+      <!-- logout button (hidden by default, shown when user logged in) -->
+      <button id="logoutBtn" class="logout-btn" title="Logout" style="display:none" onclick="logout()">
+        <i class="fa-solid fa-right-from-bracket"></i>
+      </button>
+      <!-- theme toggle -->
+      <div class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">
+        <i class="fa-solid fa-moon"></i>
+      </div>
+      <!-- mobile menu button -->
+      <div class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Open mobile menu">
+        <i class="fa-solid fa-bars"></i>
+      </div>
+    </div>
+  </header>
+  <div id="mobileMenu" class="mobile-menu">
+    <div class="mobile-links">
+      <div class="mobile-group-title">Housing & Home</div>
+      <a href="accommodation.html"><i class="fa-solid fa-house"></i> Accommodation</a>
+      <a href="gardening.html"><i class="fa-solid fa-leaf"></i> Gardening</a>
+      <a href="cleaning.html"><i class="fa-solid fa-broom"></i> Cleaning</a>
+      <div class="mobile-group-title">Health & Support</div>
+      <a href="therapy.html"><i class="fa-solid fa-user-doctor"></i> Therapy</a>
+      <a href="support.html"><i class="fa-solid fa-hands-holding-circle"></i> Support</a>
+      <a href="assistive.html"><i class="fa-solid fa-wheelchair"></i> Assistive Tech</a>
+      <a href="early-childhood.html"><i class="fa-solid fa-baby"></i> Early Childhood</a>
+      <div class="mobile-group-title">Lifestyle & Work</div>
+      <a href="employment.html"><i class="fa-solid fa-briefcase"></i> Employment</a>
+      <a href="social.html"><i class="fa-solid fa-users"></i> Social</a>
+      <a href="transport.html"><i class="fa-solid fa-car"></i> Transport</a>
+      <div class="mobile-group-title">More</div>
+      <a href="plan-manage.html"><i class="fa-solid fa-file-invoice-dollar"></i> Plan Management</a>
+      <a href="faq.html"><i class="fa-solid fa-circle-question"></i> FAQ</a>
+      <a href="/postpage/gardeningpost.html" style="color:var(--primary); font-weight:600;"><i
+          class="fa-solid fa-plus"></i> Post Your AD</a>
+    </div>
+  </div>
+  <div class="layout-wrapper">
+    <div class="container" style="padding-top:20px;">
+
+
+      <header class="page-header" style="margin-top: 20px;">
+        <div class="page-title">
+          <h1>Gardening & Landscaping</h1>
+          <p>Professional garden care, lawn mowing, landscaping & maintenance plans</p>
+        </div>
+        <div style="display:flex; gap:16px;">
+          <button id="refreshBtn" class="btn-ghost"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+          <a href="/postpage/gardeningpost.html" class="btn-primary"><i class="fa-solid fa-plus"></i> List Your
+            Service</a>
+        </div>
+      </header>
+
+      <!-- Search and Filter Section -->
+      <div class="filters-section"
+        style="background: var(--bg-glass); backdrop-filter: blur(12px); border: var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 30px; box-shadow: var(--shadow);">
+        <h3 style="margin-bottom: 20px; font-size: 1.25rem; font-weight: 600; color: var(--text-main);">Search & Filter
+          Services</h3>
+        <div class="filters-grid"
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: end;">
+          <div class="filter-group">
+            <label for="searchInput"
+              style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Search</label>
+            <input type="text" id="searchInput" placeholder="Search provider, area, description..."
+              style="width: 100%; padding: 12px; border-radius: 12px; border: var(--border); background: var(--bg-glass); color: var(--text-main); font-family: var(--font); transition: 0.3s;">
+          </div>
+          <div class="filter-group">
+            <label for="serviceAreaFilter"
+              style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Service
+              Area</label>
+            <input type="text" id="serviceAreaFilter" placeholder="e.g., Sydney, Melbourne..."
+              style="width: 100%; padding: 12px; border-radius: 12px; border: var(--border); background: var(--bg-glass); color: var(--text-main); font-family: var(--font); transition: 0.3s;">
+          </div>
+          <div class="filter-group">
+            <label for="typeFilter"
+              style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Type
+              of Service</label>
+            <select id="typeFilter"
+              style="width: 100%; padding: 12px; border-radius: 12px; border: var(--border); background: var(--bg-glass); color: var(--text-main); font-family: var(--font); transition: 0.3s;">
+              <option value="">All Types</option>
+              <option value="General Gardening">General Gardening</option>
+              <option value="Landscaping">Landscaping</option>
+              <option value="Maintenance Plans">Maintenance Plans</option>
+            </select>
+          </div>
+          <div class="filter-group" style="display: flex; gap: 8px; align-items: end;">
+            <button id="applyFilters" class="btn-primary" style="flex: 1; padding: 12px 16px; font-size: 0.9rem;">Apply
+              Filters</button>
+            <button id="clearFilters" class="btn-ghost" style="padding: 12px 16px; font-size: 0.9rem;">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="loadingState" class="loading-state">
+        <div class="spinner"><i class="fa-solid fa-seedling"></i></div>
+        <p>Finding trusted gardening professionals near you...</p>
+      </div>
+
+      <div id="emptyState" class="loading-state" style="display:none">
+        <i class="fa-solid fa-leaf" style="font-size:4.5rem; margin-bottom:24px; opacity:0.3"></i>
+        <h3>No Gardening Services Listed Yet</h3>
+        <p>Grow the community — be the first to offer your green thumb!</p>
+        <br>
+        <a href="/postpage/gardeningpost.html" class="btn-primary">List Your Gardening Business</a>
+      </div>
+
+      <div id="grid" class="grid"></div>
+    </div>
+
+    <div id="modal" class="modal">
+      <div class="modal-box">
+        <h3 style="margin-bottom:5px; font-size:1.4rem;">Get a Quote</h3>
+        <p id="modalTitle" style="color:var(--text-muted); font-size:0.9rem; margin-bottom:20px;">Loading provider...
+        </p>
+
+        <div class="form-group">
+          <label>Your Name</label>
+          <input id="i_name" placeholder="Full Name" />
+        </div>
+
+        <div class="form-group">
+          <label>Contact Email</label>
+          <input id="i_email" type="email" placeholder="email@example.com" />
+        </div>
+
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input id="i_phone" type="tel" placeholder="0400 000 000" />
+        </div>
+
+        <div class="form-group">
+          <label>Message (Optional)</label>
+          <textarea id="i_message" rows="3" placeholder="I am interested in this service..."></textarea>
+        </div>
+
+        <div id="modalStatus"></div>
+
+        <div style="display:flex; gap:10px; margin-top:20px;">
+          <button id="sendInterest" class="btn-primary" style="flex:1; justify-content:center;">Send Message</button>
+          <button id="closeModal" class="btn-ghost" style="flex:1; text-align:center;">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Details Modal -->
+    <div id="detailsModal" class="modal">
+      <div class="modal-box" style="max-width: 800px; width: 95%;">
+        <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:20px;">
+          <h3 id="d_providerName" style="font-size:1.6rem; font-weight:700; color:var(--text-main);">Provider Name</h3>
+          <button id="closeDetails"
+            style="background:none; border:none; font-size:1.8rem; cursor:pointer; color:var(--text-muted); padding:0 10px;">&times;</button>
+        </div>
+
+        <div id="d_content" style="max-height: 70vh; overflow-y: auto; padding-right: 10px;">
+          <!-- Dynamic Content -->
+        </div>
+
+        <div style="margin-top:25px; display:flex; gap:12px; justify-content:flex-end;">
+          <button class="btn-ghost" id="d_closeBtn" style="padding:12px 24px;">Close</button>
+          <button class="btn-primary" id="d_contactBtn" style="padding:12px 24px;">Get Quote</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE = "/gardening";
+      let currentProviderId = null;
+      let allProviders = [];
+
+      async function loadProviders() {
+        const loading = document.getElementById("loadingState");
+        const empty = document.getElementById("emptyState");
+        const grid = document.getElementById("grid");
+        loading.style.display = "block";
+        empty.style.display = "none";
+        grid.innerHTML = "";
+
+        try {
+          const res = await fetch(`${API_BASE}/public`);
+          const { success, data } = await res.json();
+
+          loading.style.display = "none";
+          if (!success || !data || data.length === 0) {
+            empty.style.display = "block";
+            return;
+          }
+
+          console.log(`Loaded ${data.length} approved gardening providers`);
+          allProviders = data;
+
+          data.forEach((provider, index) => {
+            console.log(`Provider ${index + 1}: ${provider.providerName}`, {
+              photos: provider.photos?.length || 0,
+              photoUrls: provider.photos
+            });
+
+            const card = document.createElement("div");
+            card.className = "card";
+
+            const mainPhoto = provider.photos?.[0] || null;
+            console.log(`  Main photo for ${provider.providerName}:`, mainPhoto);
+
+            const imgHtml = mainPhoto
+              ? `<div class="card-img-wrapper"><img src="${mainPhoto}" class="card-img" alt="${escapeHtml(provider.providerName)}"></div>`
+              : `<div class="card-img-wrapper" style="background:var(--gradient); display:flex; align-items:center; justify-content:center; color:white;">
+             <i class="fa-solid fa-seedling fa-4x"></i>
+           </div>`;
+
+            let badgeClass = "badge-general";
+            if (provider.type === "Landscaping") badgeClass = "badge-landscaping";
+            if (provider.type === "Maintenance Plans") badgeClass = "badge-maintenance";
+
+            let tagsHtml = "";
+            if (provider.services && provider.services.length > 0) {
+              provider.services.slice(0, 4).forEach(s => {
+                tagsHtml += `<span class="tag">${escapeHtml(s)}</span>`;
+              });
+              if (provider.services.length > 4) tagsHtml += `<span class="tag">+${provider.services.length - 4} more</span>`;
+            }
+
+            card.innerHTML = `
+        ${imgHtml}
+        <div class="card-body">
+          <div class="type-badge ${badgeClass}">${escapeHtml(provider.type)}</div>
+          <div class="card-title">${escapeHtml(provider.providerName)}</div>
+          <div class="card-location">
+            <i class="fa-solid fa-location-dot"></i> ${escapeHtml(provider.serviceArea)}
+          </div>
+          ${tagsHtml ? `<div class="tags">${tagsHtml}</div>` : ""}
+          <div class="card-desc">${escapeHtml(provider.description)}</div>
+          <div class="card-actions">
+            <button class="btn-sm btn-action" onclick='openContactModal("${provider._id}", "${escapeHtml(provider.providerName).replace(/"/g, '&quot;')}")'>
+              Get Quote
+            </button>
+            <button class="btn-sm btn-outline" data-provider-id="${provider._id}">
+              View Details
+            </button>
+          </div>
+        </div>
+      `;
+            grid.appendChild(card);
+
+            // Add event listener for View Details button
+            const detailsBtn = card.querySelector('[data-provider-id]');
+            detailsBtn.addEventListener('click', () => openDetailsModal(provider));
+          });
+
+          gsap.from(".card", { y: 70, opacity: 0, duration: 0.9, stagger: 0.15, ease: "power4.out" });
+
+        } catch (err) {
+          console.error(err);
+          loading.style.display = "none";
+          grid.innerHTML = `<div class="alert alert-error">Failed to load providers. Please try again later.</div>`;
+        }
+      }
+
+      function openContactModal(id, name) {
+        currentProviderId = id;
+        document.getElementById("modalTitle").textContent = name;
+        document.getElementById("modalStatus").innerHTML = "";
+        ["i_name", "i_email", "i_phone", "i_message"].forEach(fid => document.getElementById(fid).value = "");
+        document.getElementById("modal").classList.add("show");
+        gsap.from(".modal-box", { scale: 0.88, opacity: 0, duration: 0.5, ease: "back.out(1.8)" });
+      }
+
+      document.getElementById("closeModal").onclick = () => {
+        document.getElementById("modal").classList.remove("show");
+      };
+
+      // Details Modal Logic
+      function openDetailsModal(provider) {
+        const modal = document.getElementById("detailsModal");
+        const content = document.getElementById("d_content");
+        document.getElementById("d_providerName").textContent = provider.providerName || "Gardening Service";
+
+        // Build photos gallery
+        let photosHtml = "";
+        if (provider.photos && provider.photos.length > 0) {
+          photosHtml = `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin-bottom:25px;">
+          ${provider.photos.map(p => `<img src="${p}" style="width:100%; height:150px; object-fit:cover; border-radius:14px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.1); transition:transform 0.3s;" onclick="window.open('${p}', '_blank')" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">`).join("")}
+        </div>`;
+        }
+
+        // Build services tags
+        let servicesHtml = "";
+        if (provider.services && provider.services.length > 0) {
+          servicesHtml = `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;">
+          ${provider.services.map(s => `<span class="tag" style="background:rgba(22, 163, 74, 0.12); color:#16a34a; padding:6px 14px; border-radius:20px; font-size:0.85rem; font-weight:600;">${escapeHtml(s)}</span>`).join("")}
+        </div>`;
+        }
+
+        // Build testimonials section
+        let testimonialsHtml = "";
+        if (provider.testimonials && provider.testimonials.trim()) {
+          testimonialsHtml = `<div style="background:rgba(22, 163, 74, 0.05); border-left:4px solid var(--primary); padding:16px; border-radius:12px; margin-top:20px;">
+          <strong style="color:var(--text-main); display:block; margin-bottom:8px;"><i class="fa-solid fa-quote-left" style="margin-right:8px; color:var(--primary);"></i>Client Testimonials:</strong>
+          <div style="color:var(--text-muted); line-height:1.7; font-style:italic;">${escapeHtml(provider.testimonials).replace(/\n/g, "<br>")}</div>
+        </div>`;
+        }
+
+        content.innerHTML = `
+        ${photosHtml}
+        <div style="background:rgba(22, 163, 74, 0.08); padding:12px 16px; border-radius:12px; margin-bottom:20px; display:inline-block;">
+          <span style="font-weight:600; color:var(--primary); font-size:0.95rem;"><i class="fa-solid fa-leaf" style="margin-right:6px;"></i>${escapeHtml(provider.type || "General Gardening")}</span>
+        </div>
+        ${servicesHtml}
+        <div style="margin-bottom:18px; color:var(--text-muted); font-size:0.95rem;">
+          <i class="fa-solid fa-map-location-dot" style="width:22px; text-align:center; color:var(--primary);"></i> <strong>Service Area:</strong> ${escapeHtml(provider.serviceArea || "Not specified")}
+        </div>
+        <div style="line-height:1.7; color:var(--text-main); margin-bottom:15px;">
+          <strong style="display:block; margin-bottom:10px; font-size:1.05rem;"><i class="fa-solid fa-info-circle" style="margin-right:8px; color:var(--primary);"></i>About This Service:</strong>
+          <div style="color:var(--text-muted);">${escapeHtml(provider.description || "No description available").replace(/\n/g, "<br>")}</div>
+        </div>
+        ${testimonialsHtml}
+        <div style="margin-top:25px; padding:16px; background:rgba(22, 163, 74, 0.05); border-radius:12px; text-align:center; color:var(--text-muted); font-size:0.9rem;">
+          <i class="fa-solid fa-shield-halved" style="color:var(--primary); margin-right:6px;"></i>
+          Contact details are shared after you request a quote
+        </div>
+      `;
+
+        // Setup contact button in details modal
+        const contactBtn = document.getElementById("d_contactBtn");
+        contactBtn.onclick = () => {
+          modal.classList.remove("show");
+          openContactModal(provider._id, provider.providerName);
+        };
+
+        modal.classList.add("show");
+        gsap.from("#detailsModal .modal-box", { scale: 0.9, opacity: 0, duration: 0.4, ease: "back.out(1.5)" });
+      }
+
+      document.getElementById("closeDetails").onclick = () => {
+        document.getElementById("detailsModal").classList.remove("show");
+      };
+
+      document.getElementById("d_closeBtn").onclick = () => {
+        document.getElementById("detailsModal").classList.remove("show");
+      };
+
+      document.getElementById("sendInterest").onclick = async () => {
+        const btn = document.getElementById("sendInterest");
+        const status = document.getElementById("modalStatus");
+        const name = document.getElementById("i_name").value.trim();
+        const email = document.getElementById("i_email").value.trim();
+        const phone = document.getElementById("i_phone").value.trim();
+        const message = document.getElementById("i_message").value.trim();
+
+        if (!name || (!email && !phone)) {
+          status.innerHTML = `<div class="alert alert-error">Please provide your name and contact details.</div>`;
+          return;
+        }
+
+        btn.innerHTML = "Sending...";
+        btn.disabled = true;
+
+        try {
+          const res = await fetch(`${API_BASE}/${currentProviderId}/interest`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, email, phone, message })
+          });
+          const data = await res.json();
+
+          if (data.success) {
+            status.innerHTML = `<div class="alert alert-success">Message sent successfully! They'll be in touch soon.</div>`;
+            setTimeout(() => {
+              document.getElementById("modal").classList.remove("show");
+              btn.disabled = false;
+              btn.innerHTML = "Send Message";
+            }, 2500);
+          } else {
+            throw new Error(data.message || "Failed");
+          }
+        } catch (e) {
+          status.innerHTML = `<div class="alert alert-error">Error: ${e.message}</div>`;
+          btn.disabled = false;
+          btn.innerHTML = "Send Message";
+        }
+      };
+
+      function escapeHtml(text) {
+        if (!text) return "";
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/'/g, "&#039;")
+          .replace(/"/g, "&quot;");
+      }
+
+      document.getElementById("refreshBtn").addEventListener("click", () => loadProviders(getCurrentFilters()));
+
+      // Filter event listeners
+      document.getElementById("applyFilters").addEventListener("click", () => {
+        const filters = getCurrentFilters();
+        loadProviders(filters);
+      });
+
+      document.getElementById("clearFilters").addEventListener("click", () => {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("serviceAreaFilter").value = "";
+        document.getElementById("typeFilter").value = "";
+        loadProviders();
+      });
+
+      // Helper to get current filter values
+      function getCurrentFilters() {
+        return {
+          search: document.getElementById("searchInput").value.trim(),
+          serviceArea: document.getElementById("serviceAreaFilter").value.trim(),
+          type: document.getElementById("typeFilter").value
+        };
+      }
+
+      // Close modals on outside click
+      window.onclick = (e) => {
+        if (e.target.classList.contains("modal")) {
+          e.target.classList.remove("show");
+        }
+      };
+
+      // Init
+      loadProviders();
+    </script>
+  </div>
+  </div>
+  <footer class="footer-enhanced">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="/assets/logo.png" alt="SDA NDIS Logo">
+        <p>Australia's trusted platform connecting participants with SDA housing, therapy, support workers and
+          employment opportunities.</p>
+        <p style="margin-top:12px; font-size:0.85rem;">
+          <i class="fa-solid fa-location-dot" style="margin-right:6px; color:rgba(255,255,255,0.6);"></i>Albert Road
+          Melbourne 3004
+        </p>
+        <p style="font-size:0.85rem; margin-top:6px;">
+          <i class="fa-solid fa-phone" style="margin-right:6px; color:rgba(255,255,255,0.6);"></i>
+          <a href="tel:+61370347651" style="color:rgba(255,255,255,0.8); text-decoration:none;">(+61) 3703 476 51</a>
+        </p>
+        <p style="font-size:0.85rem; margin-top:6px;">
+          <i class="fa-solid fa-envelope" style="margin-right:6px; color:rgba(255,255,255,0.6);"></i>
+          <a href="mailto:info@onsolve.com.au"
+            style="color:rgba(255,255,255,0.8); text-decoration:none;">info@onsolve.com.au</a>
+        </p>
+      </div>
+      <div class="footer-col">
+        <h5>Housing</h5>
+        <a href="accommodation.html">Accommodation</a>
+        <a href="gardening.html">Gardening</a>
+        <a href="cleaning.html">Cleaning</a>
+      </div>
+      <div class="footer-col">
+        <h5>Care & Support</h5>
+        <a href="therapy.html">Therapy</a>
+        <a href="support.html">Support Coordination</a>
+        <a href="assistive.html">Assistive Tech</a>
+        <a href="early-childhood.html">Early Childhood</a>
+      </div>
+      <div class="footer-col">
+        <h5>Quick Links</h5>
+        <a href="employment.html">Employment</a>
+        <a href="social.html">Social Activities</a>
+        <a href="transport.html">Transport</a>
+        <a href="plan-manage.html">Plan Management</a>
+        <a href="faq.html">FAQ</a>
+        <a href="/postpage/gardeningpost.html">Post Your AD</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year"></span> OnSolve. Built for Accessibility.</span>
+      <span><a href="faq.html" style="color:rgba(255,255,255,0.7); text-decoration:none;">FAQ</a> | <a href="login.html"
+          style="color:rgba(255,255,255,0.7); text-decoration:none;">Login</a></span>
+    </div>
+  </footer>
+  <script>
+    // 1. Mobile Menu Toggle
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      menu.classList.toggle('active');
+      // Change icon based on state
+      const btnIcon = document.querySelector('.mobile-menu-btn i');
+      if (menu.classList.contains('active')) {
+        btnIcon.classList.remove('fa-bars');
+        btnIcon.classList.add('fa-xmark');
+      } else {
+        btnIcon.classList.remove('fa-xmark');
+        btnIcon.classList.add('fa-bars');
+      }
+    }
+    // 2. Theme Switcher (Light/Dark)
+    const toggle = document.getElementById('themeToggle');
+    const icon = toggle.querySelector('i');
+    // Check local storage for saved theme
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      icon.classList.replace('fa-moon', 'fa-sun');
+    }
+    toggle.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('theme', 'light');
+        icon.classList.replace('fa-sun', 'fa-moon');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem('theme', 'dark');
+        icon.classList.replace('fa-moon', 'fa-sun');
+      }
+    });
+    // 3. FAQ Logic
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        // Close others (optional)
+        document.querySelectorAll('.faq-item').forEach(i => {
+          if (i !== item) i.classList.remove('active');
+        });
+        item.classList.toggle('active');
+      });
+    });
+  </script>
+  <script>document.addEventListener("click", function (e) { const t = e.target.closest("a"); if (t && t.href && t.href.includes("/postpage/")) { if (!localStorage.getItem("token")) { e.preventDefault(); const r = encodeURIComponent(t.href); window.location.href = "login.html?redirect=" + r } } });</script>
+</body>
+
+</html>

@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>SDA & NDIS Unified Support</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="https://img.icons8.com/?size=100&id=wKwdkAJsCGev&format=png&color=000000">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <style>
+    /* --- STYLES FOR THE "BOOK" LAYOUT --- */
+    :root {
+      /* Professional, accessible primary/accent colors */
+      --primary: #007bff;
+      /* Blue for trust/professionalism */
+      --accent: #17a2b8;
+      /* Cyan for modern flair */
+      --secondary-bg: #f8f9fa;
+      --gradient: linear-gradient(135deg, var(--primary) 0%, #0056b3 100%);
+      --radius-lg: 16px;
+      --radius-sm: 8px;
+      --font: 'Outfit', sans-serif;
+      --text-dark: #343a40;
+      --text-light: #ffffff;
+      --text-muted: rgba(255, 255, 255, 0.7);
+      --shadow-elevation: 0 15px 40px rgba(0, 0, 0, 0.3);
+      /* Deeper shadow for book effect */
+      --input-bg: rgba(255, 255, 255, 0.95);
+      --input-border: #ced4da;
+      --input-focus-border: var(--primary);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(120deg, #001f3f, #fcfcfc, #03547c);
+      background-size: 300% 300%;
+      animation: blueWave 10s ease-in-out infinite;
+    }
+
+    /* Animation for travelling wave effect */
+    @keyframes blueWave {
+      0% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    /* --- New Book Container --- */
+    .book-container {
+      display: flex;
+      width: 900px;
+      /* Total width of the open book */
+      max-width: 90%;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-elevation);
+      overflow: hidden;
+      background: white;
+      /* Base color for the container */
+    }
+
+    /* --- Left Image Panel (The Picture Page) --- */
+    .image-panel {
+      flex: 1;
+      position: relative;
+      background: transparent;
+      /* Solid color behind the image */
+      overflow: hidden;
+    }
+
+
+    .image-panel img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 1s ease-in-out, transform 0.5s ease-in-out;
+    }
+
+    .image-panel img:hover {
+      opacity: 0.85;
+      transform: scale(1.06);
+    }
+
+
+
+    .image-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 15px 20px;
+      background: rgba(0, 0, 0, 0.4);
+      color: var(--text-light);
+      font-size: 1.1rem;
+      font-weight: 500;
+    }
+
+    /* --- Right Form Panel (The Form Page) --- */
+    .auth-card {
+      width: 450px;
+      /* Fixed width for the form side */
+      flex-shrink: 0;
+      background: var(--text-light);
+      /* Ensure the form background is white */
+      backdrop-filter: none;
+      border-radius: 0;
+      /* Remove radius on the side facing the image */
+      padding: 40px 35px;
+      color: var(--text-dark);
+      border: none;
+      /* Remove border */
+      box-shadow: none;
+      /* Remove shadow here, it's on the container */
+      transition: none;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 25px;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 1.6rem;
+      /* Slightly smaller title for the form part */
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    /* ----- Input Styles (Kept largely the same for functionality) ----- */
+    .input-group {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 45px 14px 15px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: var(--radius-sm);
+      color: var(--text-dark);
+      font-size: 16px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--input-focus-border);
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+      background: var(--text-light);
+    }
+
+    input::placeholder {
+      color: #6c757d;
+    }
+
+    .input-icon {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      width: 20px;
+      opacity: 0.6;
+      filter: invert(30%);
+      cursor: pointer;
+      transition: opacity 0.3s;
+    }
+
+    .input-icon:hover {
+      opacity: 1;
+    }
+
+    /* ----- Buttons (Kept largely the same for functionality) ----- */
+    .btn-primary {
+      width: 100%;
+      padding: 15px;
+      margin-top: 15px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--gradient);
+      color: white;
+      font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: 0.3s ease-in-out;
+      box-shadow: 0 4px 10px rgba(0, 123, 255, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 15px rgba(0, 123, 255, 0.4);
+    }
+
+    .btn-otp {
+      background: linear-gradient(135deg, var(--accent) 0%, #117a8b 100%);
+      box-shadow: 0 4px 10px rgba(23, 162, 184, 0.3);
+    }
+
+    .btn-otp:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 15px rgba(23, 162, 184, 0.4);
+    }
+
+    .btn-primary img {
+      filter: invert(1);
+    }
+
+    /* Feedback & Toggle */
+    .feedback {
+      text-align: center;
+      margin: 10px 0;
+      color: #dc3545;
+      font-weight: 500;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .toggle-text {
+      text-align: center;
+      margin-top: 25px;
+      color: #6c757d;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .toggle-text b {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s;
+    }
+
+    .toggle-text b:hover {
+      color: #0056b3;
+      text-decoration: underline;
+    }
+
+    /* ===== FORGOT PASSWORD STYLES ===== */
+    .forgot-link {
+      display: block;
+      text-align: right;
+      margin-top: -10px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      color: var(--primary);
+      cursor: pointer;
+      font-weight: 500;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .forgot-link:hover { color: #0056b3; text-decoration: underline; }
+
+    /* Step progress dots */
+    .step-dots {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .step-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #dee2e6;
+      transition: background 0.3s;
+    }
+    .step-dot.active { background: var(--primary); }
+    .step-dot.done { background: #28a745; }
+
+    /* Success box */
+    .success-box {
+      text-align: center;
+      padding: 20px 0;
+    }
+    .success-box .check-icon {
+      font-size: 3.5rem;
+      margin-bottom: 14px;
+    }
+    .success-box h3 {
+      color: #28a745;
+      font-size: 1.4rem;
+      margin-bottom: 8px;
+    }
+    .success-box p {
+      color: #6c757d;
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    /* Resend timer */
+    .resend-row {
+      text-align: center;
+      margin-top: 6px;
+      font-size: 0.85rem;
+      color: #6c757d;
+    }
+    .resend-link {
+      color: var(--primary);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .resend-link:hover { text-decoration: underline; }
+    .resend-link.disabled { color: #adb5bd; pointer-events: none; cursor: default; }
+
+    /* Utility class for image transition */
+    .fade-out {
+      opacity: 0;
+    }
+
+    /* ========== MOBILE RESPONSIVE STYLES ========== */
+    @media (max-width: 768px) {
+      body {
+        background-image: url('https://images.unsplash.com/photo-1592588253418-446d263e74c7?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        animation: none;
+        position: relative;
+        padding: 20px;
+      }
+
+      /* Dark overlay for better readability */
+      body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.4);
+        z-index: 0;
+      }
+
+      .book-container {
+        flex-direction: column;
+        width: 100%;
+        max-width: 450px;
+        background: transparent;
+        box-shadow: none;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* Hide the image panel on mobile */
+      .image-panel {
+        display: none;
+      }
+
+      /* Glassmorphism auth card */
+      .auth-card {
+        width: 100%;
+        padding: 35px 28px;
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 20px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        position: relative;
+        z-index: 10;
+      }
+
+      h1 {
+        font-size: 1.6rem;
+        margin-bottom: 15px;
+        color: var(--text-light);
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      }
+
+      h2 {
+        font-size: 1.35rem;
+        margin-bottom: 25px;
+        color: var(--text-light);
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      input {
+        padding: 13px 40px 13px 14px;
+        font-size: 15px;
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+      }
+
+      input::placeholder {
+        color: #495057;
+      }
+
+      input:focus {
+        background: rgba(255, 255, 255, 0.95);
+        border-color: var(--primary);
+      }
+
+      .btn-primary {
+        padding: 14px;
+        font-size: 0.95rem;
+      }
+
+      .toggle-text {
+        font-size: 0.9rem;
+        margin-top: 20px;
+        color: rgba(255, 255, 255, 0.9);
+      }
+
+      .toggle-text b {
+        color: var(--text-light);
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      }
+
+      .feedback {
+        color: #ffcccc;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 15px;
+      }
+
+      .book-container {
+        width: 100%;
+      }
+
+      .auth-card {
+        padding: 28px 22px;
+        border-radius: 18px;
+      }
+
+      h1 {
+        font-size: 1.4rem;
+      }
+
+      h2 {
+        font-size: 1.2rem;
+        margin-bottom: 20px;
+      }
+
+      input {
+        font-size: 14px;
+        padding: 12px 38px 12px 12px;
+      }
+
+      .btn-primary {
+        font-size: 0.9rem;
+        padding: 13px;
+      }
+
+      .toggle-text {
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="book-container">
+    <div class="image-panel">
+      <img id="sideImage"
+        src="https://images.unsplash.com/photo-1592588253418-446d263e74c7?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+        alt="Login Image">
+      <div class="image-caption" id="imageCaption">Access your specialized disability and support portal.</div>
+    </div>
+    <div class="auth-card" id="authCard">
+      <h1>SDA & NDIS Unified Support</h1>
+      <h2 id="formTitle">Login to Account</h2>
+      <div id="loginBox">
+        <div class="input-group">
+          <input id="lEmail" placeholder="Email" type="email">
+          <img class="input-icon" src="https://img.icons8.com/material-outlined/24/000000/new-post.png">
+        </div>
+        <div class="input-group">
+          <input id="lPass" placeholder="Password" type="password">
+          <img class="input-icon" src="https://img.icons8.com/material-outlined/24/000000/lock--v1.png"
+            onclick="togglePassword('lPass', this)">
+        </div>
+        <span class="forgot-link" onclick="showForgot()">Forgot Password?</span>
+        <div id="lFeedback" class="feedback"></div>
+        <button class="btn-primary" onclick="login()">Login</button>
+      </div>
+      <div id="signupBox" class="hidden">
+        <div class="input-group">
+          <input id="sName" placeholder="Username" type="text">
+          <img class="input-icon" src="https://img.icons8.com/material-outlined/24/000000/user.png">
+        </div>
+        <div class="input-group">
+          <input id="sEmail" placeholder="Email" type="email">
+          <img class="input-icon" src="https://img.icons8.com/material-outlined/24/000000/new-post.png">
+        </div>
+        <button id="otpBtn" class="btn-primary btn-otp" onclick="sendOTP()">
+          <img src="https://img.icons8.com/ios/50/000000/paper-plane.png"
+            style="width:18px;vertical-align:middle;margin-right:6px;">
+          Send OTP
+        </button>
+        <div class="input-group">
+          <input id="sOTP" placeholder="Enter OTP">
+          <img class="input-icon" src="https://img.icons8.com/material-outlined/24/000000/key--v1.png">
+        </div>
+        <div class="input-group">
+          <input id="sPass" placeholder="Create password" type="password">
+          <img class="input-icon" src="https://img.icons8.com/material-outlined/24/000000/lock--v1.png"
+            onclick="togglePassword('sPass', this)">
+        </div>
+        <div id="sFeedback" class="feedback"></div>
+        <button class="btn-primary" onclick="signup()">
+          <img src="https://img.icons8.com/ios/50/000000/user.png"
+            style="width:18px;vertical-align:middle;margin-right:6px;">
+          Create Account
+        </button>
+      </div>
+      <!-- ===== FORGOT PASSWORD BOX ===== -->
+      <div id="forgotBox" class="hidden">
+        <!-- Step dots -->
+        <div class="step-dots">
+          <div class="step-dot active" id="dot1"></div>
+          <div class="step-dot" id="dot2"></div>
+          <div class="step-dot" id="dot3"></div>
+        </div>
+
+        <!-- Step 1: Enter email -->
+        <div id="fStep1">
+          <div class="input-group">
+            <input id="fEmail" placeholder="Enter your account email" type="email">
+            <img class="input-icon" src="https://img.icons8.com/material-outlined/24/000000/new-post.png">
+          </div>
+          <div id="fFeedback" class="feedback"></div>
+          <button class="btn-primary btn-otp" onclick="sendResetOTP()">
+            <img src="https://img.icons8.com/ios/50/000000/paper-plane.png"
+              style="width:18px;vertical-align:middle;margin-right:6px;filter:invert(1);">
+            Send OTP
+          </button>
+        </div>
+
+        <!-- Step 2: Enter OTP -->
+        <div id="fStep2" class="hidden">
+          <p style="font-size:0.88rem;color:#6c757d;margin-bottom:16px;text-align:center;">A 6-digit code was sent to <strong id="fEmailDisplay"></strong></p>
+          <div class="input-group">
+            <input id="fOTP" placeholder="Enter 6-digit OTP" maxlength="6"
+              style="letter-spacing:0.25em;font-size:1.25rem;font-weight:700;text-align:center;">
+            <img class="input-icon" src="https://img.icons8.com/material-outlined/24/000000/key--v1.png">
+          </div>
+          <div class="resend-row">
+            Didn't receive it?
+            <span class="resend-link disabled" id="resendLink" onclick="resendResetOTP()">Resend (<span id="resendTimer">60</span>s)</span>
+          </div>
+          <div id="fFeedback2" class="feedback"></div>
+          <button class="btn-primary" onclick="verifyResetOTP()">
+            Verify OTP
+          </button>
+        </div>
+
+        <!-- Step 3: New password -->
+        <div id="fStep3" class="hidden">
+          <p style="font-size:0.88rem;color:#6c757d;margin-bottom:16px;text-align:center;">Create a new password for your account.</p>
+          <div class="input-group">
+            <input id="fPass1" placeholder="New password" type="password">
+            <img class="input-icon" src="https://img.icons8.com/material-outlined/24/000000/lock--v1.png"
+              onclick="togglePassword('fPass1', this)">
+          </div>
+          <div class="input-group">
+            <input id="fPass2" placeholder="Confirm new password" type="password">
+            <img class="input-icon" src="https://img.icons8.com/material-outlined/24/000000/lock--v1.png"
+              onclick="togglePassword('fPass2', this)">
+          </div>
+          <div id="fFeedback3" class="feedback"></div>
+          <button class="btn-primary" onclick="resetPassword()">
+            <img src="https://img.icons8.com/ios/50/000000/lock--v1.png"
+              style="width:18px;vertical-align:middle;margin-right:6px;filter:invert(1);">
+            Reset Password
+          </button>
+        </div>
+
+        <!-- Step 4: Success -->
+        <div id="fStepDone" class="hidden">
+          <div class="success-box">
+            <div class="check-icon">✅</div>
+            <h3>Password Reset!</h3>
+            <p>Your password has been updated successfully. You can now log in with your new password.</p>
+            <button class="btn-primary" onclick="backToLogin()">
+              Go to Login
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <p class="toggle-text" id="toggleRow" onclick="toggleView()">Don't have an account? <b>Sign up</b></p>
+    </div>
+  </div>
+  <script>
+    // Image data for toggling
+    const loginImage = {
+      src: "https://plus.unsplash.com/premium_photo-1716758706865-6e282e7bb18d?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8ZGlzYWJpbGl0eXxlbnwwfDF8MHx8fDA%3D", // Abstract, professional look
+      caption: "Access your specialized disability and support portal."
+    };
+    const signupImage = {
+      src: "https://plus.unsplash.com/premium_photo-1681483601854-22f026abcc1a?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D", // Diverse hands/community/connection
+      caption: "Join our community and start your journey to unified support."
+    };
+    function togglePassword(id, icon) {
+      let input = document.getElementById(id);
+      input.type = input.type === "password" ? "text" : "password";
+    }
+    function toggleView() {
+      const loginBox = document.getElementById("loginBox");
+      const signupBox = document.getElementById("signupBox");
+      const title = document.getElementById("formTitle");
+      const tog = document.querySelector(".toggle-text");
+      const sideImage = document.getElementById("sideImage");
+      const caption = document.getElementById("imageCaption");
+      // Fade out the current image
+      sideImage.classList.add("fade-out");
+      caption.classList.add("fade-out");
+      setTimeout(() => { // Wait for fade out to complete before swapping content
+        if (loginBox.classList.contains("hidden")) {
+          // Switching to LOGIN view
+          signupBox.classList.add("hidden");
+          loginBox.classList.remove("hidden");
+          title.textContent = "Login to Account";
+          tog.innerHTML = "Don't have an account? <b>Sign up</b>";
+          // Update Image
+          sideImage.src = loginImage.src;
+          caption.textContent = loginImage.caption;
+        } else {
+          // Switching to SIGNUP view
+          loginBox.classList.add("hidden");
+          signupBox.classList.remove("hidden");
+          title.textContent = "Create Account";
+          tog.innerHTML = "Already have an account? <b>Login</b>";
+          // Update Image
+          sideImage.src = signupImage.src;
+          caption.textContent = signupImage.caption;
+        }
+        // Fade in the new image
+        sideImage.classList.remove("fade-out");
+        caption.classList.remove("fade-out");
+      }, 300); // 300ms is the CSS transition time
+    }
+    function feedback(id, msg) {
+      document.getElementById(id).textContent = msg;
+    }
+    // --- EXISTING ASYNC FUNCTIONS (KEPT IDENTICAL) ---
+    async function sendOTP() {
+      const btn = document.getElementById("otpBtn");
+      const email = document.getElementById("sEmail").value;
+      if (!email) return feedback("sFeedback", "Enter valid email");
+      btn.disabled = true;
+      btn.innerHTML = '<img src="https://img.icons8.com/ios/50/000000/loading.png" style="width:18px;margin-right:6px;"> Sending…';
+      try {
+        const res = await fetch("/send-otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        feedback("sFeedback", data.message);
+      } catch {
+        feedback("sFeedback", "Error sending OTP");
+      }
+      btn.disabled = false;
+      btn.innerHTML = '<img src="https://img.icons8.com/ios/50/000000/paper-plane.png" style="width:18px;margin-right:6px;"> Send OTP';
+    }
+    async function signup() {
+      const name = document.getElementById("sName").value;
+      const email = document.getElementById("sEmail").value;
+      const otp = document.getElementById("sOTP").value;
+      const password = document.getElementById("sPass").value;
+      if (!name || !email || !otp || !password) return feedback("sFeedback", "All fields required");
+      feedback("sFeedback", "Creating account...");
+      try {
+        const res = await fetch("/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, otp, password })
+        });
+        const data = await res.json();
+        feedback("sFeedback", data.message);
+        if (data.success) {
+          // Toggle to login view after successful signup
+          toggleView();
+          feedback("lFeedback", "Account created! Please login.");
+        }
+      } catch {
+        feedback("sFeedback", "Signup failed");
+      }
+    }
+    async function login() {
+      const email = document.getElementById("lEmail").value;
+      const password = document.getElementById("lPass").value;
+      if (!email || !password) return feedback("lFeedback", "Enter email and password");
+      feedback("lFeedback", "Checking credentials...");
+      try {
+        const res = await fetch("/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        feedback("lFeedback", data.message);
+        if (data.success) {
+          if (data.token) localStorage.setItem('token', data.token);
+          const params = new URLSearchParams(window.location.search);
+          const redirect = params.get('redirect');
+          window.location.href = redirect || "index.html";
+        }
+      } catch {
+        feedback("lFeedback", "Login failed");
+      }
+    }
+
+    // ===== FORGOT PASSWORD FLOW =====
+    let resetEmail = "";
+    let resendInterval = null;
+
+    function showForgot() {
+      document.getElementById("loginBox").classList.add("hidden");
+      document.getElementById("signupBox").classList.add("hidden");
+      document.getElementById("forgotBox").classList.remove("hidden");
+      document.getElementById("formTitle").textContent = "Reset Password";
+      document.getElementById("toggleRow").innerHTML = '<span style="color:var(--primary);cursor:pointer;" onclick="backToLogin()">← Back to Login</span>';
+      // Reset to step 1
+      goForgotStep(1);
+    }
+
+    function backToLogin() {
+      document.getElementById("forgotBox").classList.add("hidden");
+      document.getElementById("loginBox").classList.remove("hidden");
+      document.getElementById("formTitle").textContent = "Login to Account";
+      document.getElementById("toggleRow").innerHTML = "Don't have an account? <b>Sign up</b>";
+      document.getElementById("toggleRow").onclick = toggleView;
+      feedback("lFeedback", "");
+      // Clear forgot fields
+      document.getElementById("fEmail").value = "";
+      document.getElementById("fOTP").value = "";
+      document.getElementById("fPass1").value = "";
+      document.getElementById("fPass2").value = "";
+      if (resendInterval) clearInterval(resendInterval);
+    }
+
+    function goForgotStep(step) {
+      ["fStep1","fStep2","fStep3","fStepDone"].forEach(id => document.getElementById(id).classList.add("hidden"));
+      ["dot1","dot2","dot3"].forEach((id, i) => {
+        const dot = document.getElementById(id);
+        dot.classList.remove("active","done");
+        if (i + 1 < step) dot.classList.add("done");
+        else if (i + 1 === step) dot.classList.add("active");
+      });
+      const stepMap = { 1:"fStep1", 2:"fStep2", 3:"fStep3", 4:"fStepDone" };
+      if (stepMap[step]) document.getElementById(stepMap[step]).classList.remove("hidden");
+      // Hide dots on success
+      document.querySelector(".step-dots").style.display = step === 4 ? "none" : "flex";
+    }
+
+    async function sendResetOTP() {
+      const email = document.getElementById("fEmail").value.trim();
+      if (!email) return feedback("fFeedback", "Please enter your email");
+      const btn = event.target.closest("button");
+      btn.disabled = true;
+      btn.innerHTML = '<img src="https://img.icons8.com/ios/50/000000/loading.png" style="width:18px;margin-right:6px;filter:invert(1);"> Sending…';
+      feedback("fFeedback", "");
+      try {
+        const res = await fetch("/forgot-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        if (data.success) {
+          resetEmail = email;
+          document.getElementById("fEmailDisplay").textContent = email;
+          goForgotStep(2);
+          startResendTimer();
+        } else {
+          feedback("fFeedback", data.message);
+        }
+      } catch {
+        feedback("fFeedback", "Failed to send OTP. Try again.");
+      }
+      btn.disabled = false;
+      btn.innerHTML = '<img src="https://img.icons8.com/ios/50/000000/paper-plane.png" style="width:18px;margin-right:6px;filter:invert(1);"> Send OTP';
+    }
+
+    function startResendTimer() {
+      let secs = 60;
+      const link = document.getElementById("resendLink");
+      const timer = document.getElementById("resendTimer");
+      link.classList.add("disabled");
+      timer.textContent = secs;
+      if (resendInterval) clearInterval(resendInterval);
+      resendInterval = setInterval(() => {
+        secs--;
+        timer.textContent = secs;
+        if (secs <= 0) {
+          clearInterval(resendInterval);
+          link.classList.remove("disabled");
+          link.textContent = "Resend OTP";
+        }
+      }, 1000);
+    }
+
+    async function resendResetOTP() {
+      document.getElementById("fFeedback2").textContent = "Resending OTP…";
+      try {
+        const res = await fetch("/forgot-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: resetEmail })
+        });
+        const data = await res.json();
+        document.getElementById("fFeedback2").textContent = data.message;
+        if (data.success) startResendTimer();
+      } catch {
+        document.getElementById("fFeedback2").textContent = "Failed. Try again.";
+      }
+    }
+
+    function verifyResetOTP() {
+      const otp = document.getElementById("fOTP").value.trim();
+      if (!otp || otp.length !== 6) {
+        return (document.getElementById("fFeedback2").textContent = "Enter the 6-digit OTP");
+      }
+      // OTP is verified server-side on final submit — here just advance to step 3
+      document.getElementById("fFeedback2").textContent = "";
+      goForgotStep(3);
+    }
+
+    async function resetPassword() {
+      const otp = document.getElementById("fOTP").value.trim();
+      const pass1 = document.getElementById("fPass1").value;
+      const pass2 = document.getElementById("fPass2").value;
+      const fb = document.getElementById("fFeedback3");
+
+      if (!pass1 || !pass2) return (fb.textContent = "Both password fields required");
+      if (pass1 !== pass2) return (fb.textContent = "Passwords do not match");
+      if (pass1.length < 6) return (fb.textContent = "Password must be at least 6 characters");
+
+      fb.textContent = "Resetting password…";
+      const btn = event.target.closest("button");
+      btn.disabled = true;
+
+      try {
+        const res = await fetch("/reset-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: resetEmail, otp, newPassword: pass1 })
+        });
+        const data = await res.json();
+        if (data.success) {
+          goForgotStep(4);
+          if (resendInterval) clearInterval(resendInterval);
+        } else {
+          fb.textContent = data.message;
+          // If OTP wrong, go back to OTP step
+          if (data.message.toLowerCase().includes("otp") || data.message.toLowerCase().includes("expired")) {
+            setTimeout(() => goForgotStep(2), 1500);
+          }
+        }
+      } catch {
+        fb.textContent = "Reset failed. Try again.";
+      }
+      btn.disabled = false;
+    }
+  </script>
+  <script>document.addEventListener("click", function (e) { const t = e.target.closest("a"); if (t && t.href && t.href.includes("/postpage/")) { if (!localStorage.getItem("token")) { e.preventDefault(); const r = encodeURIComponent(t.href); window.location.href = "login.html?redirect=" + r } } });</script>
+</body>
+
+</html>

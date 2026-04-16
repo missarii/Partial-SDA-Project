@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Therapy Services | Unified Support</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="https://img.icons8.com/?size=100&id=wKwdkAJsCGev&format=png&color=000000">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --accent: #ec4899;
+      --gradient: linear-gradient(135deg, var(--primary), var(--accent));
+
+      --bg-body: #ffffff;
+      --bg-card: rgba(255, 255, 255, 0.85);
+      /* Glass effect */
+      --bg-glass: rgba(255, 255, 255, 0.9);
+
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: 1px solid rgba(0, 0, 0, 0.08);
+
+      --radius: 20px;
+      --shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.08);
+      --font: 'Outfit', sans-serif;
+    }
+
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding-bottom: 120px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 5vw;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: var(--border);
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .page-title h1 {
+      font-size: 2rem;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 700;
+    }
+
+    .page-title p {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .btn-primary {
+      background: var(--gradient);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
+      transition: 0.3s;
+      text-decoration: none;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(236, 72, 153, 0.4);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--text-muted);
+      color: var(--text-muted);
+      padding: 10px 20px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(79, 70, 229, 0.05);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 25px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .card-header {
+      padding: 24px 24px 0;
+      text-align: center;
+    }
+
+    .therapist-img {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: white;
+      border: 4px solid rgba(79, 70, 229, 0.2);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .therapist-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .therapist-img-placeholder {
+      background: var(--gradient);
+      color: white;
+      font-size: 2.5rem;
+    }
+
+    .card-body {
+      padding: 0 24px 24px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .qualifications {
+      font-size: 1rem;
+      color: var(--primary);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .card-location {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .services-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .service-tag {
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: rgba(139, 92, 246, 0.15);
+      color: #7c3aed;
+    }
+
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      flex-grow: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-actions {
+      margin-top: auto;
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn-sm {
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      flex: 1;
+      transition: 0.35s;
+    }
+
+    .btn-action {
+      background: var(--text-main);
+      color: white;
+    }
+
+    .btn-action:hover {
+      opacity: 0.94;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-body);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(18px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      transition: opacity 0.55s;
+    }
+
+    .modal.show {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-box {
+      background: var(--bg-glass);
+      width: 90%;
+      max-width: 600px;
+      padding: 40px;
+      border-radius: 30px;
+      border: var(--border);
+      box-shadow: 0 60px 130px rgba(0, 0, 0, 0.45);
+      transform: scale(0.82);
+      transition: transform 0.7s ease;
+    }
+
+    .modal.show .modal-box {
+      transform: scale(1);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 14px;
+      border-radius: 16px;
+      border: 2px solid rgba(139, 92, 246, 0.2);
+      background: rgba(255, 255, 255, 0.8);
+      font-family: var(--font);
+      transition: all 0.4s;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      outline: none;
+      background: #fff;
+    }
+
+    .alert {
+      padding: 16px;
+      border-radius: 16px;
+      margin-top: 16px;
+      font-size: 0.95rem;
+      text-align: center;
+    }
+
+    .alert-success {
+      background: #f3e8ff;
+      color: #6b21a8;
+      border: 1.5px solid #c4b5fd;
+    }
+
+    .alert-error {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .loading-state {
+      text-align: center;
+      padding: 100px;
+      color: var(--text-muted);
+    }
+
+    .spinner {
+      font-size: 3rem;
+      color: var(--primary);
+      margin-bottom: 20px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .nav-back {
+      position: absolute;
+      top: 20px;
+      left: 5vw;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .nav-back:hover {
+      color: var(--primary);
+    }
+
+    @media (max-width: 768px) {
+      .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .nav-back {
+        position: relative;
+        top: 0;
+        left: 0;
+        margin-bottom: 24px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="shared.css">
+</head>
+
+<body>
+  <header class="header">
+    <div class="brand">
+      <a href="index.html" style="display:flex; align-items:center; gap:12px;">
+        <img src="/assets/logo.png" alt="SDA NDIS Logo" class="brand-logo">
+        <h1>SDA & NDIS</h1>
+      </a>
+    </div>
+    <nav class="nav-links">
+      <div class="dropdown">
+        <button class="dropbtn">Housing <i class="fa-solid fa-chevron-down"></i></button>
+        <div class="dropdown-content">
+          <a href="accommodation.html"><i class="fa-solid fa-house"></i> Accommodation</a>
+          <a href="gardening.html"><i class="fa-solid fa-leaf"></i> Gardening</a>
+          <a href="cleaning.html"><i class="fa-solid fa-broom"></i> Cleaning</a>
+        </div>
+      </div>
+      <div class="dropdown">
+        <button class="dropbtn">Care <i class="fa-solid fa-chevron-down"></i></button>
+        <div class="dropdown-content">
+          <a href="therapy.html"><i class="fa-solid fa-user-doctor"></i> Therapy</a>
+          <a href="support.html"><i class="fa-solid fa-hands-holding-circle"></i> Support</a>
+          <a href="assistive.html"><i class="fa-solid fa-wheelchair"></i> Assistive Tech</a>
+          <a href="early-childhood.html"><i class="fa-solid fa-baby"></i> Early Childhood</a>
+        </div>
+      </div>
+      <div class="dropdown">
+        <button class="dropbtn">Lifestyle <i class="fa-solid fa-chevron-down"></i></button>
+        <div class="dropdown-content">
+          <a href="employment.html"><i class="fa-solid fa-briefcase"></i> Employment</a>
+          <a href="social.html"><i class="fa-solid fa-users"></i> Social</a>
+          <a href="transport.html"><i class="fa-solid fa-car"></i> Transport</a>
+        </div>
+      </div>
+      <div class="dropdown">
+        <button class="dropbtn">Manage <i class="fa-solid fa-chevron-down"></i></button>
+        <div class="dropdown-content">
+          <a href="plan-manage.html"><i class="fa-solid fa-file-invoice-dollar"></i> Plan Management</a>
+        </div>
+      </div>
+      <a href="faq.html"
+        style="font-family:var(--nav-font); font-weight:500; font-size:0.92rem; color:var(--text-main); padding:8px 2px;">FAQ</a>
+    </nav>
+    <div class="header-actions">
+      <!-- Post Your AD button -->
+      <a href="/postpage/therapypost.html" id="postAdBtn" class="post-ad-btn">
+        <i class="fa-solid fa-plus"></i> Post Your AD
+      </a>
+      <!-- user badge (hidden by default) -->
+      <div class="user-badge" id="userBadge" style="display: none;">
+        <i class="fa-solid fa-user"></i>
+        <span id="userName"></span>
+      </div>
+      <!-- login button for guests -->
+      <a href="login.html" id="loginBtn" class="user-badge" style="display:none; text-decoration:none;">
+        <i class="fa-solid fa-right-to-bracket"></i> Login
+      </a>
+      <!-- logout button (hidden by default, shown when user logged in) -->
+      <button id="logoutBtn" class="logout-btn" title="Logout" style="display:none" onclick="logout()">
+        <i class="fa-solid fa-right-from-bracket"></i>
+      </button>
+      <!-- theme toggle -->
+      <div class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">
+        <i class="fa-solid fa-moon"></i>
+      </div>
+      <!-- mobile menu button -->
+      <div class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Open mobile menu">
+        <i class="fa-solid fa-bars"></i>
+      </div>
+    </div>
+  </header>
+  <div id="mobileMenu" class="mobile-menu">
+    <div class="mobile-links">
+      <div class="mobile-group-title">Housing & Home</div>
+      <a href="accommodation.html"><i class="fa-solid fa-house"></i> Accommodation</a>
+      <a href="gardening.html"><i class="fa-solid fa-leaf"></i> Gardening</a>
+      <a href="cleaning.html"><i class="fa-solid fa-broom"></i> Cleaning</a>
+      <div class="mobile-group-title">Health & Support</div>
+      <a href="therapy.html"><i class="fa-solid fa-user-doctor"></i> Therapy</a>
+      <a href="support.html"><i class="fa-solid fa-hands-holding-circle"></i> Support</a>
+      <a href="assistive.html"><i class="fa-solid fa-wheelchair"></i> Assistive Tech</a>
+      <a href="early-childhood.html"><i class="fa-solid fa-baby"></i> Early Childhood</a>
+      <div class="mobile-group-title">Lifestyle & Work</div>
+      <a href="employment.html"><i class="fa-solid fa-briefcase"></i> Employment</a>
+      <a href="social.html"><i class="fa-solid fa-users"></i> Social</a>
+      <a href="transport.html"><i class="fa-solid fa-car"></i> Transport</a>
+      <div class="mobile-group-title">More</div>
+      <a href="plan-manage.html"><i class="fa-solid fa-file-invoice-dollar"></i> Plan Management</a>
+      <a href="faq.html"><i class="fa-solid fa-circle-question"></i> FAQ</a>
+      <a href="/postpage/therapypost.html" style="color:var(--primary); font-weight:600;"><i
+          class="fa-solid fa-plus"></i> Post Your AD</a>
+    </div>
+  </div>
+  <div class="layout-wrapper">
+    <div class="container" style="padding-top:20px;">
+
+
+      <header class="page-header" style="margin-top: 20px;">
+        <div class="page-title">
+          <h1>Therapy Services</h1>
+          <p>Occupational Therapy • Physiotherapy • Speech Pathology • Psychology</p>
+        </div>
+        <div style="display:flex; gap:12px;">
+          <button id="refreshBtn" class="btn-ghost"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+          <a href="/postpage/therapypost.html" class="btn-primary"><i class="fa-solid fa-plus"></i> Register as
+            Therapist</a>
+        </div>
+      </header>
+
+      <!-- Search and Filter Section -->
+      <div class="filters-section"
+        style="background: var(--bg-glass); backdrop-filter: blur(12px); border: var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 30px; box-shadow: var(--shadow);">
+        <h3 style="margin-bottom: 20px; font-size: 1.25rem; font-weight: 600; color: var(--text-main);">Search & Filter
+          Therapists</h3>
+        <div class="filters-grid"
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: end;">
+          <div class="filter-group">
+            <label for="searchInput"
+              style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Search</label>
+            <input type="text" id="searchInput" placeholder="Search name, qualifications, location..."
+              style="width: 100%; padding: 12px; border-radius: 12px; border: var(--border); background: var(--bg-glass); color: var(--text-main); font-family: var(--font); transition: 0.3s;">
+          </div>
+          <div class="filter-group">
+            <label for="locationFilter"
+              style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Location</label>
+            <input type="text" id="locationFilter" placeholder="e.g., Sydney, Melbourne..."
+              style="width: 100%; padding: 12px; border-radius: 12px; border: var(--border); background: var(--bg-glass); color: var(--text-main); font-family: var(--font); transition: 0.3s;">
+          </div>
+          <div class="filter-group">
+            <label for="servicesFilter"
+              style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Services</label>
+            <select id="servicesFilter"
+              style="width: 100%; padding: 12px; border-radius: 12px; border: var(--border); background: var(--bg-glass); color: var(--text-main); font-family: var(--font); transition: 0.3s;">
+              <option value="">All Services</option>
+              <option value="Occupational Therapy">Occupational Therapy</option>
+              <option value="Speech Therapy">Speech Therapy</option>
+              <option value="Physiotherapy">Physiotherapy</option>
+              <option value="Psychology">Psychology</option>
+              <option value="Counselling">Counselling</option>
+              <option value="Behavioural Support">Behavioural Support</option>
+            </select>
+          </div>
+          <div class="filter-group" style="display: flex; gap: 8px; align-items: end;">
+            <button id="applyFilters" class="btn-primary" style="flex: 1; padding: 12px 16px; font-size: 0.9rem;">Apply
+              Filters</button>
+            <button id="clearFilters" class="btn-ghost" style="padding: 12px 16px; font-size: 0.9rem;">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="loadingState" class="loading-state">
+        <div class="spinner"><i class="fa-solid fa-heart-pulse"></i></div>
+        <p>Finding qualified therapists who truly care...</p>
+      </div>
+
+      <div id="emptyState" class="loading-state" style="display:none">
+        <i class="fa-solid fa-stethoscope" style="font-size:5.5rem; margin-bottom:32px; opacity:0.3"></i>
+        <h3>No Therapists Listed Yet</h3>
+        <p>Help participants heal and thrive — be the first to offer your expertise!</p>
+        <br>
+        <a href="/postpage/therapypost.html" class="btn-primary">Register Your Practice</a>
+      </div>
+
+      <div id="grid" class="grid"></div>
+    </div>
+
+    <!-- Contact Modal -->
+    <div id="modal" class="modal">
+      <div class="modal-box">
+        <h3 style="margin-bottom:14px; font-size:2rem;">Book a Consultation</h3>
+        <p id="modalTitle" style="color:var(--text-muted); font-size:1.12rem; margin-bottom:36px;">Loading therapist...
+        </p>
+        <div class="form-group">
+          <label>Your Name</label>
+          <input id="i_name" placeholder="Participant / Parent / Carer" />
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input id="i_email" type="email" placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input id="i_phone" type="tel" placeholder="0400 000 000" />
+        </div>
+        <div class="form-group">
+          <label>Message (Optional)</label>
+          <textarea id="i_message" rows="5"
+            placeholder="Hi, I'm looking for [service] support for [condition/age group]. Are you taking new clients?"></textarea>
+        </div>
+        <div id="modalStatus"></div>
+        <div style="display:flex; gap:22px; margin-top:36px;">
+          <button id="sendInterest" class="btn-primary" style="flex:1; justify-content:center;">Send Message</button>
+          <button id="closeModal" class="btn-ghost" style="flex:1;">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Details Modal -->
+    <div id="detailsModal" class="modal">
+      <div class="modal-box">
+        <button id="closeDetailsModal"
+          style="position:absolute; top:20px; right:20px; background:none; border:none; font-size:1.5rem; cursor:pointer; color:var(--text-muted);">&times;</button>
+        <div id="detailsContent"></div>
+        <div style="text-align:center; margin-top:30px;">
+          <button class="btn-ghost"
+            onclick="document.getElementById('detailsModal').classList.remove('show')">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE = "/therapy";
+      let currentPostId = null;
+
+      // Load Posts
+      async function loadTherapists(filters = {}) {
+        const loading = document.getElementById("loadingState");
+        const empty = document.getElementById("emptyState");
+        const grid = document.getElementById("grid");
+
+        loading.style.display = "block";
+        empty.style.display = "none";
+        grid.innerHTML = "";
+
+        try {
+          // Build query string from filters
+          const params = new URLSearchParams();
+          if (filters.search) params.append('search', filters.search);
+          if (filters.location) params.append('location', filters.location);
+          if (filters.services) params.append('services', filters.services);
+
+          const queryString = params.toString();
+          const url = `${API_BASE}/public${queryString ? '?' + queryString : ''}`;
+
+          const res = await fetch(url);
+          const data = await res.json();
+
+          loading.style.display = "none";
+
+          if (!data.success || !data.data || data.data.length === 0) {
+            empty.style.display = "block";
+            return;
+          }
+
+          // GSAP Animation for cards
+          const therapists = data.data;
+          therapists.forEach((therapist, index) => {
+            const card = document.createElement("div");
+            card.className = "card";
+
+            const photoHtml = therapist.photo
+              ? `<div class="therapist-img"><img src="${therapist.photo}" alt="${escapeHtml(therapist.fullName)}"></div>`
+              : `<div class="therapist-img therapist-img-placeholder"><i class="fa-solid fa-user-md"></i></div>`;
+
+            const servicesHtml = therapist.services?.map(s =>
+              `<span class="service-tag">${escapeHtml(s)}</span>`
+            ).join("") || "";
+
+            card.innerHTML = `
+        <div class="card-header">
+          ${photoHtml}
+          <div class="card-title">${escapeHtml(therapist.fullName)}</div>
+          <div class="qualifications">${escapeHtml(therapist.qualifications)}</div>
+        </div>
+        <div class="card-body">
+          <div class="card-location">
+            <i class="fa-solid fa-location-dot"></i> ${escapeHtml(therapist.locationServed)}
+          </div>
+          <div class="services-tags">${servicesHtml}</div>
+          <div class="card-desc">${escapeHtml(therapist.description)}</div>
+          <div class="card-actions">
+            <button class="btn-sm btn-action" onclick='openInterestModal("${therapist._id}", "${escapeHtml(therapist.fullName)}")'>
+              I'm Interested
+            </button>
+            <button class="btn-sm btn-outline" onclick='showDetails("${therapist._id}")'>
+              Details
+            </button>
+          </div>
+        </div>
+      `;
+            grid.appendChild(card);
+
+            // Store therapist data in element for easy retrieval if needed
+            card.dataset.therapist = JSON.stringify(therapist);
+          });
+
+          // Animate entries
+          gsap.from(".card", {
+            y: 30, opacity: 0, duration: 0.6, stagger: 0.1, ease: "power2.out"
+          });
+
+        } catch (err) {
+          console.error(err);
+          loading.style.display = "none";
+          grid.innerHTML = `<div class="alert alert-error">Failed to load therapists. Please try again later.</div>`;
+        }
+      }
+
+      // Modal Logic
+      function openInterestModal(id, title) {
+        currentPostId = id;
+        document.getElementById("modalTitle").innerText = title;
+
+        // Reset Form
+        document.getElementById("modalStatus").innerHTML = "";
+        document.getElementById("i_message").value = "";
+
+        // Show Modal
+        const modal = document.getElementById("modal");
+        modal.classList.add("show");
+        gsap.from(".modal-box", { scale: 0.9, opacity: 0, duration: 0.3 });
+      }
+
+      document.getElementById("closeModal").addEventListener("click", () => {
+        document.getElementById("modal").classList.remove("show");
+      });
+
+      // Send Interest Logic
+      document.getElementById("sendInterest").addEventListener("click", async () => {
+        const btn = document.getElementById("sendInterest");
+        const status = document.getElementById("modalStatus");
+
+        const name = document.getElementById("i_name").value.trim();
+        const email = document.getElementById("i_email").value.trim();
+        const phone = document.getElementById("i_phone").value.trim();
+        const message = document.getElementById("i_message").value.trim();
+
+        if (!name || (!email && !phone)) {
+          status.innerHTML = `<div class="alert alert-error">Please enter Name and Email/Phone.</div>`;
+          return;
+        }
+
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Sending...`;
+        btn.disabled = true;
+
+        try {
+          const res = await fetch(`${API_BASE}/${currentPostId}/interest`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, email, phone, message })
+          });
+          const data = await res.json();
+
+          if (data.success) {
+            status.innerHTML = `<div class="alert alert-success"><i class="fa-solid fa-check"></i> Interest Sent!</div>`;
+            setTimeout(() => {
+              document.getElementById("modal").classList.remove("show");
+              btn.disabled = false;
+              btn.innerText = "Send Interest";
+            }, 2000);
+          } else {
+            throw new Error(data.message);
+          }
+        } catch (e) {
+          status.innerHTML = `<div class="alert alert-error">Error: ${e.message}</div>`;
+          btn.disabled = false;
+          btn.innerText = "Send Interest";
+        }
+      });
+
+      // Details Modal Logic
+      function showDetails(id) {
+        // Find the therapist data from the rendered cards
+        const card = document.querySelector(`.card button[onclick='showDetails("${id}")']`).closest('.card');
+        if (!card) return;
+
+        const therapist = JSON.parse(card.dataset.therapist);
+
+        const detailsModal = document.getElementById("detailsModal");
+        const content = document.getElementById("detailsContent");
+
+        // Build services HTML
+        const servicesHtml = therapist.services?.map(s =>
+          `<span class="service-tag">${escapeHtml(s)}</span>`
+        ).join("") || "";
+
+        content.innerHTML = `
+    <h2 style="margin-bottom:10px; text-align: center;">${escapeHtml(therapist.fullName)}</h2>
+    
+    <div style="display:flex; gap:10px; overflow-x:auto; padding-bottom:10px; justify-content:center; margin-bottom:20px;">
+      ${therapist.photo
+            ? `<img src="${therapist.photo}" style="width:120px; height:120px; border-radius:12px; object-fit:cover; border:1px solid rgba(0,0,0,0.1);">`
+            : `<div style="width:120px; height:120px; border-radius:12px; background:var(--gradient); display:flex; align-items:center; justify-content:center; color:white;"><i class="fa-solid fa-user-md fa-2x"></i></div>`
+          }
+    </div>
+
+    <div style="text-align: center; margin-bottom: 20px;">
+      <div class="qualifications" style="margin-bottom: 10px;">${escapeHtml(therapist.qualifications)}</div>
+      <div class="card-location" style="justify-content: center; margin-bottom: 15px;">
+        <i class="fa-solid fa-location-dot"></i> ${escapeHtml(therapist.locationServed)}
+      </div>
+      <div class="services-tags">${servicesHtml}</div>
+    </div>
+    <div style="background:rgba(0,0,0,0.03); padding:20px; border-radius:15px; max-height: 300px; overflow-y: auto;">
+      <strong>Description:</strong>
+      <p style="white-space: pre-wrap; margin-top:10px; color:var(--text-muted);">${escapeHtml(therapist.description)}</p>
+    </div>
+    ${therapist.languages && therapist.languages.length ? `<div style="margin-top:15px;"><strong>Languages Spoken:</strong> ${therapist.languages.map(l => escapeHtml(l)).join(", ")}</div>` : ""}
+  `;
+
+        detailsModal.classList.add("show");
+        gsap.from("#detailsModal .modal-box", { scale: 0.9, opacity: 0, duration: 0.3 });
+      }
+
+      document.getElementById("closeDetailsModal").addEventListener("click", () => {
+        document.getElementById("detailsModal").classList.remove("show");
+      });
+
+      // Helpers
+      function escapeHtml(text) {
+        if (!text) return "";
+        return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+      }
+
+      document.getElementById("refreshBtn").addEventListener("click", () => loadTherapists(getCurrentFilters()));
+
+      // Filter event listeners
+      document.getElementById("applyFilters").addEventListener("click", () => {
+        const filters = getCurrentFilters();
+        loadTherapists(filters);
+      });
+
+      document.getElementById("clearFilters").addEventListener("click", () => {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("locationFilter").value = "";
+        document.getElementById("servicesFilter").value = "";
+        loadTherapists();
+      });
+
+      // Helper to get current filter values
+      function getCurrentFilters() {
+        return {
+          search: document.getElementById("searchInput").value.trim(),
+          location: document.getElementById("locationFilter").value.trim(),
+          services: document.getElementById("servicesFilter").value
+        };
+      }
+
+      // Init
+      loadTherapists();
+
+    </script>
+  </div>
+  </div>
+  <footer class="footer-enhanced">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="/assets/logo.png" alt="SDA NDIS Logo">
+        <p>Australia's trusted platform connecting participants with SDA housing, therapy, support workers and
+          employment opportunities.</p>
+        <p style="margin-top:12px; font-size:0.85rem;">
+          <i class="fa-solid fa-location-dot" style="margin-right:6px; color:rgba(255,255,255,0.6);"></i>Albert Road
+          Melbourne 3004
+        </p>
+        <p style="font-size:0.85rem; margin-top:6px;">
+          <i class="fa-solid fa-phone" style="margin-right:6px; color:rgba(255,255,255,0.6);"></i>
+          <a href="tel:+61370347651" style="color:rgba(255,255,255,0.8); text-decoration:none;">(+61) 3703 476 51</a>
+        </p>
+        <p style="font-size:0.85rem; margin-top:6px;">
+          <i class="fa-solid fa-envelope" style="margin-right:6px; color:rgba(255,255,255,0.6);"></i>
+          <a href="mailto:info@onsolve.com.au"
+            style="color:rgba(255,255,255,0.8); text-decoration:none;">info@onsolve.com.au</a>
+        </p>
+      </div>
+      <div class="footer-col">
+        <h5>Housing</h5>
+        <a href="accommodation.html">Accommodation</a>
+        <a href="gardening.html">Gardening</a>
+        <a href="cleaning.html">Cleaning</a>
+      </div>
+      <div class="footer-col">
+        <h5>Care & Support</h5>
+        <a href="therapy.html">Therapy</a>
+        <a href="support.html">Support Coordination</a>
+        <a href="assistive.html">Assistive Tech</a>
+        <a href="early-childhood.html">Early Childhood</a>
+      </div>
+      <div class="footer-col">
+        <h5>Quick Links</h5>
+        <a href="employment.html">Employment</a>
+        <a href="social.html">Social Activities</a>
+        <a href="transport.html">Transport</a>
+        <a href="plan-manage.html">Plan Management</a>
+        <a href="faq.html">FAQ</a>
+        <a href="/postpage/therapypost.html">Post Your AD</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year"></span> OnSolve. Built for Accessibility.</span>
+      <span><a href="faq.html" style="color:rgba(255,255,255,0.7); text-decoration:none;">FAQ</a> | <a href="login.html"
+          style="color:rgba(255,255,255,0.7); text-decoration:none;">Login</a></span>
+    </div>
+  </footer>
+  <script>
+    // 1. Mobile Menu Toggle
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      menu.classList.toggle('active');
+      // Change icon based on state
+      const btnIcon = document.querySelector('.mobile-menu-btn i');
+      if (menu.classList.contains('active')) {
+        btnIcon.classList.remove('fa-bars');
+        btnIcon.classList.add('fa-xmark');
+      } else {
+        btnIcon.classList.remove('fa-xmark');
+        btnIcon.classList.add('fa-bars');
+      }
+    }
+    // 2. Theme Switcher (Light/Dark)
+    const toggle = document.getElementById('themeToggle');
+    const icon = toggle.querySelector('i');
+    // Check local storage for saved theme
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      icon.classList.replace('fa-moon', 'fa-sun');
+    }
+    toggle.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('theme', 'light');
+        icon.classList.replace('fa-sun', 'fa-moon');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem('theme', 'dark');
+        icon.classList.replace('fa-moon', 'fa-sun');
+      }
+    });
+    // 3. FAQ Logic
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        // Close others (optional)
+        document.querySelectorAll('.faq-item').forEach(i => {
+          if (i !== item) i.classList.remove('active');
+        });
+        item.classList.toggle('active');
+      });
+    });
+  </script>
+  <script>document.addEventListener("click", function (e) { const t = e.target.closest("a"); if (t && t.href && t.href.includes("/postpage/")) { if (!localStorage.getItem("token")) { e.preventDefault(); const r = encodeURIComponent(t.href); window.location.href = "login.html?redirect=" + r } } });</script>
+</body>
+
+</html>

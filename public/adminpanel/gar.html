@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin • Gardening Services Approval</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="exc/gar_style.css">
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Gardening Admin Panel</h1>
+        <p style="color:var(--muted); margin-top:10px;">Review & approve gardening service providers</p>
+      </div>
+      <div class="user-info">
+        <i class="fas fa-user-shield" style="color:var(--primary);"></i>
+        <strong>admin@onsolve.au</strong>
+        <button id="logoutBtn" class="btn btn-ghost" style="padding:8px 16px; font-size:0.9rem;">
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <div class="controls">
+      <button id="refreshBtn" class="btn btn-primary">
+        Refresh List
+      </button>
+      <div style="margin-left:auto; font-size:1.1rem; color:var(--muted);">
+        Total Posts: <strong id="totalCount">0</strong>
+      </div>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="pending">Pending</button>
+      <button class="filter-btn" data-filter="approved">Approved</button>
+      <button class="filter-btn" data-filter="rejected">Rejected</button>
+    </div>
+
+    <div id="posts">
+      <div class="loading">
+        <i class="fas fa-spinner fa-spin"></i><br><br>Loading posts...
+      </div>
+    </div>
+  </div>
+
+  <script src="exc/gar_script.js"></script>
+</body>
+
+</html>

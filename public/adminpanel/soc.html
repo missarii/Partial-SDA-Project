@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin • Social Programs Approval</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="exc/soc_style.css">
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Social Programs Admin</h1>
+        <p style="color:var(--muted); margin-top:14px; font-size:1.2rem;">Review & approve community activities</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:15px;">
+        <div class="user-info"
+          style="display:flex; align-items:center; gap:10px; background:white; padding:8px 16px; border-radius:12px; border:1px solid var(--border); font-size:0.9rem; color:var(--muted);">
+          <i class="fas fa-user-shield" style="color:var(--primary);"></i>
+          <strong>admin@onsolve.au</strong>
+        </div>
+        <button id="refreshBtn" class="btn btn-primary" style="padding:8px 16px; font-size:0.9rem;">Refresh</button>
+        <button id="logoutBtn" class="btn btn-ghost" style="padding:8px 16px; font-size:0.9rem;">Logout</button>
+      </div>
+    </header>
+
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="pending">Pending</button>
+      <button class="filter-btn" data-filter="approved">Approved</button>
+      <button class="filter-btn" data-filter="rejected">Rejected</button>
+    </div>
+
+    <div id="posts"></div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="editModal" class="modal"
+    style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:2000; align-items:center; justify-content:center;">
+    <div
+      style="background:white; width:90%; max-width:600px; padding:30px; border-radius:20px; max-height:90vh; overflow-y:auto;">
+      <h2 style="margin-bottom:20px;">Edit Program</h2>
+      <input type="hidden" id="editId">
+
+      <div style="margin-bottom:15px;">
+        <label style="display:block; margin-bottom:5px; font-weight:500;">Activity Name</label>
+        <input id="editName" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px;">
+      </div>
+
+      <div style="margin-bottom:15px;">
+        <label style="display:block; margin-bottom:5px; font-weight:500;">Type</label>
+        <select id="editType" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px;">
+          <option>Sports Activities</option>
+          <option>Arts & Culture</option>
+          <option>Group Programs</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom:15px;">
+        <label style="display:block; margin-bottom:5px; font-weight:500;">Location</label>
+        <input id="editLocation" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px;">
+      </div>
+
+      <div style="margin-bottom:15px;">
+        <label style="display:block; margin-bottom:5px; font-weight:500;">Date</label>
+        <input id="editDate" type="date" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px;">
+      </div>
+
+      <div style="display:flex; gap:15px; margin-bottom:15px;">
+        <div style="flex:1;">
+          <label style="display:block; margin-bottom:5px; font-weight:500;">Phone</label>
+          <input id="editPhone" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px;">
+        </div>
+        <div style="flex:1;">
+          <label style="display:block; margin-bottom:5px; font-weight:500;">Email</label>
+          <input id="editEmail" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px;">
+        </div>
+      </div>
+
+      <div style="margin-bottom:15px;">
+        <label style="display:block; margin-bottom:5px; font-weight:500;">Description</label>
+        <textarea id="editDesc" rows="4"
+          style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px;"></textarea>
+      </div>
+
+      <div style="margin-bottom:15px;">
+        <label style="display:block; margin-bottom:5px; font-weight:500;">Features</label>
+        <textarea id="editFeatures" rows="2"
+          style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px;"></textarea>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:25px;">
+        <button onclick="saveEdit()" class="btn btn-primary" style="flex:1;">Save Changes</button>
+        <button onclick="closeEditModal()" class="btn btn-ghost" style="flex:1;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="exc/soc_script.js"></script>
+</body>
+
+</html>

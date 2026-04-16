@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Admin • Cleaning Services Approval</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" href="exc/cle_style.css">
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Cleaning Admin Panel</h1>
+      <p style="color:var(--muted); margin-top:8px; font-size:1.1rem;">Review & approve cleaning service providers</p>
+    </div>
+    <div class="user-info">
+      <i class="fas fa-broom" style="color:var(--accent);"></i>
+      <strong>admin@onsolve.au</strong>
+      <button id="logoutBtn" class="btn btn-ghost" style="padding:8px 16px; font-size:0.9rem;">Logout</button>
+    </div>
+  </header>
+
+  <div style="display:flex; gap:14px; margin-bottom:24px; align-items:center;">
+    <button id="refreshBtn" class="btn btn-primary">Refresh List</button>
+    <div style="margin-left:auto; font-size:1.1rem; color:var(--muted);">Total: <strong id="totalCount">0</strong></div>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="pending">Pending</button>
+    <button class="filter-btn" data-filter="approved">Approved</button>
+    <button class="filter-btn" data-filter="rejected">Rejected</button>
+  </div>
+
+  <div id="postsContainer"></div>
+</div>
+
+<script src="exc/cle_script.js"></script>
+</body>
+</html>

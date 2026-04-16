@@ -1,0 +1,14 @@
+nohup: ignoring input
+MongoDB Connected
+Mounted /accommodation from ./subservers/accommodation.js
+Mounted /assistive from ./subservers/assistive.js
+Mounted /cleaning from ./subservers/cleaning.js
+Mounted /early-childhood from ./subservers/early-childhood.js
+Mounted /support from ./subservers/support.js
+Mounted /gardening from ./subservers/gardening.js
+Mounted /transport from ./subservers/transport.js
+Mounted /plan-manage from ./subservers/plan-manage.js
+Mounted /therapy from ./subservers/therapy.js
+Mounted /employment from ./subservers/employment.js
+Mounted /social from ./subservers/social.js
+Server started on 3000

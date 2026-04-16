@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Plan Management Providers | Unified Support</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="https://img.icons8.com/?size=100&id=wKwdkAJsCGev&format=png&color=000000">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      /* Indigo */
+      --accent: #7c3aed;
+      /* Violet accent */
+      --gradient: linear-gradient(135deg, #4f46e5, #7c3aed);
+      --bg-body: #ffffff;
+      --bg-card: rgba(255, 255, 255, 0.93);
+      --bg-glass: rgba(255, 255, 255, 0.98);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: 1px solid rgba(0, 0, 0, 0.09);
+      --radius: 28px;
+      --shadow: 0 16px 55px -12px rgba(0, 0, 0, 0.11);
+      --font: 'Outfit', sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg-body: #0f172a;
+      --bg-card: rgba(30, 41, 59, 0.88);
+      --bg-glass: rgba(15, 23, 42, 0.99);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: 1px solid rgba(255, 255, 255, 0.13);
+      --shadow: 0 22px 65px -10px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding-bottom: 100px;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 5vw;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 28px;
+      border-bottom: var(--border);
+      flex-wrap: wrap;
+      gap: 22px;
+    }
+
+    .page-title h1 {
+      font-size: 2.8rem;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      color: transparent;
+      font-weight: 700;
+    }
+
+    .page-title p {
+      color: var(--text-muted);
+      font-size: 1.18rem;
+      margin-top: 14px;
+    }
+
+    .btn-primary {
+      background: var(--gradient);
+      color: white;
+      border: none;
+      padding: 16px 36px;
+      border-radius: 50px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 28px rgba(124, 58, 237, 0.38);
+      transition: all 0.35s;
+      text-decoration: none;
+      font-size: 1.05rem;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(124, 58, 237, 0.5);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 2px solid var(--text-muted);
+      color: var(--text-muted);
+      padding: 14px 32px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: 0.35s;
+      font-weight: 500;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(79, 70, 229, 0.1);
+    }
+
+    /* Filters */
+    .filters-section {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 40px;
+      box-shadow: var(--shadow);
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      align-items: end;
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .filter-group input {
+      width: 100%;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      background: rgba(255, 255, 255, 0.6);
+      font-family: var(--font);
+      transition: 0.3s;
+    }
+
+    .filter-group input:focus {
+      border-color: var(--primary);
+      background: #fff;
+      outline: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+      gap: 36px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(18px);
+      border: var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: all 0.5s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-14px);
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.2);
+    }
+
+    .card-header {
+      padding: 32px 32px 0;
+      text-align: center;
+    }
+
+    .provider-logo {
+      width: 110px;
+      height: 110px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: white;
+      border: 5px solid rgba(79, 70, 229, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .provider-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .provider-logo-placeholder {
+      background: var(--gradient);
+      color: white;
+      font-size: 2.5rem;
+    }
+
+    .card-body {
+      padding: 0 32px 32px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      text-align: center;
+      color: var(--text-main);
+    }
+
+    .business-name {
+      font-size: 1.35rem;
+      color: var(--primary);
+      margin-bottom: 16px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .card-location {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .reg-badge {
+      align-self: center;
+      padding: 8px 20px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: rgba(34, 197, 94, 0.15);
+      color: #16a34a;
+      margin-bottom: 18px;
+    }
+
+    .card-desc {
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-bottom: 26px;
+      flex-grow: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 5;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .card-actions {
+      margin-top: auto;
+      display: flex;
+      gap: 18px;
+    }
+
+    .btn-sm {
+      padding: 13px 26px;
+      border-radius: 16px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      flex: 1;
+      transition: 0.3s;
+    }
+
+    .btn-action {
+      background: var(--text-main);
+      color: var(--bg-body);
+    }
+
+    .btn-action:hover {
+      opacity: 0.94;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-body);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(14px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      transition: opacity 0.45s;
+    }
+
+    .modal.show {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-box {
+      background: var(--bg-glass);
+      width: 90%;
+      max-width: 600px;
+      padding: 44px;
+      border-radius: 34px;
+      border: var(--border);
+      box-shadow: 0 45px 100px rgba(0, 0, 0, 0.38);
+      transform: scale(0.88);
+      transition: transform 0.55s ease;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal.show .modal-box {
+      transform: scale(1);
+    }
+
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 1rem;
+      font-weight: 500;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 17px;
+      border-radius: 20px;
+      border: 2px solid rgba(0, 0, 0, 0.13);
+      background: rgba(255, 255, 255, 0.7);
+      font-family: var(--font);
+      transition: all 0.35s;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      outline: none;
+      background: #fff;
+    }
+
+    .alert {
+      padding: 20px;
+      border-radius: 18px;
+      margin-top: 18px;
+      font-size: 1rem;
+      text-align: center;
+    }
+
+    .alert-success {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .alert-error {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .loading-state {
+      text-align: center;
+      padding: 110px;
+      color: var(--text-muted);
+    }
+
+    .spinner {
+      font-size: 3.2rem;
+      color: var(--primary);
+      margin-bottom: 22px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .nav-back {
+      position: absolute;
+      top: 20px;
+      left: 5vw;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-muted);
+      font-size: 1rem;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .nav-back:hover {
+      color: var(--primary);
+    }
+
+    /* Details Modal Specifics */
+    .details-row {
+      display: flex;
+      margin-bottom: 15px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      padding-bottom: 15px;
+    }
+
+    .details-label {
+      font-weight: 600;
+      width: 140px;
+      color: var(--text-muted);
+    }
+
+    .details-value {
+      flex: 1;
+      color: var(--text-main);
+    }
+
+    @media (max-width: 768px) {
+      .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .nav-back {
+        position: relative;
+        top: 0;
+        left: 0;
+        margin-bottom: 20px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filters-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="shared.css">
+</head>
+
+<body>
+  <header class="header">
+    <div class="brand">
+      <a href="index.html" style="display:flex; align-items:center; gap:12px;">
+        <img src="/assets/logo.png" alt="SDA NDIS Logo" class="brand-logo">
+        <h1>SDA & NDIS</h1>
+      </a>
+    </div>
+    <nav class="nav-links">
+      <div class="dropdown">
+        <button class="dropbtn">Housing <i class="fa-solid fa-chevron-down"></i></button>
+        <div class="dropdown-content">
+          <a href="accommodation.html"><i class="fa-solid fa-house"></i> Accommodation</a>
+          <a href="gardening.html"><i class="fa-solid fa-leaf"></i> Gardening</a>
+          <a href="cleaning.html"><i class="fa-solid fa-broom"></i> Cleaning</a>
+        </div>
+      </div>
+      <div class="dropdown">
+        <button class="dropbtn">Care <i class="fa-solid fa-chevron-down"></i></button>
+        <div class="dropdown-content">
+          <a href="therapy.html"><i class="fa-solid fa-user-doctor"></i> Therapy</a>
+          <a href="support.html"><i class="fa-solid fa-hands-holding-circle"></i> Support</a>
+          <a href="assistive.html"><i class="fa-solid fa-wheelchair"></i> Assistive Tech</a>
+          <a href="early-childhood.html"><i class="fa-solid fa-baby"></i> Early Childhood</a>
+        </div>
+      </div>
+      <div class="dropdown">
+        <button class="dropbtn">Lifestyle <i class="fa-solid fa-chevron-down"></i></button>
+        <div class="dropdown-content">
+          <a href="employment.html"><i class="fa-solid fa-briefcase"></i> Employment</a>
+          <a href="social.html"><i class="fa-solid fa-users"></i> Social</a>
+          <a href="transport.html"><i class="fa-solid fa-car"></i> Transport</a>
+        </div>
+      </div>
+      <div class="dropdown">
+        <button class="dropbtn">Manage <i class="fa-solid fa-chevron-down"></i></button>
+        <div class="dropdown-content">
+          <a href="plan-manage.html"><i class="fa-solid fa-file-invoice-dollar"></i> Plan Management</a>
+        </div>
+      </div>
+      <a href="faq.html"
+        style="font-family:var(--nav-font); font-weight:500; font-size:0.92rem; color:var(--text-main); padding:8px 2px;">FAQ</a>
+    </nav>
+    <div class="header-actions">
+      <!-- Post Your AD button -->
+      <a href="/postpage/accommodationpost.html" id="postAdBtn" class="post-ad-btn">
+        <i class="fa-solid fa-plus"></i> Post Your AD
+      </a>
+      <!-- user badge (hidden by default) -->
+      <div class="user-badge" id="userBadge" style="display: none;">
+        <i class="fa-solid fa-user"></i>
+        <span id="userName"></span>
+      </div>
+      <!-- login button for guests -->
+      <a href="login.html" id="loginBtn" class="user-badge" style="display:none; text-decoration:none;">
+        <i class="fa-solid fa-right-to-bracket"></i> Login
+      </a>
+      <!-- logout button (hidden by default, shown when user logged in) -->
+      <button id="logoutBtn" class="logout-btn" title="Logout" style="display:none" onclick="logout()">
+        <i class="fa-solid fa-right-from-bracket"></i>
+      </button>
+      <!-- theme toggle -->
+      <div class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">
+        <i class="fa-solid fa-moon"></i>
+      </div>
+      <!-- mobile menu button -->
+      <div class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Open mobile menu">
+        <i class="fa-solid fa-bars"></i>
+      </div>
+    </div>
+  </header>
+  <div id="mobileMenu" class="mobile-menu">
+    <div class="mobile-links">
+      <div class="mobile-group-title">Housing & Home</div>
+      <a href="accommodation.html"><i class="fa-solid fa-house"></i> Accommodation</a>
+      <a href="gardening.html"><i class="fa-solid fa-leaf"></i> Gardening</a>
+      <a href="cleaning.html"><i class="fa-solid fa-broom"></i> Cleaning</a>
+      <div class="mobile-group-title">Health & Support</div>
+      <a href="therapy.html"><i class="fa-solid fa-user-doctor"></i> Therapy</a>
+      <a href="support.html"><i class="fa-solid fa-hands-holding-circle"></i> Support</a>
+      <a href="assistive.html"><i class="fa-solid fa-wheelchair"></i> Assistive Tech</a>
+      <a href="early-childhood.html"><i class="fa-solid fa-baby"></i> Early Childhood</a>
+      <div class="mobile-group-title">Lifestyle & Work</div>
+      <a href="employment.html"><i class="fa-solid fa-briefcase"></i> Employment</a>
+      <a href="social.html"><i class="fa-solid fa-users"></i> Social</a>
+      <a href="transport.html"><i class="fa-solid fa-car"></i> Transport</a>
+      <div class="mobile-group-title">More</div>
+      <a href="plan-manage.html"><i class="fa-solid fa-file-invoice-dollar"></i> Plan Management</a>
+      <a href="faq.html"><i class="fa-solid fa-circle-question"></i> FAQ</a>
+      <a href="/postpage/accommodationpost.html" style="color:var(--primary); font-weight:600;"><i
+          class="fa-solid fa-plus"></i> Post Your AD</a>
+    </div>
+  </div>
+  <div class="layout-wrapper">
+    <div class="container" style="padding-top:20px;">
+
+
+      <header class="page-header" style="margin-top: 20px;">
+        <div class="page-title">
+          <h1>Frequently Asked Questions</h1>
+          <p>Everything you need to know about SDA & NDIS on our platform</p>
+        </div>
+      </header>
+
+      <div class="card"
+        style="max-width:800px; margin: 0 auto; width: 100%; border: var(--border); border-radius: var(--radius); background: var(--bg-card); padding: 34px;">
+        <div class="faq-item" style="border-bottom:1px solid var(--border-color); padding:15px 0;">
+          <button class="faq-question"
+            style="background:none; border:none; width:100%; text-align:left; font-size:1.15rem; font-weight:600; cursor:pointer; color:var(--text-main); display:flex; justify-content:space-between; align-items:center;"
+            onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'block' ? 'none' : 'block';">How
+            do I find SDA housing? <i class="fa-solid fa-plus"></i></button>
+          <div class="faq-answer"
+            style="display:none; color:var(--text-muted); margin-top:10px; font-size:1.05rem; line-height: 1.6;">Use the
+            Housing links with your accessibility needs. Our platform categorizes properties to match your specific
+            requirements.
+          </div>
+        </div>
+        <div class="faq-item" style="border-bottom:1px solid var(--border-color); padding:15px 0;">
+          <button class="faq-question"
+            style="background:none; border:none; width:100%; text-align:left; font-size:1.15rem; font-weight:600; cursor:pointer; color:var(--text-main); display:flex; justify-content:space-between; align-items:center;"
+            onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'block' ? 'none' : 'block';">Can
+            I book online? <i class="fa-solid fa-plus"></i></button>
+          <div class="faq-answer"
+            style="display:none; color:var(--text-muted); margin-top:10px; font-size:1.05rem; line-height: 1.6;">Yes,
+            you can view real-time details and contact providers directly from each service's listing page.
+          </div>
+        </div>
+        <div class="faq-item" style="border-bottom:1px solid var(--border-color); padding:15px 0;">
+          <button class="faq-question"
+            style="background:none; border:none; width:100%; text-align:left; font-size:1.15rem; font-weight:600; cursor:pointer; color:var(--text-main); display:flex; justify-content:space-between; align-items:center;"
+            onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'block' ? 'none' : 'block';">Is
+            it free to join? <i class="fa-solid fa-plus"></i></button>
+          <div class="faq-answer"
+            style="display:none; color:var(--text-muted); margin-top:10px; font-size:1.05rem; line-height: 1.6;">Yes,
+            participants can browse for free. Providers can register their services after approval.</div>
+        </div>
+        <div class="faq-item" style="padding:15px 0;">
+          <button class="faq-question"
+            style="background:none; border:none; width:100%; text-align:left; font-size:1.15rem; font-weight:600; cursor:pointer; color:var(--text-main); display:flex; justify-content:space-between; align-items:center;"
+            onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'block' ? 'none' : 'block';">How
+            do I navigate the website? <i class="fa-solid fa-plus"></i></button>
+          <div class="faq-answer"
+            style="display:none; color:var(--text-muted); margin-top:10px; font-size:1.05rem; line-height: 1.6;">Use the
+            top navigation menu to access different sections like Housing, Care, Lifestyle, and Management.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="footer-enhanced">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="/assets/logo.png" alt="SDA NDIS Logo">
+        <p>Australia's trusted platform connecting participants with SDA housing, therapy, support workers and
+          employment opportunities.</p>
+        <p style="margin-top:12px; font-size:0.85rem;">
+          <i class="fa-solid fa-location-dot" style="margin-right:6px; color:rgba(255,255,255,0.6);"></i>Albert Road
+          Melbourne 3004
+        </p>
+        <p style="font-size:0.85rem; margin-top:6px;">
+          <i class="fa-solid fa-phone" style="margin-right:6px; color:rgba(255,255,255,0.6);"></i>
+          <a href="tel:+61370347651" style="color:rgba(255,255,255,0.8); text-decoration:none;">(+61) 3703 476 51</a>
+        </p>
+        <p style="font-size:0.85rem; margin-top:6px;">
+          <i class="fa-solid fa-envelope" style="margin-right:6px; color:rgba(255,255,255,0.6);"></i>
+          <a href="mailto:info@onsolve.com.au"
+            style="color:rgba(255,255,255,0.8); text-decoration:none;">info@onsolve.com.au</a>
+        </p>
+      </div>
+      <div class="footer-col">
+        <h5>Housing</h5>
+        <a href="accommodation.html">Accommodation</a>
+        <a href="gardening.html">Gardening</a>
+        <a href="cleaning.html">Cleaning</a>
+      </div>
+      <div class="footer-col">
+        <h5>Care & Support</h5>
+        <a href="therapy.html">Therapy</a>
+        <a href="support.html">Support Coordination</a>
+        <a href="assistive.html">Assistive Tech</a>
+        <a href="early-childhood.html">Early Childhood</a>
+      </div>
+      <div class="footer-col">
+        <h5>Quick Links</h5>
+        <a href="employment.html">Employment</a>
+        <a href="social.html">Social Activities</a>
+        <a href="transport.html">Transport</a>
+        <a href="plan-manage.html">Plan Management</a>
+        <a href="faq.html">FAQ</a>
+        <a href="/postpage/accommodationpost.html">Post Your AD</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year"></span> OnSolve. Built for Accessibility.</span>
+      <span><a href="faq.html" style="color:rgba(255,255,255,0.7); text-decoration:none;">FAQ</a> | <a href="login.html"
+          style="color:rgba(255,255,255,0.7); text-decoration:none;">Login</a></span>
+    </div>
+  </footer>
+  <script>
+    // 1. Mobile Menu Toggle
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      menu.classList.toggle('active');
+      // Change icon based on state
+      const btnIcon = document.querySelector('.mobile-menu-btn i');
+      if (menu.classList.contains('active')) {
+        btnIcon.classList.remove('fa-bars');
+        btnIcon.classList.add('fa-xmark');
+      } else {
+        btnIcon.classList.remove('fa-xmark');
+        btnIcon.classList.add('fa-bars');
+      }
+    }
+    // 2. Theme Switcher (Light/Dark)
+    const toggle = document.getElementById('themeToggle');
+    const icon = toggle.querySelector('i');
+    // Check local storage for saved theme
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      icon.classList.replace('fa-moon', 'fa-sun');
+    }
+    toggle.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('theme', 'light');
+        icon.classList.replace('fa-sun', 'fa-moon');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem('theme', 'dark');
+        icon.classList.replace('fa-moon', 'fa-sun');
+      }
+    });
+    // 3. FAQ Logic
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        // Close others (optional)
+        document.querySelectorAll('.faq-item').forEach(i => {
+          if (i !== item) i.classList.remove('active');
+        });
+        item.classList.toggle('active');
+      });
+    });
+  </script>
+  <script>document.addEventListener("click", function (e) { const t = e.target.closest("a"); if (t && t.href && t.href.includes("/postpage/")) { if (!localStorage.getItem("token")) { e.preventDefault(); const r = encodeURIComponent(t.href); window.location.href = "login.html?redirect=" + r } } });</script>
+</body>
+
+</html>

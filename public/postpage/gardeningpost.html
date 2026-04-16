@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Post Gardening Services • Unified Support</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="external/gardeningpost_style.css">
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo"><i class="fa-solid fa-leaf"></i></div>
+        <div class="page-title">
+          <h1>Gardening Post Hub</h1>
+          <p>Post & Manage Your Gardening & Landscaping Services</p>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <a href="../index.html" class="btn-base btn-ghost" style="text-decoration:none;"><i
+            class="fa-solid fa-house"></i> Back to Home</a>
+        <div class="theme-toggle" id="themeToggle" title="Toggle Dark Mode"
+          style="cursor:pointer; font-size:1.2rem; width:40px; height:40px; display:grid; place-items:center; border-radius:50%; transition:0.3s; color:var(--text-main);">
+          <i class="fa-solid fa-moon"></i>
+        </div>
+        <div class="user-info" id="userInfo">
+          <i class="fa-solid fa-user" style="margin-right: 5px;"></i> <span id="userEmail">Loading...</span>
+        </div>
+      </div>
+    </header>
+    <script>
+      // Theme Toggle Logic
+      const themeToggle = document.getElementById('themeToggle');
+      const htmlElement = document.documentElement;
+
+      function setTheme(theme) {
+        htmlElement.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+        const icon = themeToggle.querySelector('i');
+        if (theme === 'dark') {
+          icon.classList.replace('fa-moon', 'fa-sun');
+        } else {
+          icon.classList.replace('fa-sun', 'fa-moon');
+        }
+      }
+
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      setTheme(savedTheme);
+
+      themeToggle.addEventListener('click', () => {
+        const currentTheme = htmlElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        setTheme(newTheme);
+      });
+    </script>
+    <div class="wrap">
+      <div class="card" id="formCard">
+        <h1 id="formTitle">Create Gardening Post</h1>
+        <div class="small">All posts require admin approval before going live.</div>
+        <div id="formAlert"></div>
+        <label for="providerName">Provider Name *</label>
+        <input id="providerName" placeholder="e.g., Green Thumb Landscaping" type="text" required />
+        <label for="serviceArea">Service Area *</label>
+        <input id="serviceArea" placeholder="Suburb, State" type="text" required />
+        <div class="row">
+          <div>
+            <label for="contactPhone">Contact Phone *</label>
+            <input id="contactPhone" placeholder="e.g., 0412 345 678" type="tel" required />
+          </div>
+          <div>
+            <label for="contactEmail">Contact Email *</label>
+            <input id="contactEmail" placeholder="e.g., info@greenthumb.com" type="email" required />
+          </div>
+        </div>
+        <div>
+          <label for="type">Type of Gardening *</label>
+          <select id="type">
+            <option>General Gardening</option>
+            <option>Landscaping</option>
+            <option>Maintenance Plans</option>
+          </select>
+        </div>
+        <label style="margin-top:12px">Services Offered</label>
+        <div class="checkbox-tags">
+          <label class="tag">
+            <input id="servLawn" type="checkbox" style="margin-right:6px" />
+            <span><i class="fa-solid fa-cut"></i> Lawn Mowing</span>
+          </label>
+          <label class="tag">
+            <input id="servHedge" type="checkbox" style="margin-right:6px" />
+            <span><i class="fa-solid fa-scissors"></i> Hedge Trimming</span>
+          </label>
+          <label class="tag">
+            <input id="servWeed" type="checkbox" style="margin-right:6px" />
+            <span><i class="fa-solid fa-hand-sparkles"></i> Weeding</span>
+          </label>
+          <label class="tag">
+            <input id="servDesign" type="checkbox" style="margin-right:6px" />
+            <span><i class="fa-solid fa-palette"></i> Design</span>
+          </label>
+          <label class="tag">
+            <input id="servMakeover" type="checkbox" style="margin-right:6px" />
+            <span><i class="fa-solid fa-wand-magic-sparkles"></i> Garden Makeovers</span>
+          </label>
+          <label class="tag">
+            <input id="servPlant" type="checkbox" style="margin-right:6px" />
+            <span><i class="fa-solid fa-seedling"></i> Plant Selection</span>
+          </label>
+          <label class="tag">
+            <input id="servWeekly" type="checkbox" style="margin-right:6px" />
+            <span><i class="fa-solid fa-calendar-week"></i> Weekly Packages</span>
+          </label>
+          <label class="tag">
+            <input id="servMonthly" type="checkbox" style="margin-right:6px" />
+            <span><i class="fa-solid fa-calendar"></i> Monthly Packages</span>
+          </label>
+        </div>
+        <label for="description">Description *</label>
+        <textarea id="description" placeholder="Describe your services, experience, pricing, etc..."
+          required></textarea>
+        <label for="testimonials">Client Testimonials (Optional)</label>
+        <textarea id="testimonials" placeholder="Share reviews from clients..."></textarea>
+        <label style="margin-top:8px" for="photoFiles">Gallery of Before & After Services (Max 6, Optional)</label>
+        <input id="photoFiles" type="file" multiple accept="image/*" />
+        <div id="photoPreview" class="thumbs" style="margin-top:8px"></div>
+        <div style="display:flex;gap:10px;margin-top:20px;align-items:center;flex-wrap:wrap">
+          <button id="createBtn" class="btn-base btn-primary"><i class="fa-solid fa-plus"></i> Create Post</button>
+          <button id="updateBtn" class="btn-base btn-ok" style="display:none"><i class="fa-solid fa-floppy-disk"></i>
+            Save Changes</button>
+          <button id="resetBtn" class="btn-base btn-ghost"><i class="fa-solid fa-rotate-left"></i> Reset Form</button>
+        </div>
+        <div id="status" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+          <h2 style="margin:0;"><i class="fa-solid fa-list-check" style="margin-right:5px; color: var(--primary);"></i>
+            My Posts</h2>
+          <button id="refreshBtn" class="btn-base btn-ghost" style="margin:0"><i class="fa-solid fa-rotate-right"></i>
+            Refresh</button>
+        </div>
+        <div style="margin-top:15px;display:flex;gap:8px; flex-wrap: wrap;">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="pending">Pending</button>
+          <button class="filter-btn" data-filter="approved">Approved</button>
+          <button class="filter-btn" data-filter="rejected">Rejected</button>
+        </div>
+        <div class="posts" id="postsList">
+          <div class="loading">
+            <div class="spinner"></div>
+            <div style="margin-top:10px">Loading your posts...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="interestedModal" class="modal"
+      style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:3000; align-items:center; justify-content:center;">
+      <div class="modal-box"
+        style="background:white; padding:30px; border-radius:20px; max-width:600px; width:90%; max-height:80vh; overflow-y:auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+          <h3 style="font-size:1.5rem; font-weight:700; color:var(--text-main);">Interested Users</h3>
+          <button id="closeInterested" class="btn-base btn-ghost" style="padding:8px 16px;">Close</button>
+        </div>
+        <div id="interestedList"></div>
+      </div>
+    </div>
+    <footer>
+      Your posts will be reviewed by admin before appearing publicly. You can edit or delete your posts anytime.
+    </footer>
+  </div>
+  <script src="external/gardeningpost_script.js"></script>
+</body>
+
+</html>

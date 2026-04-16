@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Post Support Worker • Unified Support</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="external/supportpost_style.css">
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo"><i class="fa-solid fa-hand-holding-hand"></i></div>
+        <div class="page-title">
+          <h1>Support Worker Post Hub</h1>
+          <p>Post & Manage Your Support Worker Services</p>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <a href="../index.html" class="btn-base btn-ghost" style="text-decoration:none;"><i
+            class="fa-solid fa-house"></i> Back to Home</a>
+        <div class="theme-toggle" id="themeToggle" title="Toggle Dark Mode"
+          style="cursor:pointer; font-size:1.2rem; width:40px; height:40px; display:grid; place-items:center; border-radius:50%; transition:0.3s; color:var(--text-main);">
+          <i class="fa-solid fa-moon"></i>
+        </div>
+        <div class="user-info" id="userInfo">
+          <i class="fa-solid fa-user" style="margin-right: 5px;"></i> <span id="userEmail">Loading...</span>
+        </div>
+      </div>
+    </header>
+
+    <script>
+      // Theme Toggle Logic
+      const themeToggle = document.getElementById('themeToggle');
+      const htmlElement = document.documentElement;
+
+      function setTheme(theme) {
+        htmlElement.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+        const icon = themeToggle.querySelector('i');
+        if (theme === 'dark') {
+          icon.classList.replace('fa-moon', 'fa-sun');
+        } else {
+          icon.classList.replace('fa-sun', 'fa-moon');
+        }
+      }
+
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      setTheme(savedTheme);
+
+      themeToggle.addEventListener('click', () => {
+        const currentTheme = htmlElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        setTheme(newTheme);
+      });
+    </script>
+    <div class="wrap">
+      <div class="card" id="formCard">
+        <h1 id="formTitle">Create Support Worker Post</h1>
+        <div class="small">All posts require admin approval before going live.</div>
+        <div id="formAlert"></div>
+        <label for="name">Name *</label>
+        <input id="name" placeholder="e.g., Jane Doe" type="text" required />
+        <label for="location">Location *</label>
+        <input id="location" placeholder="Suburb, State" type="text" required />
+        <div class="row">
+          <div>
+            <label for="ndisRegistered">NDIS Registered Provider *</label>
+            <select id="ndisRegistered">
+              <option>Yes</option>
+              <option>No</option>
+            </select>
+          </div>
+          <div>
+            <label for="languages">Languages Spoken (Optional, comma-separated)</label>
+            <input id="languages" placeholder="e.g., English, Spanish" type="text" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="contactPhone">Contact Phone *</label>
+            <input id="contactPhone" placeholder="e.g., 0412 345 678" type="tel" required />
+          </div>
+          <div>
+            <label for="contactEmail">Contact Email *</label>
+            <input id="contactEmail" placeholder="e.g., jane@support.com" type="email" required />
+          </div>
+        </div>
+        <label for="experience">Experience *</label>
+        <textarea id="experience" placeholder="e.g., 5 years in disability care, specialized in complex bowel care..."
+          required></textarea>
+        <label for="availability">Availability Dates (Optional)</label>
+        <textarea id="availability" placeholder="e.g., Available Mondays to Fridays, 9am-5pm..."></textarea>
+        <label for="description">Description *</label>
+        <textarea id="description" placeholder="Describe your experience, approach, etc..." required></textarea>
+        <label style="margin-top:8px" for="photoFiles">Profile Picture (Optional)</label>
+        <input id="photoFiles" type="file" accept="image/*" />
+        <div id="photoPreview" class="thumbs" style="margin-top:8px"></div>
+        <div style="display:flex;gap:10px;margin-top:20px;align-items:center;flex-wrap:wrap">
+          <button id="createBtn" class="btn-base btn-primary"><i class="fa-solid fa-plus"></i> Create Post</button>
+          <button id="updateBtn" class="btn-base btn-ok" style="display:none"><i class="fa-solid fa-floppy-disk"></i>
+            Save Changes</button>
+          <button id="resetBtn" class="btn-base btn-ghost"><i class="fa-solid fa-rotate-left"></i> Reset Form</button>
+        </div>
+        <div id="status" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+          <h2 style="margin:0;"><i class="fa-solid fa-list-check" style="margin-right:5px; color: var(--primary);"></i>
+            My Posts</h2>
+          <button id="refreshBtn" class="btn-base btn-ghost" style="margin:0"><i class="fa-solid fa-rotate-right"></i>
+            Refresh</button>
+        </div>
+        <div style="margin-top:15px;display:flex;gap:8px; flex-wrap: wrap;">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="pending">Pending</button>
+          <button class="filter-btn" data-filter="approved">Approved</button>
+          <button class="filter-btn" data-filter="rejected">Rejected</button>
+        </div>
+        <div class="posts" id="postsList">
+          <div class="loading">
+            <div class="spinner"></div>
+            <div style="margin-top:10px">Loading your posts...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer>
+      Your posts will be reviewed by admin before appearing publicly. You can edit or delete your posts anytime.
+    </footer>
+  </div>
+  <script src="external/supportpost_script.js"></script>
+</body>
+
+</html>
