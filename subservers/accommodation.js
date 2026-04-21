@@ -222,7 +222,10 @@ router.get("/public", async (req, res) => {
 router.get("/mine", authenticate, async (req, res) => {
   try {
     const email = req.user.email;
-    const list = await Accommodation.find({ posterEmail: email }).sort({ createdAt: -1 });
+    // OPTIMIZATION: Also slice photos here so the "My Posts" list loads fast but has a preview.
+    const list = await Accommodation.find({ posterEmail: email })
+      .sort({ createdAt: -1 })
+      .select({ photos: { $slice: 1 } });
     res.json({ success: true, data: list });
   } catch (err) {
     console.error(err);

@@ -370,20 +370,25 @@ els.resetBtn.addEventListener("click", resetForm);
 // ---------- LOAD MY POSTS ----------
 async function loadMyPosts() {
   try {
-    // CHECK CACHE
+    // 1. CHECK CACHE
     const cached = localStorage.getItem(CACHE_KEY);
     const cachedTs = localStorage.getItem(CACHE_TS_KEY);
+    
     if (cached && cachedTs && (Date.now() - Number(cachedTs)) < SEVEN_DAYS) {
       try {
         const tsRes = await fetch(`${API_BASE}/last-update`);
         const tsData = await tsRes.json();
         if (tsData.success && tsData.timestamp <= Number(cachedTs)) {
+          console.log("Loading 'My Posts' from cache");
           renderPosts(JSON.parse(cached));
           return;
         }
-      } catch (e) { console.warn("Cache check failed"); }
+      } catch (e) {
+        console.warn("Cache timestamp check failed, falling back to fetch");
+      }
     }
 
+    // 2. FETCH FRESH DATA
     const res = await fetch(`${API_BASE}/mine`, {
       headers: { "Authorization": `Bearer ${token}` }
     });
@@ -394,13 +399,14 @@ async function loadMyPosts() {
       return;
     }
 
+    // 3. UPDATE CACHE
     localStorage.setItem(CACHE_KEY, JSON.stringify(data.data || []));
     localStorage.setItem(CACHE_TS_KEY, Date.now().toString());
 
     renderPosts(data.data || []);
   } catch (err) {
     console.error(err);
-    els.postsList.innerHTML = `<div class="alert alert-error">Error loading posts</div>`;
+    els.postsList.innerHTML = `<div class="alert alert-error">Error loading posts. Please try refreshing.</div>`;
   }
 }
 
