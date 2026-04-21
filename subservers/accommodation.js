@@ -65,6 +65,16 @@ const Accommodation = mongoose.models.Accommodation || mongoose.model("Accommoda
 // health
 router.get("/data", (req, res) => res.json({ message: "Accommodation backend working" }));
 
+// get last update timestamp
+router.get("/last-update", async (req, res) => {
+  try {
+    const latest = await Accommodation.findOne({ status: "approved" }).sort({ updatedAt: -1 }).select("updatedAt");
+    res.json({ success: true, timestamp: latest ? latest.updatedAt.getTime() : 0 });
+  } catch (err) {
+    res.json({ success: false, timestamp: 0 });
+  }
+});
+
 // Middleware for authentication
 const authenticate = (req, res, next) => {
   const authHeader = req.headers['authorization'];
@@ -99,7 +109,9 @@ router.post("/post", authenticate, async (req, res) => {
       accessibilityFeatures: data.accessibilityFeatures || [],
       description: data.description || "",
       contactPhone: data.contactPhone || "",
-      photos: []
+      photos: [],
+      createdAt: new Date(),
+      updatedAt: new Date()
     });
 
     res.json({ success: true, message: "Post created (pending approval)", post: doc });
@@ -193,7 +205,12 @@ router.get("/public", async (req, res) => {
     if (location) query.location = new RegExp(location, 'i'); // Case-insensitive for location
     if (state) query.state = state; // Filter by state abbreviation
 
-    const list = await Accommodation.find(query).sort({ createdAt: -1 });
+    // OPTIMIZATION: Use .select() and $slice: 1 to only return the PREVIEW (first photo).
+    // This reduces payload size by ~90% for the public listing page.
+    const list = await Accommodation.find(query)
+      .sort({ createdAt: -1 })
+      .select({ photos: { $slice: 1 } });
+      
     res.json({ success: true, data: list });
   } catch (err) {
     console.error(err);

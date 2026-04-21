@@ -5,6 +5,16 @@ let selectedFiles = [];
 let currentFilter = "all";
 let token = null;
 
+// Caching Constants
+const CACHE_KEY = "accommodation_mine_data";
+const CACHE_TS_KEY = "accommodation_mine_ts";
+const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
+
+function clearMineCache() {
+  localStorage.removeItem(CACHE_KEY);
+  localStorage.removeItem(CACHE_TS_KEY);
+}
+
 // ---------- INIT ----------
 async function init() {
   // Check if logged in
@@ -203,6 +213,7 @@ els.photoPreview.addEventListener("click", async (e) => {
         const data = await res.json();
         if (data.success) {
           showFormAlert("Photo deleted", "success");
+          clearMineCache();
           // Reload post to update
           const postRes = await fetch(`${API_BASE}/${editingId}`);
           const postData = await postRes.json();
@@ -281,6 +292,7 @@ els.createBtn.addEventListener("click", async () => {
     }
 
     showFormAlert("Post created successfully! Awaiting admin approval.", "success");
+    clearMineCache();
     resetForm();
     await loadMyPosts();
   } catch (err) {
@@ -341,6 +353,7 @@ els.updateBtn.addEventListener("click", async () => {
     }
 
     showFormAlert("Post updated successfully!", "success");
+    clearMineCache();
     resetForm();
     await loadMyPosts();
   } catch (err) {
@@ -357,6 +370,20 @@ els.resetBtn.addEventListener("click", resetForm);
 // ---------- LOAD MY POSTS ----------
 async function loadMyPosts() {
   try {
+    // CHECK CACHE
+    const cached = localStorage.getItem(CACHE_KEY);
+    const cachedTs = localStorage.getItem(CACHE_TS_KEY);
+    if (cached && cachedTs && (Date.now() - Number(cachedTs)) < SEVEN_DAYS) {
+      try {
+        const tsRes = await fetch(`${API_BASE}/last-update`);
+        const tsData = await tsRes.json();
+        if (tsData.success && tsData.timestamp <= Number(cachedTs)) {
+          renderPosts(JSON.parse(cached));
+          return;
+        }
+      } catch (e) { console.warn("Cache check failed"); }
+    }
+
     const res = await fetch(`${API_BASE}/mine`, {
       headers: { "Authorization": `Bearer ${token}` }
     });
@@ -366,6 +393,9 @@ async function loadMyPosts() {
       els.postsList.innerHTML = `<div class="alert alert-error">Failed to load posts: ${data.message}</div>`;
       return;
     }
+
+    localStorage.setItem(CACHE_KEY, JSON.stringify(data.data || []));
+    localStorage.setItem(CACHE_TS_KEY, Date.now().toString());
 
     renderPosts(data.data || []);
   } catch (err) {
@@ -495,6 +525,7 @@ async function deletePost(id) {
 
     if (data.success) {
       showStatus("Post deleted successfully", "success");
+      clearMineCache();
       await loadMyPosts();
     } else {
       showStatus(data.message || "Failed to delete post", "error");
@@ -574,7 +605,10 @@ document.querySelectorAll(".filter-btn").forEach(btn => {
 });
 
 // ---------- REFRESH ----------
-document.getElementById("refreshBtn").addEventListener("click", loadMyPosts);
+document.getElementById("refreshBtn").addEventListener("click", () => {
+  clearMineCache();
+  loadMyPosts();
+});
 
 // ---------- INIT ----------
 init();

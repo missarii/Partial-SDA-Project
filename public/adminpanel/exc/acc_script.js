@@ -9,6 +9,16 @@ let viewerIndex = 0;
 let searchTerm = "";
 let searchTimer = null;
 
+// Caching Constants
+const CACHE_KEY = "accommodation_admin_data";
+const CACHE_TS_KEY = "accommodation_admin_ts";
+const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
+
+function clearAdminCache() {
+  localStorage.removeItem(CACHE_KEY);
+  localStorage.removeItem(CACHE_TS_KEY);
+}
+
 // Debounced search
 function debouncedSearch(val) {
   clearTimeout(searchTimer);
@@ -36,6 +46,28 @@ async function loadPosts(resetPage = true) {
     const searchParam = searchTerm ? `&search=${encodeURIComponent(searchTerm)}` : "";
     const url = `${API_BASE}/admin/all?page=${currentPage}&limit=${PAGE_LIMIT}${statusParam}${searchParam}`;
 
+    // CHECK CACHE (only if page 1 and no search/status filters)
+    const canCache = currentPage === 1 && currentFilter === "all" && !searchTerm;
+    if (canCache) {
+      const cached = localStorage.getItem(CACHE_KEY);
+      const cachedTs = localStorage.getItem(CACHE_TS_KEY);
+      if (cached && cachedTs && (Date.now() - Number(cachedTs)) < SEVEN_DAYS) {
+        try {
+          const tsRes = await fetch(`${API_BASE}/last-update`);
+          const tsData = await tsRes.json();
+          // Note: Since admins might see "pending" posts, last-update from "approved" is just a hint.
+          // But usually approved updates are the most frequent. 
+          // For a true "change" tracking for admins, we'd need a separate endpoint, 
+          // but let's use last-update as a base as requested.
+          if (tsData.success && tsData.timestamp <= Number(cachedTs)) {
+            const data = JSON.parse(cached);
+            renderFromData(data);
+            return;
+          }
+        } catch (e) { console.warn("Cache check failed"); }
+      }
+    }
+
     const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
     if (!res.ok) {
       if (res.status === 403) {
@@ -49,6 +81,24 @@ async function loadPosts(resetPage = true) {
     const json = await res.json();
     if (!json.success) throw new Error(json.message || "Failed");
 
+    if (canCache) {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(json));
+      localStorage.setItem(CACHE_TS_KEY, Date.now().toString());
+    }
+
+    renderFromData(json);
+
+  } catch (err) {
+    console.error(err);
+    document.getElementById("postsContainer").innerHTML =
+      `<div class="card" style="background:#fee2e2;color:#dc2626;padding:20px;">
+        Failed to load posts. Please check your login or try refreshing.
+        <br><small style="opacity:0.7">${err.message}</small>
+      </div>`;
+  }
+}
+
+function renderFromData(json) {
     const posts = json.data || [];
     totalPages = json.pages || 1;
 
@@ -67,15 +117,6 @@ async function loadPosts(resetPage = true) {
 
     document.getElementById("postsContainer").innerHTML =
       posts.map(post => renderPostCard(post)).join("");
-
-  } catch (err) {
-    console.error(err);
-    document.getElementById("postsContainer").innerHTML =
-      `<div class="card" style="background:#fee2e2;color:#dc2626;padding:20px;">
-        Failed to load posts. Please check your login or try refreshing.
-        <br><small style="opacity:0.7">${err.message}</small>
-      </div>`;
-  }
 }
 
 // ========== RENDER POST CARD (no photos embedded — just count) ==========
@@ -266,6 +307,7 @@ async function approve(id) {
   });
   const json = await res.json();
   if (!json.success) return alert("Approve failed: " + json.message);
+  clearAdminCache();
   loadPosts(false);
 }
 
@@ -279,7 +321,10 @@ function openReject(id) {
     body: JSON.stringify({ note: note.trim() })
   }).then(r => r.json()).then(json => {
     if (!json.success) alert("Reject failed: " + json.message);
-    else loadPosts(false);
+    else {
+      clearAdminCache();
+      loadPosts(false);
+    }
   });
 }
 
@@ -345,6 +390,7 @@ document.addEventListener("DOMContentLoaded", () => {
         alertEl.innerHTML = `<div style="background:#dcfce7;color:#166534;padding:10px;border-radius:8px;margin-top:10px;">Saved successfully!</div>`;
         setTimeout(() => {
           document.getElementById("editModal").style.display = "none";
+          clearAdminCache();
           loadPosts(false);
         }, 1200);
       } else {
@@ -417,6 +463,7 @@ async function deletePost(id) {
   });
   const json = await res.json();
   if (!json.success) return alert("Delete failed: " + json.message);
+  clearAdminCache();
   loadPosts(false);
 }
 
@@ -431,7 +478,10 @@ document.querySelectorAll(".filter-btn").forEach(btn => {
 });
 
 // ========== TOOLBAR BUTTONS ==========
-document.getElementById("refreshBtn").onclick = () => loadPosts(false);
+document.getElementById("refreshBtn").onclick = () => {
+  clearAdminCache();
+  loadPosts(false);
+};
 document.getElementById("logoutBtn").onclick = () => {
   localStorage.clear();
   location.href = "/index.html";

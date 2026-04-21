@@ -884,6 +884,11 @@
       const API_BASE = "/accommodation";
       let currentPostId = null;
 
+      // Caching Constants
+      const CACHE_KEY = "accommodation_public_data";
+      const CACHE_TS_KEY = "accommodation_public_ts";
+      const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
+
       // Load Posts
       async function loadPublicPosts(filters = {}) {
         const loading = document.getElementById("loadingState");
@@ -895,7 +900,7 @@
         grid.innerHTML = "";
 
         try {
-          // Build query string from filters
+          // 1. Build query string
           const params = new URLSearchParams();
           if (filters.search) params.append('search', filters.search);
           if (filters.location) params.append('location', filters.location);
@@ -906,6 +911,27 @@
           const queryString = params.toString();
           const url = `${API_BASE}/public${queryString ? '?' + queryString : ''}`;
 
+          // 2. CHECK CACHE (only if no filters active)
+          const isNoFilter = !queryString;
+          if (isNoFilter) {
+            const cached = localStorage.getItem(CACHE_KEY);
+            const cachedTs = localStorage.getItem(CACHE_TS_KEY);
+            const now = Date.now();
+
+            if (cached && cachedTs && (now - Number(cachedTs)) < SEVEN_DAYS) {
+              try {
+                const tsRes = await fetch(`${API_BASE}/last-update`);
+                const tsData = await tsRes.json();
+                if (tsData.success && tsData.timestamp <= Number(cachedTs)) {
+                  renderPosts(JSON.parse(cached));
+                  loading.style.display = "none";
+                  return;
+                }
+              } catch (e) { console.warn("Update check failed"); }
+            }
+          }
+
+          // 3. FETCH FRESH DATA
           const res = await fetch(url);
           const data = await res.json();
 
@@ -916,64 +942,73 @@
             return;
           }
 
-          // GSAP Animation for cards
           const posts = data.data;
-          posts.forEach((post, index) => {
-            const card = document.createElement("div");
-            card.className = "card";
 
-            // Handle Image
-            const imgUrl = (post.photos && post.photos.length > 0) ? post.photos[0] : null;
-            const imgHtml = imgUrl
-              ? `<div class="card-img-wrapper"><img src="${imgUrl}" class="card-img" alt="Property"></div>`
-              : `<div class="card-img-wrapper" style="background:var(--gradient); display:flex; align-items:center; justify-content:center; color:white;"><i class="fa-solid fa-image fa-2x"></i></div>`;
+          // 4. UPDATE CACHE
+          if (isNoFilter) {
+            try {
+              localStorage.setItem(CACHE_KEY, JSON.stringify(posts));
+              localStorage.setItem(CACHE_TS_KEY, Date.now().toString());
+            } catch (e) { console.error("Cache storage failed", e); }
+          }
 
-            // Handle Tags
-            let tagsHtml = `<span class="tag">${escapeHtml(post.designCategory || "SDA")}</span>`;
-            if (post.silAvailability === "Yes") tagsHtml += `<span class="tag feature">SIL Available</span>`;
-
-            // Accessibility features (show max 2)
-            if (post.accessibilityFeatures && post.accessibilityFeatures.length > 0) {
-              post.accessibilityFeatures.slice(0, 2).forEach(f => {
-                tagsHtml += `<span class="tag" style="background:rgba(16, 185, 129, 0.1); color:#10b981;">${escapeHtml(f)}</span>`;
-              });
-            }
-
-            card.innerHTML = `
-        ${imgHtml}
-        <div class="card-body">
-          <div class="card-title">${escapeHtml(post.title || "Untitled Property")}</div>
-          <div class="card-location"><i class="fa-solid fa-location-dot"></i> ${escapeHtml(post.location || "Location unavailable")}${post.state ? ` <span style="font-size:0.75rem;background:rgba(79,70,229,0.1);color:var(--primary);padding:2px 7px;border-radius:10px;margin-left:4px;font-weight:600;">${escapeHtml(post.state)}</span>` : ""}</div>
-          <div class="tags">${tagsHtml}</div>
-          <div class="card-desc">${escapeHtml(post.description || "No description provided.")}</div>
-          
-          <div class="card-actions">
-            <button class="btn-sm btn-action" onclick='openInterestModal("${post._id}", "${escapeHtml(post.title)}")'>
-              I'm Interested
-            </button>
-            <a class="btn-sm btn-outline" href="/property-detail.html?id=${post._id}" target="_blank" rel="noopener"
-               style="text-align:center; text-decoration:none;">
-              <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.75rem;"></i> Details
-            </a>
-          </div>
-        </div>
-      `;
-            grid.appendChild(card);
-
-            // Store post data in element for easy retrieval if needed
-            card.dataset.post = JSON.stringify(post);
-          });
-
-          // Animate entries
-          gsap.from(".card", {
-            y: 20, opacity: 0, duration: 0.5, stagger: 0.05, ease: "power2.out"
-          });
+          renderPosts(posts);
 
         } catch (err) {
           console.error(err);
           loading.style.display = "none";
           grid.innerHTML = `<div class="alert alert-error">Failed to load listings. Please try again later.</div>`;
         }
+      }
+
+      function renderPosts(posts) {
+        const grid = document.getElementById("grid");
+        grid.innerHTML = "";
+
+        posts.forEach((post) => {
+          const card = document.createElement("div");
+          card.className = "card";
+
+          const imgUrl = (post.photos && post.photos.length > 0) ? post.photos[0] : null;
+          const imgHtml = imgUrl
+            ? `<div class="card-img-wrapper"><img src="${imgUrl}" class="card-img" alt="Property"></div>`
+            : `<div class="card-img-wrapper" style="background:var(--gradient); display:flex; align-items:center; justify-content:center; color:white;"><i class="fa-solid fa-image fa-2x"></i></div>`;
+
+          let tagsHtml = `<span class="tag">${escapeHtml(post.designCategory || "SDA")}</span>`;
+          if (post.silAvailability === "Yes") tagsHtml += `<span class="tag feature">SIL Available</span>`;
+
+          if (post.accessibilityFeatures && post.accessibilityFeatures.length > 0) {
+            post.accessibilityFeatures.slice(0, 2).forEach(f => {
+              tagsHtml += `<span class="tag" style="background:rgba(16, 185, 129, 0.1); color:#10b981;">${escapeHtml(f)}</span>`;
+            });
+          }
+
+          card.innerHTML = `
+            ${imgHtml}
+            <div class="card-body">
+              <div class="card-title">${escapeHtml(post.title || "Untitled Property")}</div>
+              <div class="card-location"><i class="fa-solid fa-location-dot"></i> ${escapeHtml(post.location || "Location unavailable")}${post.state ? ` <span style="font-size:0.75rem;background:rgba(79,70,229,0.1);color:var(--primary);padding:2px 7px;border-radius:10px;margin-left:4px;font-weight:600;">${escapeHtml(post.state)}</span>` : ""}</div>
+              <div class="tags">${tagsHtml}</div>
+              <div class="card-desc">${escapeHtml(post.description || "No description provided.")}</div>
+              
+              <div class="card-actions">
+                <button class="btn-sm btn-action" onclick='openInterestModal("${post._id}", "${escapeHtml(post.title)}")'>
+                  I'm Interested
+                </button>
+                <a class="btn-sm btn-outline" href="/property-detail.html?id=${post._id}" target="_blank" rel="noopener"
+                   style="text-align:center; text-decoration:none;">
+                  <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.75rem;"></i> Details
+                </a>
+              </div>
+            </div>
+          `;
+          grid.appendChild(card);
+          card.dataset.post = JSON.stringify(post);
+        });
+
+        gsap.from(".card", {
+          y: 20, opacity: 0, duration: 0.5, stagger: 0.05, ease: "power2.out"
+        });
       }
 
       // Modal Logic
@@ -1146,7 +1181,11 @@
         return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
       }
 
-      document.getElementById("refreshBtn").addEventListener("click", () => loadPublicPosts(getCurrentFilters()));
+      document.getElementById("refreshBtn").addEventListener("click", () => {
+        localStorage.removeItem(CACHE_KEY);
+        localStorage.removeItem(CACHE_TS_KEY);
+        loadPublicPosts(getCurrentFilters());
+      });
 
       // Filter event listeners
       document.getElementById("applyFilters").addEventListener("click", () => {
