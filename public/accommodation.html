@@ -670,6 +670,51 @@
       padding: 5px 15px;
       border-radius: 20px;
     }
+    /* ---------- PAGINATION BAR ---------- */
+    .pagination-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin: 40px 0;
+      flex-wrap: wrap;
+    }
+
+    .pagination-btn {
+      min-width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      background: #fff;
+      color: var(--text-main);
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+      gap: 5px;
+      padding: 0 12px;
+    }
+
+    .pagination-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(79, 70, 229, 0.05);
+      transform: translateY(-2px);
+    }
+
+    .pagination-btn.active {
+      background: var(--gradient);
+      color: #fff;
+      border: none;
+      box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+    }
+
+    .pagination-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
   </style>
   <link rel="stylesheet" href="shared.css">
 </head>
@@ -808,6 +853,12 @@
         </div>
       </div>
 
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; padding:0 5px;">
+        <div id="resultsCount" style="color:var(--text-muted); font-size:0.9rem; font-weight:500;">
+          Checking availability...
+        </div>
+      </div>
+
       <div id="loadingState" class="loading-state">
         <i class="fa-solid fa-circle-notch fa-spin spinner"></i>
         <p>Searching for suitable homes...</p>
@@ -823,12 +874,8 @@
 
       <div id="grid" class="grid"></div>
 
-      <!-- Pagination UI -->
-      <div id="pagination" style="text-align:center; padding:40px 0; display:none;">
-        <button id="loadMoreBtn" class="btn-primary" style="padding:12px 30px; font-size:1rem; min-width:180px;">
-          Load More Properties
-        </button>
-      </div>
+      <!-- Numbered Pagination UI -->
+      <div id="paginationControls" class="pagination-container" style="display:none;"></div>
 
     </div>
 
@@ -899,26 +946,18 @@
       // Pagination State
       let currentPage = 1;
       let totalPages = 1;
-      let isLoadingMore = false;
 
       // Load Posts
-      async function loadPublicPosts(filters = {}, isAppend = false) {
+      async function loadPublicPosts(filters = {}) {
         const loading = document.getElementById("loadingState");
         const empty = document.getElementById("emptyState");
         const grid = document.getElementById("grid");
-        const pagination = document.getElementById("pagination");
-        const loadMoreBtn = document.getElementById("loadMoreBtn");
+        const pagination = document.getElementById("paginationControls");
 
-        if (!isAppend) {
-          loading.style.display = "block";
-          empty.style.display = "none";
-          grid.innerHTML = "";
-          currentPage = 1;
-          pagination.style.display = "none";
-        } else {
-          loadMoreBtn.disabled = true;
-          loadMoreBtn.innerText = "Loading...";
-        }
+        loading.style.display = "block";
+        empty.style.display = "none";
+        grid.innerHTML = "";
+        pagination.style.display = "none";
 
         try {
           // 1. Build query string
@@ -939,24 +978,34 @@
           const isNoFilterPage1 = !filters.search && !filters.location && !filters.state && 
                                 !filters.designCategory && !filters.silAvailability && currentPage === 1;
 
-          if (isNoFilterPage1 && !isAppend) {
+          if (isNoFilterPage1) {
             const cached = localStorage.getItem(CACHE_KEY);
             const cachedTs = localStorage.getItem(CACHE_TS_KEY);
             const now = Date.now();
 
             if (cached && cachedTs && (now - Number(cachedTs)) < SEVEN_DAYS) {
               try {
+                // ROBUST CHECK: Verify both timestamp and total count
                 const tsRes = await fetch(`${API_BASE}/last-update`);
                 const tsData = await tsRes.json();
-                if (tsData.success && tsData.timestamp <= Number(cachedTs)) {
-                  const cachedData = JSON.parse(cached);
-                  renderPosts(cachedData.data, false);
+                const cachedData = JSON.parse(cached);
+                
+                // If timestamp is same AND total count is same, use cache
+                if (tsData.success && tsData.timestamp <= Number(cachedTs) && tsData.total === cachedData.total) {
+                  console.log("Loading 'Public list' from cache (Validated)");
+                  renderPosts(cachedData.data);
                   totalPages = cachedData.totalPages;
-                  updatePaginationUI();
+                  
+                  const countEl = document.getElementById("resultsCount");
+                  if (countEl) countEl.innerText = `Showing all ${cachedData.total || 0} listings`;
+                  
+                  renderPaginationControls();
                   loading.style.display = "none";
                   return;
                 }
-              } catch (e) { console.warn("Update check failed"); }
+              } catch (e) { 
+                console.warn("Update check failed, fetching fresh data");
+              }
             }
           }
 
@@ -965,16 +1014,23 @@
           const data = await res.json();
 
           loading.style.display = "none";
-          loadMoreBtn.disabled = false;
-          loadMoreBtn.innerText = "Load More Properties";
 
           if (!data.success || !data.data || data.data.length === 0) {
-            if (!isAppend) empty.style.display = "block";
+            empty.style.display = "block";
             return;
           }
 
           const posts = data.data;
           totalPages = data.totalPages;
+          
+          const countEl = document.getElementById("resultsCount");
+          if (countEl) {
+            if (params.toString().length > 20) { // If filters applied
+               countEl.innerText = `Found ${data.total || 0} matches for your search`;
+            } else {
+               countEl.innerText = `Showing all ${data.total || 0} listings`;
+            }
+          }
 
           // 4. UPDATE CACHE (only for page 1)
           if (isNoFilterPage1) {
@@ -984,28 +1040,98 @@
             } catch (e) { console.error("Cache storage failed", e); }
           }
 
-          renderPosts(posts, isAppend);
-          updatePaginationUI();
+          renderPosts(posts);
+          renderPaginationControls();
 
         } catch (err) {
           console.error(err);
           loading.style.display = "none";
-          if (!isAppend) grid.innerHTML = `<div class="alert alert-error">Failed to load listings. Please try again.</div>`;
+          document.getElementById("resultsCount").innerText = "Connection Error";
+          grid.innerHTML = `
+            <div class="loading-state" style="grid-column:1/-1;">
+              <i class="fa-solid fa-triangle-exclamation" style="font-size:3rem; color:var(--primary); margin-bottom:15px;"></i>
+              <h3>Unable to load properties</h3>
+              <p>The server is taking too long to respond or your connection is unstable.</p>
+              <div style="margin-top:20px; display:flex; gap:10px; justify-content:center;">
+                <button onclick="currentPage=1; loadPublicPosts(getCurrentFilters())" class="btn-primary">Retry Search</button>
+                <button onclick="localStorage.clear(); location.reload();" class="btn-ghost">Refresh All Data</button>
+              </div>
+              <p style="font-size:0.8rem; margin-top:15px; color:var(--text-muted);">Error: ${err.message || 'Network timeout'}</p>
+            </div>
+          `;
         }
       }
 
-      function updatePaginationUI() {
-        const pagination = document.getElementById("pagination");
-        if (currentPage < totalPages) {
-          pagination.style.display = "block";
-        } else {
-          pagination.style.display = "none";
+      function renderPaginationControls() {
+        const container = document.getElementById("paginationControls");
+        container.innerHTML = "";
+        
+        if (totalPages <= 1) {
+          container.style.display = "none";
+          return;
         }
+        container.style.display = "flex";
+
+        // Previous Button
+        const prevBtn = document.createElement("button");
+        prevBtn.className = "pagination-btn";
+        prevBtn.innerHTML = '<i class="fa-solid fa-chevron-left"></i> Prev';
+        prevBtn.disabled = currentPage === 1;
+        prevBtn.onclick = () => {
+          if (currentPage > 1) {
+            currentPage--;
+            loadPublicPosts(getCurrentFilters());
+            window.scrollTo({ top: document.querySelector('.filters-section').offsetTop - 20, behavior: 'smooth' });
+          }
+        };
+        container.appendChild(prevBtn);
+
+        // Page Numbers
+        for (let i = 1; i <= totalPages; i++) {
+          // If totalPages is 10 or less, show all numbers
+          if (totalPages > 10) {
+             if (i !== 1 && i !== totalPages && (i < currentPage - 2 || i > currentPage + 2)) {
+                if (i === 2 || i === totalPages - 1) {
+                   const dots = document.createElement("span");
+                   dots.innerText = "...";
+                   dots.style.margin = "0 5px";
+                   container.appendChild(dots);
+                }
+                continue;
+             }
+          }
+
+          const pageBtn = document.createElement("button");
+          pageBtn.className = `pagination-btn ${i === currentPage ? 'active' : ''}`;
+          pageBtn.innerText = i;
+          pageBtn.onclick = () => {
+            if (currentPage !== i) {
+              currentPage = i;
+              loadPublicPosts(getCurrentFilters());
+              window.scrollTo({ top: document.querySelector('.filters-section').offsetTop - 20, behavior: 'smooth' });
+            }
+          };
+          container.appendChild(pageBtn);
+        }
+
+        // Next Button
+        const nextBtn = document.createElement("button");
+        nextBtn.className = "pagination-btn";
+        nextBtn.innerHTML = 'Next <i class="fa-solid fa-chevron-right"></i>';
+        nextBtn.disabled = currentPage === totalPages;
+        nextBtn.onclick = () => {
+          if (currentPage < totalPages) {
+            currentPage++;
+            loadPublicPosts(getCurrentFilters());
+            window.scrollTo({ top: document.querySelector('.filters-section').offsetTop - 20, behavior: 'smooth' });
+          }
+        };
+        container.appendChild(nextBtn);
       }
 
-      function renderPosts(posts, isAppend) {
+      function renderPosts(posts) {
         const grid = document.getElementById("grid");
-        if (!isAppend) grid.innerHTML = "";
+        grid.innerHTML = "";
 
         posts.forEach((post) => {
           const card = document.createElement("div");
@@ -1226,17 +1352,14 @@
       document.getElementById("refreshBtn").addEventListener("click", () => {
         localStorage.removeItem(CACHE_KEY);
         localStorage.removeItem(CACHE_TS_KEY);
+        currentPage = 1;
         loadPublicPosts(getCurrentFilters());
-      });
-
-      document.getElementById("loadMoreBtn").addEventListener("click", () => {
-        currentPage++;
-        loadPublicPosts(getCurrentFilters(), true);
       });
 
       // Filter event listeners
       document.getElementById("applyFilters").addEventListener("click", () => {
         const filters = getCurrentFilters();
+        currentPage = 1;
         loadPublicPosts(filters);
       });
 

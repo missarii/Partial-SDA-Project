@@ -58,7 +58,28 @@ const AccommodationSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });
+
+// INDEXES for performance and to prevent memory limit issues during sorting
+AccommodationSchema.index({ status: 1 });
+AccommodationSchema.index({ createdAt: -1 });
+AccommodationSchema.index({ updatedAt: -1 });
+
 const Accommodation = mongoose.models.Accommodation || mongoose.model("Accommodation", AccommodationSchema);
+
+// MIGRATION: Ensure all existing documents have an updatedAt field.
+(async () => {
+  try {
+    const result = await Accommodation.updateMany(
+      { updatedAt: { $exists: false } },
+      { $set: { updatedAt: new Date() } }
+    );
+    if (result.modifiedCount > 0) {
+      console.log(`[MIGRATION] Updated ${result.modifiedCount} accommodation posts with missing updatedAt.`);
+    }
+  } catch (err) {
+    console.warn("[MIGRATION] Failed to update missing updatedAt fields", err.message);
+  }
+})();
 
 // ---------- ROUTES ----------
 
@@ -68,10 +89,15 @@ router.get("/data", (req, res) => res.json({ message: "Accommodation backend wor
 // get last update timestamp
 router.get("/last-update", async (req, res) => {
   try {
-    const latest = await Accommodation.findOne({ status: "approved" }).sort({ updatedAt: -1 }).select("updatedAt");
-    res.json({ success: true, timestamp: latest ? latest.updatedAt.getTime() : 0 });
+    const latest = await Accommodation.findOne({ status: "approved" }).sort({ updatedAt: -1 }).select("updatedAt").lean();
+    const total = await Accommodation.countDocuments({ status: "approved" });
+    res.json({ 
+      success: true, 
+      timestamp: latest ? new Date(latest.updatedAt).getTime() : 0,
+      total: total
+    });
   } catch (err) {
-    res.json({ success: false, timestamp: 0 });
+    res.json({ success: false, timestamp: 0, total: total || 0 });
   }
 });
 
