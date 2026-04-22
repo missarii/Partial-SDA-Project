@@ -823,6 +823,13 @@
 
       <div id="grid" class="grid"></div>
 
+      <!-- Pagination UI -->
+      <div id="pagination" style="text-align:center; padding:40px 0; display:none;">
+        <button id="loadMoreBtn" class="btn-primary" style="padding:12px 30px; font-size:1rem; min-width:180px;">
+          Load More Properties
+        </button>
+      </div>
+
     </div>
 
     <div id="modal" class="modal">
@@ -889,15 +896,29 @@
       const CACHE_TS_KEY = "accommodation_public_ts";
       const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
 
+      // Pagination State
+      let currentPage = 1;
+      let totalPages = 1;
+      let isLoadingMore = false;
+
       // Load Posts
-      async function loadPublicPosts(filters = {}) {
+      async function loadPublicPosts(filters = {}, isAppend = false) {
         const loading = document.getElementById("loadingState");
         const empty = document.getElementById("emptyState");
         const grid = document.getElementById("grid");
+        const pagination = document.getElementById("pagination");
+        const loadMoreBtn = document.getElementById("loadMoreBtn");
 
-        loading.style.display = "block";
-        empty.style.display = "none";
-        grid.innerHTML = "";
+        if (!isAppend) {
+          loading.style.display = "block";
+          empty.style.display = "none";
+          grid.innerHTML = "";
+          currentPage = 1;
+          pagination.style.display = "none";
+        } else {
+          loadMoreBtn.disabled = true;
+          loadMoreBtn.innerText = "Loading...";
+        }
 
         try {
           // 1. Build query string
@@ -907,13 +928,18 @@
           if (filters.state) params.append('state', filters.state);
           if (filters.designCategory) params.append('designCategory', filters.designCategory);
           if (filters.silAvailability) params.append('silAvailability', filters.silAvailability);
+          
+          params.append('page', currentPage);
+          params.append('limit', 12);
 
           const queryString = params.toString();
           const url = `${API_BASE}/public${queryString ? '?' + queryString : ''}`;
 
-          // 2. CHECK CACHE (only if no filters active)
-          const isNoFilter = !queryString;
-          if (isNoFilter) {
+          // 2. CHECK CACHE (only for page 1 with no filters)
+          const isNoFilterPage1 = !filters.search && !filters.location && !filters.state && 
+                                !filters.designCategory && !filters.silAvailability && currentPage === 1;
+
+          if (isNoFilterPage1 && !isAppend) {
             const cached = localStorage.getItem(CACHE_KEY);
             const cachedTs = localStorage.getItem(CACHE_TS_KEY);
             const now = Date.now();
@@ -923,7 +949,10 @@
                 const tsRes = await fetch(`${API_BASE}/last-update`);
                 const tsData = await tsRes.json();
                 if (tsData.success && tsData.timestamp <= Number(cachedTs)) {
-                  renderPosts(JSON.parse(cached));
+                  const cachedData = JSON.parse(cached);
+                  renderPosts(cachedData.data, false);
+                  totalPages = cachedData.totalPages;
+                  updatePaginationUI();
                   loading.style.display = "none";
                   return;
                 }
@@ -936,34 +965,47 @@
           const data = await res.json();
 
           loading.style.display = "none";
+          loadMoreBtn.disabled = false;
+          loadMoreBtn.innerText = "Load More Properties";
 
           if (!data.success || !data.data || data.data.length === 0) {
-            empty.style.display = "block";
+            if (!isAppend) empty.style.display = "block";
             return;
           }
 
           const posts = data.data;
+          totalPages = data.totalPages;
 
-          // 4. UPDATE CACHE
-          if (isNoFilter) {
+          // 4. UPDATE CACHE (only for page 1)
+          if (isNoFilterPage1) {
             try {
-              localStorage.setItem(CACHE_KEY, JSON.stringify(posts));
+              localStorage.setItem(CACHE_KEY, JSON.stringify(data));
               localStorage.setItem(CACHE_TS_KEY, Date.now().toString());
             } catch (e) { console.error("Cache storage failed", e); }
           }
 
-          renderPosts(posts);
+          renderPosts(posts, isAppend);
+          updatePaginationUI();
 
         } catch (err) {
           console.error(err);
           loading.style.display = "none";
-          grid.innerHTML = `<div class="alert alert-error">Failed to load listings. Please try again later.</div>`;
+          if (!isAppend) grid.innerHTML = `<div class="alert alert-error">Failed to load listings. Please try again.</div>`;
         }
       }
 
-      function renderPosts(posts) {
+      function updatePaginationUI() {
+        const pagination = document.getElementById("pagination");
+        if (currentPage < totalPages) {
+          pagination.style.display = "block";
+        } else {
+          pagination.style.display = "none";
+        }
+      }
+
+      function renderPosts(posts, isAppend) {
         const grid = document.getElementById("grid");
-        grid.innerHTML = "";
+        if (!isAppend) grid.innerHTML = "";
 
         posts.forEach((post) => {
           const card = document.createElement("div");
@@ -1185,6 +1227,11 @@
         localStorage.removeItem(CACHE_KEY);
         localStorage.removeItem(CACHE_TS_KEY);
         loadPublicPosts(getCurrentFilters());
+      });
+
+      document.getElementById("loadMoreBtn").addEventListener("click", () => {
+        currentPage++;
+        loadPublicPosts(getCurrentFilters(), true);
       });
 
       // Filter event listeners

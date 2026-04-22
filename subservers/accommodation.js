@@ -183,10 +183,10 @@ router.get("/pending", authenticate, async (req, res) => {
   }
 });
 
-// get public (approved) posts with optional filters
+// get public (approved) posts with optional filters and pagination
 router.get("/public", async (req, res) => {
   try {
-    const { search, designCategory, silAvailability, location, state } = req.query;
+    const { search, designCategory, silAvailability, location, state, page = 1, limit = 12 } = req.query;
     let query = { status: "approved" };
 
     // Text search on title, location, description
@@ -205,13 +205,29 @@ router.get("/public", async (req, res) => {
     if (location) query.location = new RegExp(location, 'i'); // Case-insensitive for location
     if (state) query.state = state; // Filter by state abbreviation
 
+    // Pagination preparation
+    const p = parseInt(page);
+    const l = parseInt(limit);
+    const skip = (p - 1) * l;
+
+    const total = await Accommodation.countDocuments(query);
+    
     // OPTIMIZATION: Use .select() and $slice: 1 to only return the PREVIEW (first photo).
-    // This reduces payload size by ~90% for the public listing page.
+    // Use .lean() for faster query execution.
     const list = await Accommodation.find(query)
       .sort({ createdAt: -1 })
-      .select({ photos: { $slice: 1 } });
+      .skip(skip)
+      .limit(l)
+      .select({ photos: { $slice: 1 } })
+      .lean();
       
-    res.json({ success: true, data: list });
+    res.json({ 
+      success: true, 
+      data: list,
+      total,
+      totalPages: Math.ceil(total / l),
+      currentPage: p
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false });
