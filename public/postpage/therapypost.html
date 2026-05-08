@@ -8,6 +8,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="stylesheet" href="external/therapypost_style.css">
+  <script>
+    if (!localStorage.getItem('token')) {
+      window.location.href = '../login.html?redirect=' + encodeURIComponent(window.location.href);
+    }
+  </script>
 </head>
 
 <body>
@@ -63,25 +68,17 @@
         <h1 id="formTitle">Create Therapy Post</h1>
         <div class="small">All posts require admin approval before going live.</div>
         <div id="formAlert"></div>
-        <label for="role">Role *</label>
-        <select id="role" required
-          style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1); margin-bottom: 15px; font-family: var(--font);">
-          <option value="" disabled selected>Select your role</option>
-          <option value="Doctor">Doctor</option>
-          <option value="Clinician">Clinician</option>
-          <option value="Allied Health Professional">Allied Health Professional</option>
-          <option value="Managing Director">Managing Director</option>
-          <option value="CEO">CEO</option>
-          <option value="Other">Other</option>
-        </select>
-
+        
         <label for="fullName">Full Name *</label>
         <input id="fullName" placeholder="e.g., Dr. Jane Smith" type="text" required />
+        
         <label for="qualifications">Qualifications *</label>
         <textarea id="qualifications" placeholder="e.g., Bachelor of Occupational Therapy, Registered with AHPRA..."
           required></textarea>
+        
         <label for="locationServed">Location Served *</label>
-        <input id="locationServed" placeholder="Suburb, State" type="text" required />
+        <input id="locationServed" placeholder="Suburb, City" type="text" required />
+        
         <div class="row">
           <div>
             <label for="contactPhone">Contact Phone *</label>
@@ -92,8 +89,10 @@
             <input id="contactEmail" placeholder="e.g., jane@therapy.com" type="email" required />
           </div>
         </div>
+        
         <label for="languages">Languages Spoken (Optional, comma-separated)</label>
         <input id="languages" placeholder="e.g., English, Spanish, Mandarin" type="text" />
+        
         <label style="margin-top:12px">Services Offered *</label>
         <div class="checkbox-tags">
           <label class="tag">
@@ -121,11 +120,14 @@
             <span><i class="fa-solid fa-user-check"></i> Behavioural Support</span>
           </label>
         </div>
+        
         <label for="description">Description *</label>
         <textarea id="description" placeholder="Describe your services, experience, etc..." required></textarea>
+        
         <label style="margin-top:8px" for="photoFiles">Profile Picture (Optional)</label>
         <input id="photoFiles" type="file" accept="image/*" />
         <div id="photoPreview" class="thumbs" style="margin-top:8px"></div>
+        
         <div style="display:flex;gap:10px;margin-top:20px;align-items:center;flex-wrap:wrap">
           <button id="createBtn" class="btn-base btn-primary"><i class="fa-solid fa-plus"></i> Create Post</button>
           <button id="updateBtn" class="btn-base btn-ok" style="display:none"><i class="fa-solid fa-floppy-disk"></i>

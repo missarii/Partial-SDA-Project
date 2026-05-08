@@ -21,8 +21,7 @@ async function init() {
   token = localStorage.getItem("token");
 
   if (!token) {
-    // This is a protected page, redirect if not logged in.
-    window.location.href = "index.html";
+    window.location.href = "../login.html?redirect=" + encodeURIComponent(window.location.href);
     return;
   }
 
@@ -37,11 +36,13 @@ async function init() {
       document.getElementById("userEmail").textContent = userEmail;
       await loadMyPosts();
     } else {
-      window.location.href = "index.html";
+      localStorage.removeItem('token');
+      window.location.href = "../login.html?redirect=" + encodeURIComponent(window.location.href);
     }
   } catch (err) {
     console.error(err);
-    window.location.href = "index.html";
+    localStorage.removeItem('token');
+    window.location.href = "../login.html?redirect=" + encodeURIComponent(window.location.href);
   }
 }
 

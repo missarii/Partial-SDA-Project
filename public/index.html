@@ -629,6 +629,7 @@
         grid-template-columns: repeat(2, 1fr);
         gap: 18px;
       }
+
       .card {
         padding: 20px;
         margin-bottom: 20px;
@@ -717,6 +718,7 @@
         grid-template-columns: 1fr;
         gap: 15px;
       }
+
       .card {
         padding: 16px;
       }
@@ -1403,6 +1405,10 @@
         style="font-family:var(--nav-font); font-weight:500; font-size:0.92rem; color:var(--text-main); padding:8px 12px; border-radius:8px; border:1px solid transparent; transition:0.3s;"
         onmouseover="this.style.background='rgba(26,100,150,0.05)'; this.style.color='var(--primary)'"
         onmouseout="this.style.background='transparent'; this.style.color='var(--text-main)'">Accommodation</a>
+      <a href="therapy.html"
+        style="font-family:var(--nav-font); font-weight:500; font-size:0.92rem; color:var(--text-main); padding:8px 12px; border-radius:8px; border:1px solid transparent; transition:0.3s;"
+        onmouseover="this.style.background='rgba(26,100,150,0.05)'; this.style.color='var(--primary)'"
+        onmouseout="this.style.background='transparent'; this.style.color='var(--text-main)'">Therapy</a>
       <a href="faq.html"
         style="font-family:var(--nav-font); font-weight:500; font-size:0.92rem; color:var(--text-main); padding:8px 12px; border-radius:8px; border:1px solid transparent; transition:0.3s;"
         onmouseover="this.style.background='rgba(26,100,150,0.05)'; this.style.color='var(--primary)'"
@@ -1419,7 +1425,7 @@
         <i class="fa-solid fa-right-to-bracket"></i> Login
       </a>
       <!-- admin button (hidden by default, shown when user logged in and admin) -->
-      <button id="adminBtn" class="logout-btn" title="Admin Panel" style="display:grid;" onclick="goToAdminPanel()">
+      <button id="adminBtn" class="logout-btn" title="Admin Panel" style="display:none;" onclick="goToAdminPanel()">
         <i class="fa-solid fa-lock"></i>
       </button>
       <!-- logout button (hidden by default, shown when user logged in) -->
@@ -1440,6 +1446,7 @@
     <div class="mobile-links">
       <div class="mobile-group-title">Services</div>
       <a href="accommodation.html"><i class="fa-solid fa-house"></i> Accommodation</a>
+      <a href="therapy.html"><i class="fa-solid fa-user-doctor"></i> Therapy</a>
       <a href="faq.html"><i class="fa-solid fa-circle-question"></i> FAQ</a>
     </div>
   </div>
@@ -1467,6 +1474,7 @@
           login required to browse.</p>
         <div class="hero-ctas">
           <a href="accommodation.html" class="hero-cta-primary"><i class="fa-solid fa-house"></i> Browse Properties</a>
+          <a href="therapy.html" class="hero-cta-outline"><i class="fa-solid fa-user-doctor"></i> Browse Therapy</a>
         </div>
       </div>
     </section>
@@ -1476,11 +1484,17 @@
         <h2>Our Core Services</h2>
         <p>Everything you need to navigate your NDIS journey — all in one place.</p>
       </div>
-      <div class="quick-access-grid" style="grid-template-columns: 1fr; max-width: 300px; margin: 0 auto;">
+      <div class="quick-access-grid"
+        style="grid-template-columns: repeat(2, 1fr); max-width: 600px; margin: 0 auto; gap: 20px;">
         <a href="accommodation.html" class="qa-card" style="width: 100%;">
           <div class="qa-icon" style="background:linear-gradient(135deg,#1a6496,#0e3e5c);color:white;"><i
               class="fa-solid fa-house-chimney"></i></div>
           <span>Accommodation</span>
+        </a>
+        <a href="therapy.html" class="qa-card" style="width: 100%;">
+          <div class="qa-icon" style="background:linear-gradient(135deg,#4f46e5,#ec4899);color:white;"><i
+              class="fa-solid fa-user-doctor"></i></div>
+          <span>Therapy</span>
         </a>
       </div>
     </section>
@@ -1636,8 +1650,10 @@
       <div class="footer-col">
         <h5>Our Services</h5>
         <a href="accommodation.html">Accommodation</a>
+        <a href="therapy.html">Therapy</a>
         <a href="faq.html">FAQ</a>
-        <a href="/postpage/accommodationpost.html">Post Your AD</a>
+        <a href="postpage/accommodationpost.html">Post Accommodation</a>
+        <a href="postpage/therapypost.html">Post Therapy AD</a>
       </div>
       <div class="footer-col">
         <h5>Info</h5>
@@ -1867,6 +1883,7 @@
               nameSpan.textContent = data.name;
               badge.style.display = 'flex';
               logoutBtn.style.display = 'grid';
+              if (data.isAdmin) adminBtn.style.display = 'grid';
               if (loginBtn) loginBtn.style.display = 'none';
             } else {
               if (loginBtn) loginBtn.style.display = 'flex';
@@ -1930,7 +1947,7 @@
         });
         const data = await res.json();
         if (data.success && data.token) {
-          localStorage.setItem('adminToken', data.token);
+          localStorage.setItem('token', data.token);
           window.location.href = 'adminpanel.html';
         } else {
           status.textContent = 'Invalid admin credentials';
@@ -2040,7 +2057,7 @@
     loadFeaturedAccommodations();
 
   </script>
-  <script>document.addEventListener("click", function (e) { const t = e.target.closest("a"); if (t && t.href && t.href.includes("/postpage/")) { if (!localStorage.getItem("token")) { e.preventDefault(); const r = encodeURIComponent(t.href); window.location.href = "login.html?redirect=" + r } } });</script>
+  <script>document.addEventListener("click", function (e) { const t = e.target.closest("a"); if (t && t.href && t.href.includes("postpage/")) { if (!localStorage.getItem("token")) { e.preventDefault(); const target = encodeURIComponent(t.href); window.location.href = "login.html?redirect=" + target; } } });</script>
 </body>
 
 </html>

@@ -729,6 +729,10 @@
       </a>
     </div>
     <nav class="nav-links">
+      <a href="therapy.html"
+        style="font-family:var(--nav-font); font-weight:500; font-size:0.92rem; color:var(--text-main); padding:8px 12px; border-radius:8px; border:1px solid transparent; transition:0.3s;"
+        onmouseover="this.style.background='rgba(26,100,150,0.05)'; this.style.color='var(--primary)'"
+        onmouseout="this.style.background='transparent'; this.style.color='var(--text-main)'">Therapy</a>
       <a href="faq.html"
         style="font-family:var(--nav-font); font-weight:500; font-size:0.92rem; color:var(--text-main); padding:8px 12px; border-radius:8px; border:1px solid transparent; transition:0.3s;"
         onmouseover="this.style.background='rgba(26,100,150,0.05)'; this.style.color='var(--primary)'"
@@ -736,7 +740,7 @@
     </nav>
     <div class="header-actions">
       <!-- Post Your AD button -->
-      <a href="/postpage/accommodationpost.html" id="postAdBtn" class="post-ad-btn">
+      <a href="postpage/accommodationpost.html" id="postAdBtn" class="post-ad-btn">
         <i class="fa-solid fa-plus"></i> Post Your AD
       </a>
       <!-- user badge (hidden by default) -->
@@ -764,6 +768,8 @@
   </header>
   <div id="mobileMenu" class="mobile-menu">
     <div class="mobile-links">
+      <div class="mobile-group-title">Services</div>
+      <a href="therapy.html"><i class="fa-solid fa-user-doctor"></i> Therapy</a>
       <div class="mobile-group-title">Help</div>
       <a href="faq.html"><i class="fa-solid fa-circle-question"></i> FAQ</a>
     </div>
@@ -781,8 +787,7 @@
         </div>
         <div style="display:flex; gap:12px;">
           <button id="refreshBtn" class="btn-ghost"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
-          <a href="/postpage/accommodationpost.html" class="btn-primary"><i class="fa-solid fa-plus"></i> Post
-            Property</a>
+          <a href="postpage/accommodationpost.html" class="btn-primary"><i class="fa-solid fa-plus"></i> Post Property</a>
         </div>
       </header>
 
@@ -1410,9 +1415,12 @@
         </p>
       </div>
       <div class="footer-col">
-        <h5>Services</h5>
+        <h5>Our Services</h5>
+        <a href="accommodation.html">Accommodation</a>
+        <a href="therapy.html">Therapy</a>
         <a href="faq.html">FAQ</a>
-        <a href="/postpage/accommodationpost.html">Post Your AD</a>
+        <a href="postpage/accommodationpost.html">Post Accommodation</a>
+        <a href="postpage/therapypost.html">Post Therapy AD</a>
       </div>
       <div class="footer-col">
         <h5>Info</h5>
@@ -1471,9 +1479,48 @@
         });
         item.classList.toggle('active');
       });
+    // 4. Auth Logic
+    (function showUserBadge() {
+      const token = localStorage.getItem('token');
+      const badge = document.getElementById('userBadge');
+      const nameSpan = document.getElementById('userName');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const loginBtn = document.getElementById('loginBtn');
+
+      if (token) {
+        fetch('/me', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        })
+          .then(res => res.json())
+          .then(data => {
+            if (data.success) {
+              nameSpan.textContent = data.name;
+              badge.style.display = 'flex';
+              logoutBtn.style.display = 'grid';
+              if (loginBtn) loginBtn.style.display = 'none';
+            } else {
+              if (loginBtn) loginBtn.style.display = 'flex';
+            }
+          })
+          .catch(() => {
+            if (loginBtn) loginBtn.style.display = 'flex';
+          });
+      } else {
+        if (loginBtn) loginBtn.style.display = 'flex';
+      }
+    })();
+
+    function logout() {
+      localStorage.removeItem('token');
+      window.location.reload();
+    }
+
+    // Set Year
+    const yr = document.getElementById('year');
+    if (yr) yr.textContent = new Date().getFullYear();
     });
   </script>
-  <script>document.addEventListener("click", function (e) { const t = e.target.closest("a"); if (t && t.href && t.href.includes("/postpage/")) { if (!localStorage.getItem("token")) { e.preventDefault(); const r = encodeURIComponent(t.href); window.location.href = "login.html?redirect=" + r } } });</script>
+  <script>document.addEventListener("click", function (e) { const t = e.target.closest("a"); if (t && t.href && t.href.includes("postpage/")) { if (!localStorage.getItem("token")) { e.preventDefault(); const target = encodeURIComponent(t.href); window.location.href = "login.html?redirect=" + target; } } });</script>
 </body>
 
 </html>

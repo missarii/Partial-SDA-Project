@@ -64,10 +64,30 @@ const TherapySchema = new mongoose.Schema({
   updatedAt: { type: Date, default: Date.now }
 });
 
+// INDEXES
+TherapySchema.index({ status: 1 });
+TherapySchema.index({ createdAt: -1 });
+TherapySchema.index({ updatedAt: -1 });
+
 const Therapy = mongoose.models.Therapy || mongoose.model("Therapy", TherapySchema);
 
 // ---------- ROUTES ----------
 router.get("/data", (req, res) => res.json({ message: "Therapy Services backend ready" }));
+
+// get last update timestamp
+router.get("/last-update", async (req, res) => {
+  try {
+    const latest = await Therapy.findOne({ status: "approved" }).sort({ updatedAt: -1 }).select("updatedAt").lean();
+    const total = await Therapy.countDocuments({ status: "approved" });
+    res.json({ 
+      success: true, 
+      timestamp: latest ? new Date(latest.updatedAt).getTime() : 0,
+      total: total
+    });
+  } catch (err) {
+    res.json({ success: false, timestamp: 0, total: 0 });
+  }
+});
 
 // get public (approved) posts with optional filters
 router.get("/public", async (req, res) => {
@@ -92,8 +112,25 @@ router.get("/public", async (req, res) => {
     // Services filter (array contains)
     if (services) query.services = { $in: [services] };
 
-    const list = await Therapy.find(query).sort({ createdAt: -1 });
-    res.json({ success: true, data: list });
+    // Pagination
+    const p = parseInt(req.query.page) || 1;
+    const l = parseInt(req.query.limit) || 12;
+    const skip = (p - 1) * l;
+
+    const total = await Therapy.countDocuments(query);
+    const list = await Therapy.find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(l)
+      .lean();
+
+    res.json({ 
+      success: true, 
+      data: list,
+      total,
+      totalPages: Math.ceil(total / l),
+      currentPage: p
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false });
@@ -206,8 +243,53 @@ router.delete("/:id/photo", authenticate, async (req, res) => {
 router.get("/admin/all", authenticate, async (req, res) => {
   if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
   try {
-    const list = await Therapy.find({}).sort({ createdAt: -1 });
-    res.json({ success: true, data: list });
+    const page   = Math.max(1, parseInt(req.query.page)   || 1);
+    const limit  = Math.min(50, parseInt(req.query.limit)  || 20);
+    const skip   = (page - 1) * limit;
+    const status = req.query.status;
+    const search = req.query.search;
+
+    const filter = status ? { status } : {};
+    if (search) {
+      const regex = new RegExp(search, 'i');
+      filter.$or = [{ fullName: regex }, { posterEmail: regex }, { locationServed: regex }, { description: regex }];
+    }
+    const total  = await Therapy.countDocuments(filter);
+
+    let query = Therapy.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit);
+
+    // Exclude photo blobs from list view if lean requested
+    if (req.query.lean !== "false") query = query.select("-photo");
+
+    const list = await query.lean();
+
+    res.json({ success: true, data: list, total, page, limit, pages: Math.ceil(total / limit) });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
+// admin edit post (full edit capability)
+router.patch("/:id/admin-edit", authenticate, async (req, res) => {
+  try {
+    if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+    const { id } = req.params;
+    const body = req.body;
+    const doc = await Therapy.findById(id);
+    if (!doc) return res.status(404).json({ success: false, message: "Not found" });
+
+    // Admin can edit any field
+    const allowed = [
+      "fullName", "qualifications", "locationServed", "contactPhone", "contactEmail",
+      "languages", "services", "description", "status", "rejectionNote"
+    ];
+    for (const key of allowed) {
+      if (body[key] !== undefined) doc[key] = body[key];
+    }
+    doc.updatedAt = new Date();
+    await doc.save();
+    res.json({ success: true, message: "Updated by admin", post: doc });
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false, message: "Server error" });

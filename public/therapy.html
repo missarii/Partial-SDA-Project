@@ -115,9 +115,19 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      grid-template-columns: repeat(3, 1fr);
       gap: 25px;
+      margin-bottom: 40px;
+      align-items: start;
+      max-height: 80vh;
+      overflow-y: auto;
+      padding-right: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--primary) transparent;
     }
+    .grid::-webkit-scrollbar { width: 6px; }
+    .grid::-webkit-scrollbar-track { background: transparent; }
+    .grid::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; opacity: 0.5; }
 
     .card {
       background: var(--bg-card);
@@ -406,6 +416,52 @@
         grid-template-columns: 1fr;
       }
     }
+
+    /* ---------- PAGINATION BAR ---------- */
+    .pagination-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin: 40px 0;
+      flex-wrap: wrap;
+    }
+
+    .pagination-btn {
+      min-width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      background: #fff;
+      color: var(--text-main);
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+      gap: 5px;
+      padding: 0 12px;
+    }
+
+    .pagination-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(79, 70, 229, 0.05);
+      transform: translateY(-2px);
+    }
+
+    .pagination-btn.active {
+      background: var(--gradient);
+      color: #fff;
+      border: none;
+      box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+    }
+
+    .pagination-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
   </style>
   <link rel="stylesheet" href="shared.css">
 </head>
@@ -419,43 +475,18 @@
       </a>
     </div>
     <nav class="nav-links">
-      <div class="dropdown">
-        <button class="dropbtn">Housing <i class="fa-solid fa-chevron-down"></i></button>
-        <div class="dropdown-content">
-          <a href="accommodation.html"><i class="fa-solid fa-house"></i> Accommodation</a>
-          <a href="gardening.html"><i class="fa-solid fa-leaf"></i> Gardening</a>
-          <a href="cleaning.html"><i class="fa-solid fa-broom"></i> Cleaning</a>
-        </div>
-      </div>
-      <div class="dropdown">
-        <button class="dropbtn">Care <i class="fa-solid fa-chevron-down"></i></button>
-        <div class="dropdown-content">
-          <a href="therapy.html"><i class="fa-solid fa-user-doctor"></i> Therapy</a>
-          <a href="support.html"><i class="fa-solid fa-hands-holding-circle"></i> Support</a>
-          <a href="assistive.html"><i class="fa-solid fa-wheelchair"></i> Assistive Tech</a>
-          <a href="early-childhood.html"><i class="fa-solid fa-baby"></i> Early Childhood</a>
-        </div>
-      </div>
-      <div class="dropdown">
-        <button class="dropbtn">Lifestyle <i class="fa-solid fa-chevron-down"></i></button>
-        <div class="dropdown-content">
-          <a href="employment.html"><i class="fa-solid fa-briefcase"></i> Employment</a>
-          <a href="social.html"><i class="fa-solid fa-users"></i> Social</a>
-          <a href="transport.html"><i class="fa-solid fa-car"></i> Transport</a>
-        </div>
-      </div>
-      <div class="dropdown">
-        <button class="dropbtn">Manage <i class="fa-solid fa-chevron-down"></i></button>
-        <div class="dropdown-content">
-          <a href="plan-manage.html"><i class="fa-solid fa-file-invoice-dollar"></i> Plan Management</a>
-        </div>
-      </div>
+      <a href="accommodation.html"
+        style="font-family:var(--nav-font); font-weight:500; font-size:0.92rem; color:var(--text-main); padding:8px 12px; border-radius:8px; border:1px solid transparent; transition:0.3s;"
+        onmouseover="this.style.background='rgba(26,100,150,0.05)'; this.style.color='var(--primary)'"
+        onmouseout="this.style.background='transparent'; this.style.color='var(--text-main)'">Accommodation</a>
       <a href="faq.html"
-        style="font-family:var(--nav-font); font-weight:500; font-size:0.92rem; color:var(--text-main); padding:8px 2px;">FAQ</a>
+        style="font-family:var(--nav-font); font-weight:500; font-size:0.92rem; color:var(--text-main); padding:8px 12px; border-radius:8px; border:1px solid transparent; transition:0.3s;"
+        onmouseover="this.style.background='rgba(26,100,150,0.05)'; this.style.color='var(--primary)'"
+        onmouseout="this.style.background='transparent'; this.style.color='var(--text-main)'">FAQ</a>
     </nav>
     <div class="header-actions">
       <!-- Post Your AD button -->
-      <a href="/postpage/therapypost.html" id="postAdBtn" class="post-ad-btn">
+      <a href="postpage/therapypost.html" id="postAdBtn" class="post-ad-btn">
         <i class="fa-solid fa-plus"></i> Post Your AD
       </a>
       <!-- user badge (hidden by default) -->
@@ -483,39 +514,24 @@
   </header>
   <div id="mobileMenu" class="mobile-menu">
     <div class="mobile-links">
-      <div class="mobile-group-title">Housing & Home</div>
+      <div class="mobile-group-title">Services</div>
       <a href="accommodation.html"><i class="fa-solid fa-house"></i> Accommodation</a>
-      <a href="gardening.html"><i class="fa-solid fa-leaf"></i> Gardening</a>
-      <a href="cleaning.html"><i class="fa-solid fa-broom"></i> Cleaning</a>
-      <div class="mobile-group-title">Health & Support</div>
-      <a href="therapy.html"><i class="fa-solid fa-user-doctor"></i> Therapy</a>
-      <a href="support.html"><i class="fa-solid fa-hands-holding-circle"></i> Support</a>
-      <a href="assistive.html"><i class="fa-solid fa-wheelchair"></i> Assistive Tech</a>
-      <a href="early-childhood.html"><i class="fa-solid fa-baby"></i> Early Childhood</a>
-      <div class="mobile-group-title">Lifestyle & Work</div>
-      <a href="employment.html"><i class="fa-solid fa-briefcase"></i> Employment</a>
-      <a href="social.html"><i class="fa-solid fa-users"></i> Social</a>
-      <a href="transport.html"><i class="fa-solid fa-car"></i> Transport</a>
-      <div class="mobile-group-title">More</div>
-      <a href="plan-manage.html"><i class="fa-solid fa-file-invoice-dollar"></i> Plan Management</a>
+      <div class="mobile-group-title">Help</div>
       <a href="faq.html"><i class="fa-solid fa-circle-question"></i> FAQ</a>
-      <a href="/postpage/therapypost.html" style="color:var(--primary); font-weight:600;"><i
-          class="fa-solid fa-plus"></i> Post Your AD</a>
     </div>
   </div>
   <div class="layout-wrapper">
     <div class="container" style="padding-top:20px;">
 
 
-      <header class="page-header" style="margin-top: 20px;">
+      <header class="page-header" style="margin-top: 20px; border:none; padding-bottom:0;">
         <div class="page-title">
-          <h1>Therapy Services</h1>
-          <p>Occupational Therapy • Physiotherapy • Speech Pathology • Psychology</p>
+          <h1 style="font-size:2.8rem; margin-bottom:10px;"><i class="fa-solid fa-user-doctor" style="color:var(--primary); margin-right:15px;"></i>Therapy Services</h1>
+          <p style="font-size:1.1rem; opacity:0.8; max-width:600px;">Connect with Australia's leading therapists across Occupational Therapy, Physiotherapy, Speech Pathology, and more.</p>
         </div>
-        <div style="display:flex; gap:12px;">
-          <button id="refreshBtn" class="btn-ghost"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
-          <a href="/postpage/therapypost.html" class="btn-primary"><i class="fa-solid fa-plus"></i> Register as
-            Therapist</a>
+        <div style="display:flex; gap:12px; align-items:center;">
+          <button id="refreshBtn" class="btn-ghost" style="border-width:2px; height:48px;"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+          <a href="postpage/therapypost.html" class="btn-primary" style="padding:14px 28px; height:48px; box-shadow:0 10px 30px rgba(79, 70, 229, 0.3);"><i class="fa-solid fa-plus"></i> Join as Provider</a>
         </div>
       </header>
 
@@ -574,6 +590,10 @@
       </div>
 
       <div id="grid" class="grid"></div>
+
+      <!-- Pagination Bar -->
+      <div class="pagination-container" id="paginationBar"></div>
+    </div>
     </div>
 
     <!-- Contact Modal -->
@@ -623,42 +643,50 @@
     <script>
       const API_BASE = "/therapy";
       let currentPostId = null;
+      let currentPage = 1;
+      const PAGE_LIMIT = 12;
 
       // Load Posts
-      async function loadTherapists(filters = {}) {
+      async function loadTherapists(page = 1) {
+        currentPage = page;
         const loading = document.getElementById("loadingState");
         const empty = document.getElementById("emptyState");
         const grid = document.getElementById("grid");
+        const paginationBar = document.getElementById("paginationBar");
+
+        const search = document.getElementById("searchInput").value.trim();
+        const location = document.getElementById("locationFilter").value.trim();
+        const services = document.getElementById("servicesFilter").value;
 
         loading.style.display = "block";
         empty.style.display = "none";
         grid.innerHTML = "";
+        paginationBar.innerHTML = "";
 
         try {
-          // Build query string from filters
           const params = new URLSearchParams();
-          if (filters.search) params.append('search', filters.search);
-          if (filters.location) params.append('location', filters.location);
-          if (filters.services) params.append('services', filters.services);
+          params.append('page', page);
+          params.append('limit', PAGE_LIMIT);
+          if (search) params.append('search', search);
+          if (location) params.append('location', location);
+          if (services) params.append('services', services);
 
-          const queryString = params.toString();
-          const url = `${API_BASE}/public${queryString ? '?' + queryString : ''}`;
-
+          const url = `${API_BASE}/public?${params.toString()}`;
           const res = await fetch(url);
-          const data = await res.json();
+          const json = await res.json();
 
           loading.style.display = "none";
 
-          if (!data.success || !data.data || data.data.length === 0) {
+          if (!json.success || !json.data || json.data.length === 0) {
             empty.style.display = "block";
             return;
           }
 
-          // GSAP Animation for cards
-          const therapists = data.data;
-          therapists.forEach((therapist, index) => {
+          const therapists = json.data;
+          therapists.forEach((therapist) => {
             const card = document.createElement("div");
             card.className = "card";
+            card.dataset.therapist = JSON.stringify(therapist);
 
             const photoHtml = therapist.photo
               ? `<div class="therapist-img"><img src="${therapist.photo}" alt="${escapeHtml(therapist.fullName)}"></div>`
@@ -669,34 +697,32 @@
             ).join("") || "";
 
             card.innerHTML = `
-        <div class="card-header">
-          ${photoHtml}
-          <div class="card-title">${escapeHtml(therapist.fullName)}</div>
-          <div class="qualifications">${escapeHtml(therapist.qualifications)}</div>
-        </div>
-        <div class="card-body">
-          <div class="card-location">
-            <i class="fa-solid fa-location-dot"></i> ${escapeHtml(therapist.locationServed)}
-          </div>
-          <div class="services-tags">${servicesHtml}</div>
-          <div class="card-desc">${escapeHtml(therapist.description)}</div>
-          <div class="card-actions">
-            <button class="btn-sm btn-action" onclick='openInterestModal("${therapist._id}", "${escapeHtml(therapist.fullName)}")'>
-              I'm Interested
-            </button>
-            <button class="btn-sm btn-outline" onclick='showDetails("${therapist._id}")'>
-              Details
-            </button>
-          </div>
-        </div>
-      `;
+              <div class="card-header">
+                ${photoHtml}
+                <div class="card-title">${escapeHtml(therapist.fullName)}</div>
+                <div class="qualifications">${escapeHtml(therapist.qualifications)}</div>
+              </div>
+              <div class="card-body">
+                <div class="card-location">
+                  <i class="fa-solid fa-location-dot"></i> ${escapeHtml(therapist.locationServed)}
+                </div>
+                <div class="services-tags">${servicesHtml}</div>
+                <div class="card-desc">${escapeHtml(therapist.description)}</div>
+                <div class="card-actions">
+                  <button class="btn-sm btn-action" onclick='openInterestModal("${therapist._id}", "${escapeHtml(therapist.fullName)}")'>
+                    I'm Interested
+                  </button>
+                  <button class="btn-sm btn-outline" onclick='showDetails("${therapist._id}")'>
+                    Details
+                  </button>
+                </div>
+              </div>
+            `;
             grid.appendChild(card);
-
-            // Store therapist data in element for easy retrieval if needed
-            card.dataset.therapist = JSON.stringify(therapist);
           });
 
-          // Animate entries
+          renderPagination(json.total, json.currentPage, json.totalPages);
+
           gsap.from(".card", {
             y: 30, opacity: 0, duration: 0.6, stagger: 0.1, ease: "power2.out"
           });
@@ -707,6 +733,55 @@
           grid.innerHTML = `<div class="alert alert-error">Failed to load therapists. Please try again later.</div>`;
         }
       }
+
+      function renderPagination(total, current, totalPages) {
+        const bar = document.getElementById("paginationBar");
+        if (totalPages <= 1) return;
+
+        let html = `
+          <button class="pagination-btn" ${current === 1 ? 'disabled' : ''} onclick="loadTherapists(${current - 1})">
+            <i class="fa-solid fa-chevron-left"></i> Prev
+          </button>
+        `;
+
+        for (let i = 1; i <= totalPages; i++) {
+          if (i === 1 || i === totalPages || (i >= current - 2 && i <= current + 2)) {
+            html += `<button class="pagination-btn ${i === current ? 'active' : ''}" onclick="loadTherapists(${i})">${i}</button>`;
+          } else if (i === current - 3 || i === current + 3) {
+            html += `<span style="color:var(--text-muted)">...</span>`;
+          }
+        }
+
+        html += `
+          <button class="pagination-btn" ${current === totalPages ? 'disabled' : ''} onclick="loadTherapists(${current + 1})">
+            Next <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        `;
+
+        bar.innerHTML = html;
+      }
+
+      // Filter events
+      document.getElementById("applyFilters").onclick = () => loadTherapists(1);
+      document.getElementById("clearFilters").onclick = () => {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("locationFilter").value = "";
+        document.getElementById("servicesFilter").value = "";
+        loadTherapists(1);
+      };
+      document.getElementById("refreshBtn").onclick = () => loadTherapists(currentPage);
+
+      // Initial load
+      document.addEventListener("DOMContentLoaded", () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const searchId = urlParams.get('id');
+        if (searchId) {
+          // If a specific ID is requested, we could load it differently, 
+          // but for now let's just load the regular list and let them find it.
+          // Or we could implement a "load single" logic.
+        }
+        loadTherapists(1);
+      });
 
       // Modal Logic
       function openInterestModal(id, title) {
@@ -888,13 +963,12 @@
         <a href="early-childhood.html">Early Childhood</a>
       </div>
       <div class="footer-col">
-        <h5>Quick Links</h5>
-        <a href="employment.html">Employment</a>
-        <a href="social.html">Social Activities</a>
-        <a href="transport.html">Transport</a>
-        <a href="plan-manage.html">Plan Management</a>
+        <h5>Our Services</h5>
+        <a href="accommodation.html">Accommodation</a>
+        <a href="therapy.html">Therapy</a>
         <a href="faq.html">FAQ</a>
-        <a href="/postpage/therapypost.html">Post Your AD</a>
+        <a href="postpage/accommodationpost.html">Post Accommodation</a>
+        <a href="postpage/therapypost.html">Post Therapy AD</a>
       </div>
     </div>
     <div class="footer-bottom">
@@ -948,9 +1022,48 @@
         });
         item.classList.toggle('active');
       });
+    // 4. Auth Logic
+    (function showUserBadge() {
+      const token = localStorage.getItem('token');
+      const badge = document.getElementById('userBadge');
+      const nameSpan = document.getElementById('userName');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const loginBtn = document.getElementById('loginBtn');
+
+      if (token) {
+        fetch('/me', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        })
+          .then(res => res.json())
+          .then(data => {
+            if (data.success) {
+              nameSpan.textContent = data.name;
+              badge.style.display = 'flex';
+              logoutBtn.style.display = 'grid';
+              if (loginBtn) loginBtn.style.display = 'none';
+            } else {
+              if (loginBtn) loginBtn.style.display = 'flex';
+            }
+          })
+          .catch(() => {
+            if (loginBtn) loginBtn.style.display = 'flex';
+          });
+      } else {
+        if (loginBtn) loginBtn.style.display = 'flex';
+      }
+    })();
+
+    function logout() {
+      localStorage.removeItem('token');
+      window.location.reload();
+    }
+
+    // Set Year
+    const yr = document.getElementById('year');
+    if (yr) yr.textContent = new Date().getFullYear();
     });
   </script>
-  <script>document.addEventListener("click", function (e) { const t = e.target.closest("a"); if (t && t.href && t.href.includes("/postpage/")) { if (!localStorage.getItem("token")) { e.preventDefault(); const r = encodeURIComponent(t.href); window.location.href = "login.html?redirect=" + r } } });</script>
+  <script>document.addEventListener("click", function (e) { const t = e.target.closest("a"); if (t && t.href && t.href.includes("postpage/")) { if (!localStorage.getItem("token")) { e.preventDefault(); const target = encodeURIComponent(t.href); window.location.href = "login.html?redirect=" + target; } } });</script>
 </body>
 
 </html>

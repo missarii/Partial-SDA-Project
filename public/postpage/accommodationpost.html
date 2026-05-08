@@ -10,6 +10,11 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 
   <link rel="stylesheet" href="external/accommodationpost_style.css">
+  <script>
+    if (!localStorage.getItem('token')) {
+      window.location.href = '../login.html?redirect=' + encodeURIComponent(window.location.href);
+    }
+  </script>
 </head>
 
 <body>
