@@ -7,18 +7,16 @@ let currentFilter = "all";
 // ---------- DOM REFS ----------
 const els = {
   fullName: document.getElementById("fullName"),
+  services: document.getElementById("services"),
+  state: document.getElementById("state"),
+  serviceLocation: document.getElementById("serviceLocation"),
+  contactNumber: document.getElementById("contactNumber"),
+  email: document.getElementById("email"),
   qualifications: document.getElementById("qualifications"),
-  locationServed: document.getElementById("locationServed"),
-  contactPhone: document.getElementById("contactPhone"),
-  contactEmail: document.getElementById("contactEmail"),
-  languages: document.getElementById("languages"),
-  servOccupational: document.getElementById("servOccupational"),
-  servSpeech: document.getElementById("servSpeech"),
-  servPhysio: document.getElementById("servPhysio"),
-  servPsychology: document.getElementById("servPsychology"),
-  servCounselling: document.getElementById("servCounselling"),
-  servBehavioural: document.getElementById("servBehavioural"),
+  aboutYou: document.getElementById("aboutYou"),
   description: document.getElementById("description"),
+  fundingTypeAccepted: document.getElementById("fundingTypeAccepted"),
+  typeOfClients: document.getElementById("typeOfClients"),
   photoFiles: document.getElementById("photoFiles"),
   photoPreview: document.getElementById("photoPreview"),
   createBtn: document.getElementById("createBtn"),
@@ -75,49 +73,57 @@ function escapeHtml(s) {
 }
 
 // ---------- FORM HANDLING ----------
+function getSelectedCheckboxes(container) {
+  return Array.from(container.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+}
+
+function setSelectedCheckboxes(container, values) {
+  if (!values) return;
+  container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.checked = values.includes(cb.value);
+  });
+}
+
 function collectForm() {
-  const services = [
-    els.servOccupational.checked ? "Occupational Therapy" : null,
-    els.servSpeech.checked ? "Speech Therapy" : null,
-    els.servPhysio.checked ? "Physiotherapy" : null,
-    els.servPsychology.checked ? "Psychology" : null,
-    els.servCounselling.checked ? "Counselling" : null,
-    els.servBehavioural.checked ? "Behavioural Support" : null
-  ].filter(Boolean);
+  const funding = getSelectedCheckboxes(els.fundingTypeAccepted);
+  const clients = getSelectedCheckboxes(els.typeOfClients);
   
-  if (services.length === 0) {
-    showFormAlert("At least one service must be selected", "error");
+  if (funding.length === 0) {
+    showFormAlert("At least one Funding Type must be selected", "error");
+    return null;
+  }
+  if (clients.length === 0) {
+    showFormAlert("At least one Type of Client must be selected", "error");
     return null;
   }
   
-  const languages = els.languages.value.trim().split(',').map(l => l.trim()).filter(Boolean);
-  
   return {
     fullName: els.fullName.value.trim(),
+    services: [els.services.value], // Send as array for schema compatibility
+    state: els.state.value,
+    serviceLocation: els.serviceLocation.value.trim(),
+    contactNumber: els.contactNumber.value.trim(),
+    email: els.email.value.trim(),
     qualifications: els.qualifications.value.trim(),
-    locationServed: els.locationServed.value.trim(),
-    contactPhone: els.contactPhone.value.trim(),
-    contactEmail: els.contactEmail.value.trim(),
-    languages: languages.length > 0 ? languages : [],
-    services: services,
-    description: els.description.value.trim()
+    aboutYou: els.aboutYou.value.trim(),
+    description: els.description.value.trim(),
+    fundingTypeAccepted: funding,
+    typeOfClients: clients
   };
 }
 
 function fillForm(post) {
   els.fullName.value = post.fullName || "";
+  els.services.value = (post.services && post.services[0]) || "";
+  els.state.value = post.state || "";
+  els.serviceLocation.value = post.serviceLocation || "";
+  els.contactNumber.value = post.contactNumber || "";
+  els.email.value = post.email || "";
   els.qualifications.value = post.qualifications || "";
-  els.locationServed.value = post.locationServed || "";
-  els.contactPhone.value = post.contactPhone || "";
-  els.contactEmail.value = post.contactEmail || "";
-  els.languages.value = (post.languages || []).join(", ");
-  els.servOccupational.checked = (post.services || []).includes("Occupational Therapy");
-  els.servSpeech.checked = (post.services || []).includes("Speech Therapy");
-  els.servPhysio.checked = (post.services || []).includes("Physiotherapy");
-  els.servPsychology.checked = (post.services || []).includes("Psychology");
-  els.servCounselling.checked = (post.services || []).includes("Counselling");
-  els.servBehavioural.checked = (post.services || []).includes("Behavioural Support");
+  els.aboutYou.value = post.aboutYou || "";
   els.description.value = post.description || "";
+  setSelectedCheckboxes(els.fundingTypeAccepted, post.fundingTypeAccepted);
+  setSelectedCheckboxes(els.typeOfClients, post.typeOfClients);
   renderPhotoPreview(post.photo ? [post.photo] : []);
 }
 
@@ -125,18 +131,16 @@ function resetForm() {
   editingId = null;
   selectedFiles = [];
   els.fullName.value = "";
+  els.services.value = "";
+  els.state.value = "";
+  els.serviceLocation.value = "";
+  els.contactNumber.value = "";
+  els.email.value = "";
   els.qualifications.value = "";
-  els.locationServed.value = "";
-  els.contactPhone.value = "";
-  els.contactEmail.value = "";
-  els.languages.value = "";
-  els.servOccupational.checked = false;
-  els.servSpeech.checked = false;
-  els.servPhysio.checked = false;
-  els.servPsychology.checked = false;
-  els.servCounselling.checked = false;
-  els.servBehavioural.checked = false;
+  els.aboutYou.value = "";
   els.description.value = "";
+  els.fundingTypeAccepted.querySelectorAll('input').forEach(i => i.checked = false);
+  els.typeOfClients.querySelectorAll('input').forEach(i => i.checked = false);
   els.photoFiles.value = "";
   els.photoPreview.innerHTML = "";
   els.createBtn.style.display = "inline-flex";
@@ -326,7 +330,7 @@ function renderPosts(posts) {
     <div class="post">
       <div class="status-badge status-${p.status}">${p.status.toUpperCase()}</div>
       <strong style="color:var(--text-main);font-size:1.1rem">${escapeHtml(p.fullName)}</strong>
-      <div class="muted" style="margin-top:4px"><i class="fa-solid fa-location-dot"></i> ${escapeHtml(p.locationServed)}</div>
+      <div class="muted" style="margin-top:4px"><i class="fa-solid fa-location-dot"></i> ${escapeHtml(p.serviceLocation)}${p.state ? `, ${escapeHtml(p.state)}` : ""}</div>
       <div class="meta" style="margin-top:8px">${p.services.map(s => `<span class="tag">${escapeHtml(s)}</span>`).join(" ")}</div>
       ${p.photo ? `<div class="thumbs" style="margin-top:8px"><img src="${p.photo}" style="width:80px;height:80px;border-radius:10px;object-fit:cover;" /></div>` : ""}
       ${p.status === "rejected" && p.rejectionNote ? `<div class="note"><i class="fa-solid fa-exclamation-circle"></i> Reason: ${escapeHtml(p.rejectionNote)}</div>` : ""}

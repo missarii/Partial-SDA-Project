@@ -6,21 +6,25 @@
   --accent: #ec4899;
   /* Pink */
   --gradient: linear-gradient(135deg, var(--primary), var(--accent));
+
   /* Backgrounds & Surfaces */
   --bg-body: #f8fafc;
   /* Light Gray/Off-White */
   --bg-card: rgba(255, 255, 255, 0.95);
   /* Near-White (Glass effect on top) */
   --bg-glass: rgba(255, 255, 255, 0.9);
+
   /* Text & Borders */
   --text-main: #0f172a;
   /* Dark Slate */
   --text-muted: #64748b;
   /* Medium Gray */
   --border: 1px solid rgba(0, 0, 0, 0.1);
+
   --radius: 20px;
   --shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.08);
   --font: 'Outfit', sans-serif;
+
   /* Status Colors */
   --ok: #10b981;
   /* Green */
@@ -30,6 +34,7 @@
   /* Amber */
   --info: #3b82f6;
   /* Blue */
+
   /* Component-specific */
   --badge-bg: rgba(79, 70, 229, 0.05);
   /* Light Primary Tint */
@@ -48,6 +53,7 @@
   --danger: #ef4444;
   --warning: #f59e0b;
   --info: #3b82f6;
+  --badge-bg: rgba(79, 70, 229, 0.15);
 }
 
 [data-theme="dark"] input[type="text"],
@@ -61,6 +67,11 @@
   color: var(--text-main);
 }
 
+[data-theme="dark"] select option {
+  background: #0a2841;
+  color: #e8f4fd;
+}
+
 [data-theme="dark"] input::placeholder,
 [data-theme="dark"] textarea::placeholder {
   color: rgba(255, 255, 255, 0.4);
@@ -70,6 +81,24 @@
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.2);
   color: var(--text-muted);
+}
+
+[data-theme="dark"] label {
+  color: var(--text-main);
+}
+
+[data-theme="dark"] h1,
+[data-theme="dark"] h2 {
+  color: var(--text-main);
+}
+
+[data-theme="dark"] .small {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .post {
+  background: rgba(10, 40, 65, 0.85);
+  border: 1px solid rgba(26, 100, 150, 0.3);
 }
 
 /* ---------- RESET & BASE ---------- */
@@ -146,6 +175,7 @@ header {
   font-size: 0.95rem;
 }
 
+
 /* ---------- LAYOUT & CARD ---------- */
 .container {
   max-width: 1200px;
@@ -187,12 +217,24 @@ h2 {
 }
 
 /* ---------- FORM ELEMENTS ---------- */
+.input-group {
+  margin-bottom: 20px;
+}
+
 label {
-  display: block;
-  margin-top: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
   color: var(--text-main);
   font-size: .95rem;
   font-weight: 500
+}
+
+label i {
+  color: var(--primary);
+  width: 20px;
+  text-align: center;
 }
 
 input[type="text"],
@@ -205,10 +247,10 @@ textarea {
   padding: 12px;
   border-radius: 12px;
   border: 1px solid rgba(0, 0, 0, .1);
-  /* Light border */
-  background: white;
+  background: var(--bg-card);
   color: var(--text-main);
   margin-top: 8px;
+  font-family: var(--font);
   transition: border-color 0.3s;
 }
 
@@ -217,7 +259,7 @@ textarea:focus,
 select:focus {
   border-color: var(--primary);
   outline: none;
-  background: #fff;
+  background: var(--bg-card);
 }
 
 textarea {
@@ -318,11 +360,6 @@ textarea {
   color: white;
 }
 
-.btn-info {
-  background: var(--info);
-  color: white;
-}
-
 .btn:disabled {
   opacity: 0.6;
   cursor: not-allowed
@@ -344,8 +381,7 @@ textarea {
 .post {
   padding: 15px;
   border-radius: 12px;
-  background: white;
-  /* Pure white background for list items */
+  background: var(--bg-card);
   margin-bottom: 15px;
   border: var(--border);
   position: relative;

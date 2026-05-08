@@ -526,8 +526,8 @@
 
       <header class="page-header" style="margin-top: 20px; border:none; padding-bottom:0;">
         <div class="page-title">
-          <h1 style="font-size:2.8rem; margin-bottom:10px;"><i class="fa-solid fa-user-doctor" style="color:var(--primary); margin-right:15px;"></i>Therapy Services</h1>
-          <p style="font-size:1.1rem; opacity:0.8; max-width:600px;">Connect with Australia's leading therapists across Occupational Therapy, Physiotherapy, Speech Pathology, and more.</p>
+          <h1 style="font-size:2.8rem; margin-bottom:10px;"><i class="fa-solid fa-user-doctor" style="color:var(--primary); margin-right:15px;"></i>Therapy</h1>
+          <p style="font-size:1.1rem; opacity:0.8; max-width:600px;">Find Therapy Services tailored to your needs</p>
         </div>
         <div style="display:flex; gap:12px; align-items:center;">
           <button id="refreshBtn" class="btn-ghost" style="border-width:2px; height:48px;"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
@@ -538,8 +538,8 @@
       <!-- Search and Filter Section -->
       <div class="filters-section"
         style="background: var(--bg-glass); backdrop-filter: blur(12px); border: var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 30px; box-shadow: var(--shadow);">
-        <h3 style="margin-bottom: 20px; font-size: 1.25rem; font-weight: 600; color: var(--text-main);">Search & Filter
-          Therapists</h3>
+        <h3 style="margin-bottom: 20px; font-size: 1.25rem; font-weight: 600; color: var(--text-main);"><i class="fa-solid fa-sliders" style="margin-right:8px; color:var(--primary);"></i> Search & Filter
+          Listings</h3>
         <div class="filters-grid"
           style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: end;">
           <div class="filter-group">
@@ -555,17 +555,43 @@
               style="width: 100%; padding: 12px; border-radius: 12px; border: var(--border); background: var(--bg-glass); color: var(--text-main); font-family: var(--font); transition: 0.3s;">
           </div>
           <div class="filter-group">
+            <label for="stateFilter"
+              style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">State</label>
+            <select id="stateFilter"
+              style="width: 100%; padding: 12px; border-radius: 12px; border: var(--border); background: var(--bg-glass); color: var(--text-main); font-family: var(--font); transition: 0.3s;">
+              <option value="">All States</option>
+              <option value="ACT">Australian Capital Territory (ACT)</option>
+              <option value="NSW">New South Wales (NSW)</option>
+              <option value="NT">Northern Territory (NT)</option>
+              <option value="QLD">Queensland (QLD)</option>
+              <option value="SA">South Australia (SA)</option>
+              <option value="TAS">Tasmania (TAS)</option>
+              <option value="VIC">Victoria (VIC)</option>
+              <option value="WA">Western Australia (WA)</option>
+            </select>
+          </div>
+          <div class="filter-group">
             <label for="servicesFilter"
-              style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Services</label>
+              style="display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--text-main);">Therapy</label>
             <select id="servicesFilter"
               style="width: 100%; padding: 12px; border-radius: 12px; border: var(--border); background: var(--bg-glass); color: var(--text-main); font-family: var(--font); transition: 0.3s;">
-              <option value="">All Services</option>
+              <option value="">All Therapy</option>
+              <option value="Speech Pathology">Speech Pathology</option>
               <option value="Occupational Therapy">Occupational Therapy</option>
-              <option value="Speech Therapy">Speech Therapy</option>
-              <option value="Physiotherapy">Physiotherapy</option>
               <option value="Psychology">Psychology</option>
+              <option value="Physiotherapy">Physiotherapy</option>
+              <option value="Dietetics">Dietetics</option>
+              <option value="Music Therapy">Music Therapy</option>
+              <option value="Art Therapy">Art Therapy</option>
+              <option value="Exercise Physiology">Exercise Physiology</option>
+              <option value="Audiology">Audiology</option>
               <option value="Counselling">Counselling</option>
-              <option value="Behavioural Support">Behavioural Support</option>
+              <option value="Social Work">Social Work</option>
+              <option value="Allied Health Assistant">Allied Health Assistant</option>
+              <option value="Development Education">Developmental Education</option>
+              <option value="Orthoptics">Orthoptics</option>
+              <option value="Podiatry">Podiatry</option>
+              <option value="Positive Behaviour Support">Positive Behaviour Support</option>
             </select>
           </div>
           <div class="filter-group" style="display: flex; gap: 8px; align-items: end;">
@@ -646,6 +672,11 @@
       let currentPage = 1;
       const PAGE_LIMIT = 12;
 
+      // Caching Constants
+      const CACHE_KEY = "therapy_public_data";
+      const CACHE_TS_KEY = "therapy_public_ts";
+      const CACHE_EXPIRY = 7 * 24 * 60 * 60 * 1000; // 7 days
+
       // Load Posts
       async function loadTherapists(page = 1) {
         currentPage = page;
@@ -656,6 +687,7 @@
 
         const search = document.getElementById("searchInput").value.trim();
         const location = document.getElementById("locationFilter").value.trim();
+        const state = document.getElementById("stateFilter").value;
         const services = document.getElementById("servicesFilter").value;
 
         loading.style.display = "block";
@@ -669,9 +701,38 @@
           params.append('limit', PAGE_LIMIT);
           if (search) params.append('search', search);
           if (location) params.append('location', location);
+          if (state) params.append('state', state);
           if (services) params.append('services', services);
 
           const url = `${API_BASE}/public?${params.toString()}`;
+
+          // Caching logic for page 1 with no filters
+          const isNoFilterPage1 = !search && !location && !state && !services && page === 1;
+          if (isNoFilterPage1) {
+            const cached = localStorage.getItem(CACHE_KEY);
+            const cachedTs = localStorage.getItem(CACHE_TS_KEY);
+            const now = Date.now();
+
+            if (cached && cachedTs && (now - Number(cachedTs)) < CACHE_EXPIRY) {
+              try {
+                // Validate cache with backend
+                const tsRes = await fetch(`${API_BASE}/last-update`);
+                const tsData = await tsRes.json();
+                const cachedData = JSON.parse(cached);
+
+                if (tsData.success && tsData.timestamp <= Number(cachedTs) && tsData.total === cachedData.total) {
+                  console.log("Loading Therapy list from cache");
+                  renderTherapistCards(cachedData.data);
+                  renderPagination(cachedData.total, cachedData.currentPage, cachedData.totalPages);
+                  loading.style.display = "none";
+                  return;
+                }
+              } catch (e) {
+                console.warn("Cache validation failed, fetching fresh data", e);
+              }
+            }
+          }
+
           const res = await fetch(url);
           const json = await res.json();
 
@@ -682,56 +743,67 @@
             return;
           }
 
-          const therapists = json.data;
-          therapists.forEach((therapist) => {
-            const card = document.createElement("div");
-            card.className = "card";
-            card.dataset.therapist = JSON.stringify(therapist);
+          // Update cache for page 1 no filters
+          if (isNoFilterPage1) {
+            localStorage.setItem(CACHE_KEY, JSON.stringify(json));
+            localStorage.setItem(CACHE_TS_KEY, Date.now().toString());
+          }
 
-            const photoHtml = therapist.photo
-              ? `<div class="therapist-img"><img src="${therapist.photo}" alt="${escapeHtml(therapist.fullName)}"></div>`
-              : `<div class="therapist-img therapist-img-placeholder"><i class="fa-solid fa-user-md"></i></div>`;
-
-            const servicesHtml = therapist.services?.map(s =>
-              `<span class="service-tag">${escapeHtml(s)}</span>`
-            ).join("") || "";
-
-            card.innerHTML = `
-              <div class="card-header">
-                ${photoHtml}
-                <div class="card-title">${escapeHtml(therapist.fullName)}</div>
-                <div class="qualifications">${escapeHtml(therapist.qualifications)}</div>
-              </div>
-              <div class="card-body">
-                <div class="card-location">
-                  <i class="fa-solid fa-location-dot"></i> ${escapeHtml(therapist.locationServed)}
-                </div>
-                <div class="services-tags">${servicesHtml}</div>
-                <div class="card-desc">${escapeHtml(therapist.description)}</div>
-                <div class="card-actions">
-                  <button class="btn-sm btn-action" onclick='openInterestModal("${therapist._id}", "${escapeHtml(therapist.fullName)}")'>
-                    I'm Interested
-                  </button>
-                  <button class="btn-sm btn-outline" onclick='showDetails("${therapist._id}")'>
-                    Details
-                  </button>
-                </div>
-              </div>
-            `;
-            grid.appendChild(card);
-          });
-
+          renderTherapistCards(json.data);
           renderPagination(json.total, json.currentPage, json.totalPages);
-
-          gsap.from(".card", {
-            y: 30, opacity: 0, duration: 0.6, stagger: 0.1, ease: "power2.out"
-          });
 
         } catch (err) {
           console.error(err);
           loading.style.display = "none";
           grid.innerHTML = `<div class="alert alert-error">Failed to load therapists. Please try again later.</div>`;
         }
+      }
+
+      function renderTherapistCards(therapists) {
+        const grid = document.getElementById("grid");
+        grid.innerHTML = "";
+        
+        therapists.forEach((therapist) => {
+          const card = document.createElement("div");
+          card.className = "card";
+          card.dataset.therapist = JSON.stringify(therapist);
+
+          const photoHtml = therapist.photo
+            ? `<div class="therapist-img"><img src="${therapist.photo}" alt="${escapeHtml(therapist.fullName)}"></div>`
+            : `<div class="therapist-img therapist-img-placeholder"><i class="fa-solid fa-user-md"></i></div>`;
+
+          const servicesHtml = therapist.services?.map(s =>
+            `<span class="service-tag">${escapeHtml(s)}</span>`
+          ).join("") || "";
+
+          card.innerHTML = `
+            <div class="card-header">
+              ${photoHtml}
+              <div class="card-title">${escapeHtml(therapist.fullName)}</div>
+              <div class="qualifications">${escapeHtml(therapist.qualifications)}</div>
+            </div>
+            <div class="card-body">
+              <div class="card-location">
+                <i class="fa-solid fa-location-dot"></i> ${escapeHtml(therapist.serviceLocation)} ${therapist.state ? `(${escapeHtml(therapist.state)})` : ""}
+              </div>
+              <div class="services-tags">${servicesHtml}</div>
+              <div class="card-desc">${escapeHtml(therapist.description)}</div>
+              <div class="card-actions">
+                <button class="btn-sm btn-action" onclick='openInterestModal("${therapist._id}", "${escapeHtml(therapist.fullName)}")'>
+                  I'm Interested
+                </button>
+                <button class="btn-sm btn-outline" onclick='showDetails("${therapist._id}")'>
+                  Details
+                </button>
+              </div>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+
+        gsap.from(".card", {
+          y: 30, opacity: 0, duration: 0.6, stagger: 0.1, ease: "power2.out"
+        });
       }
 
       function renderPagination(total, current, totalPages) {
@@ -874,15 +946,31 @@
     <div style="text-align: center; margin-bottom: 20px;">
       <div class="qualifications" style="margin-bottom: 10px;">${escapeHtml(therapist.qualifications)}</div>
       <div class="card-location" style="justify-content: center; margin-bottom: 15px;">
-        <i class="fa-solid fa-location-dot"></i> ${escapeHtml(therapist.locationServed)}
+        <i class="fa-solid fa-location-dot"></i> ${escapeHtml(therapist.serviceLocation)} ${therapist.state ? `(${escapeHtml(therapist.state)})` : ""}
       </div>
       <div class="services-tags">${servicesHtml}</div>
     </div>
-    <div style="background:rgba(0,0,0,0.03); padding:20px; border-radius:15px; max-height: 300px; overflow-y: auto;">
-      <strong>Description:</strong>
+    
+    <div style="background:rgba(0,0,0,0.03); padding:20px; border-radius:15px; margin-bottom:15px;">
+      <strong>About Therapist:</strong>
+      <p style="white-space: pre-wrap; margin-top:10px; color:var(--text-muted);">${escapeHtml(therapist.aboutYou)}</p>
+    </div>
+
+    <div style="background:rgba(0,0,0,0.03); padding:20px; border-radius:15px; margin-bottom:15px;">
+      <strong>Description & Details:</strong>
       <p style="white-space: pre-wrap; margin-top:10px; color:var(--text-muted);">${escapeHtml(therapist.description)}</p>
     </div>
-    ${therapist.languages && therapist.languages.length ? `<div style="margin-top:15px;"><strong>Languages Spoken:</strong> ${therapist.languages.map(l => escapeHtml(l)).join(", ")}</div>` : ""}
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px; margin-top:15px;">
+      <div style="background:rgba(0,0,0,0.02); padding:15px; border-radius:12px;">
+        <strong style="display:block; margin-bottom:5px;">Funding Accepted:</strong>
+        <div style="font-size:0.9rem; color:var(--text-muted);">${therapist.fundingTypeAccepted?.join(", ") || "N/A"}</div>
+      </div>
+      <div style="background:rgba(0,0,0,0.02); padding:15px; border-radius:12px;">
+        <strong style="display:block; margin-bottom:5px;">Client Types:</strong>
+        <div style="font-size:0.9rem; color:var(--text-muted);">${therapist.typeOfClients?.join(", ") || "N/A"}</div>
+      </div>
+    </div>
   `;
 
         detailsModal.classList.add("show");
@@ -910,6 +998,7 @@
       document.getElementById("clearFilters").addEventListener("click", () => {
         document.getElementById("searchInput").value = "";
         document.getElementById("locationFilter").value = "";
+        document.getElementById("stateFilter").value = "";
         document.getElementById("servicesFilter").value = "";
         loadTherapists();
       });
@@ -919,6 +1008,7 @@
         return {
           search: document.getElementById("searchInput").value.trim(),
           location: document.getElementById("locationFilter").value.trim(),
+          state: document.getElementById("stateFilter").value,
           services: document.getElementById("servicesFilter").value
         };
       }

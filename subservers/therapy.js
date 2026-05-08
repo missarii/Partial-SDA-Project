@@ -42,12 +42,15 @@ const TherapySchema = new mongoose.Schema({
   posterEmail: { type: String, required: true },
   fullName: { type: String, required: true },
   qualifications: { type: String, required: true },
-  locationServed: { type: String, required: true },
-  contactPhone: { type: String, required: true },
-  contactEmail: { type: String, required: true },
-  languages: [String],
+  state: { type: String, required: true },
+  serviceLocation: { type: String, required: true },
+  contactNumber: { type: String, required: true },
+  email: { type: String, required: true },
+  aboutYou: { type: String, required: true },
   services: [{ type: String, required: true }], // e.g., "Occupational Therapy"
   description: { type: String, required: true },
+  fundingTypeAccepted: [{ type: String, required: true }],
+  typeOfClients: [{ type: String, required: true }],
   photo: String, // single profile photo
   status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
   rejectionNote: String,
@@ -92,22 +95,26 @@ router.get("/last-update", async (req, res) => {
 // get public (approved) posts with optional filters
 router.get("/public", async (req, res) => {
   try {
-    const { search, location, services } = req.query;
+    const { search, location, state, services } = req.query;
     let query = { status: "approved" };
 
-    // Text search on fullName, qualifications, locationServed, description
+    // Text search on fullName, qualifications, serviceLocation, description, aboutYou
     if (search) {
       const regex = new RegExp(search, 'i');
       query.$or = [
         { fullName: regex },
         { qualifications: regex },
-        { locationServed: regex },
-        { description: regex }
+        { serviceLocation: regex },
+        { description: regex },
+        { aboutYou: regex }
       ];
     }
 
     // Exact match for location
-    if (location) query.locationServed = new RegExp(location, 'i'); // Case-insensitive for location
+    if (location) query.serviceLocation = new RegExp(location, 'i'); // Case-insensitive for location
+
+    // State filter
+    if (state) query.state = state;
 
     // Services filter (array contains)
     if (services) query.services = { $in: [services] };
@@ -142,7 +149,7 @@ router.post("/post", authenticate, async (req, res) => {
   try {
     const data = req.body;
     data.posterEmail = req.user.email; // Override with authenticated user's email
-    const required = ["fullName", "qualifications", "locationServed", "contactPhone", "contactEmail", "services", "description"];
+    const required = ["fullName", "qualifications", "state", "serviceLocation", "contactNumber", "email", "aboutYou", "services", "description", "fundingTypeAccepted", "typeOfClients"];
     for (const field of required) if (!data[field] || (Array.isArray(data[field]) && data[field].length === 0))
       return res.status(400).json({ success: false, message: `Missing or empty ${field}` });
 
@@ -252,7 +259,7 @@ router.get("/admin/all", authenticate, async (req, res) => {
     const filter = status ? { status } : {};
     if (search) {
       const regex = new RegExp(search, 'i');
-      filter.$or = [{ fullName: regex }, { posterEmail: regex }, { locationServed: regex }, { description: regex }];
+      filter.$or = [{ fullName: regex }, { posterEmail: regex }, { serviceLocation: regex }, { description: regex }];
     }
     const total  = await Therapy.countDocuments(filter);
 
@@ -281,8 +288,8 @@ router.patch("/:id/admin-edit", authenticate, async (req, res) => {
 
     // Admin can edit any field
     const allowed = [
-      "fullName", "qualifications", "locationServed", "contactPhone", "contactEmail",
-      "languages", "services", "description", "status", "rejectionNote"
+      "fullName", "qualifications", "state", "serviceLocation", "contactNumber", "email",
+      "aboutYou", "services", "description", "fundingTypeAccepted", "typeOfClients", "status", "rejectionNote"
     ];
     for (const key of allowed) {
       if (body[key] !== undefined) doc[key] = body[key];
@@ -315,7 +322,7 @@ router.patch("/:id/approve", authenticate, async (req, res) => {
         from: "onsolve.com.au@gmail.com",
         to: doc.posterEmail,
         subject: "Your Therapy Services Profile is LIVE!",
-        text: `Hi ${doc.fullName},\n\nWonderful news! Your therapy services in ${doc.locationServed} have been approved and are now visible to the public.\n\nThank you for being part of Unified Support!`
+        text: `Hi ${doc.fullName},\n\nWonderful news! Your therapy services in ${doc.serviceLocation} have been approved and are now visible to the public.\n\nThank you for being part of Unified Support!`
       });
     } catch (e) {
       console.warn("Email send failed", e.message);

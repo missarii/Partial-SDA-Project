@@ -68,65 +68,143 @@
         <h1 id="formTitle">Create Therapy Post</h1>
         <div class="small">All posts require admin approval before going live.</div>
         <div id="formAlert"></div>
-        
-        <label for="fullName">Full Name *</label>
-        <input id="fullName" placeholder="e.g., Dr. Jane Smith" type="text" required />
-        
-        <label for="qualifications">Qualifications *</label>
-        <textarea id="qualifications" placeholder="e.g., Bachelor of Occupational Therapy, Registered with AHPRA..."
-          required></textarea>
-        
-        <label for="locationServed">Location Served *</label>
-        <input id="locationServed" placeholder="Suburb, City" type="text" required />
-        
+
+        <div class="input-group">
+          <label for="fullName"><i class="fa-solid fa-user-tie"></i> Full Name (Therapist Name) *</label>
+          <input id="fullName" placeholder="e.g., Dr. Jane Smith" type="text" required />
+        </div>
+
+        <div class="input-group">
+          <label for="services"><i class="fa-solid fa-hand-holding-medical"></i> Service Offered *</label>
+          <select id="services" required>
+            <option value="" disabled selected>Select a Service</option>
+            <option value="Speech Pathology">Speech Pathology</option>
+            <option value="Occupational Therapy">Occupational Therapy</option>
+            <option value="Psychology">Psychology</option>
+            <option value="Physiotherapy">Physiotherapy</option>
+            <option value="Dietetics">Dietetics</option>
+            <option value="Music Therapy">Music Therapy</option>
+            <option value="Art Therapy">Art Therapy</option>
+            <option value="Exercise Physiology">Exercise Physiology</option>
+            <option value="Audiology">Audiology</option>
+            <option value="Counselling">Counselling</option>
+            <option value="Social Work">Social Work</option>
+            <option value="Allied Health Assistant">Allied Health Assistant</option>
+            <option value="Development Education">Developmental Education</option>
+            <option value="Orthoptics">Orthoptics</option>
+            <option value="Podiatry">Podiatry</option>
+            <option value="Positive Behaviour Support">Positive Behaviour Support</option>
+          </select>
+        </div>
+
         <div class="row">
-          <div>
-            <label for="contactPhone">Contact Phone *</label>
-            <input id="contactPhone" placeholder="e.g., 0412 345 678" type="tel" required />
+          <div class="input-group">
+            <label for="state"><i class="fa-solid fa-map-location-dot"></i> State *</label>
+            <select id="state" required>
+              <option value="" disabled selected>Select State</option>
+              <option value="ACT">Australian Capital Territory (ACT)</option>
+              <option value="NSW">New South Wales (NSW)</option>
+              <option value="NT">Northern Territory (NT)</option>
+              <option value="QLD">Queensland (QLD)</option>
+              <option value="SA">South Australia (SA)</option>
+              <option value="TAS">Tasmania (TAS)</option>
+              <option value="VIC">Victoria (VIC)</option>
+              <option value="WA">Western Australia (WA)</option>
+            </select>
           </div>
-          <div>
-            <label for="contactEmail">Contact Email *</label>
-            <input id="contactEmail" placeholder="e.g., jane@therapy.com" type="email" required />
+          <div class="input-group">
+            <label for="serviceLocation"><i class="fa-solid fa-location-crosshairs"></i> Service Location *</label>
+            <input id="serviceLocation" placeholder="Suburb, City" type="text" required />
           </div>
         </div>
-        
-        <label for="languages">Languages Spoken (Optional, comma-separated)</label>
-        <input id="languages" placeholder="e.g., English, Spanish, Mandarin" type="text" />
-        
-        <label style="margin-top:12px">Services Offered *</label>
-        <div class="checkbox-tags">
-          <label class="tag">
-            <input id="servOccupational" type="checkbox" style="margin-right:6px" />
-            <span><i class="fa-solid fa-hands"></i> Occupational Therapy</span>
-          </label>
-          <label class="tag">
-            <input id="servSpeech" type="checkbox" style="margin-right:6px" />
-            <span><i class="fa-solid fa-comment-medical"></i> Speech Therapy</span>
-          </label>
-          <label class="tag">
-            <input id="servPhysio" type="checkbox" style="margin-right:6px" />
-            <span><i class="fa-solid fa-running"></i> Physiotherapy</span>
-          </label>
-          <label class="tag">
-            <input id="servPsychology" type="checkbox" style="margin-right:6px" />
-            <span><i class="fa-solid fa-brain"></i> Psychology</span>
-          </label>
-          <label class="tag">
-            <input id="servCounselling" type="checkbox" style="margin-right:6px" />
-            <span><i class="fa-solid fa-comments"></i> Counselling</span>
-          </label>
-          <label class="tag">
-            <input id="servBehavioural" type="checkbox" style="margin-right:6px" />
-            <span><i class="fa-solid fa-user-check"></i> Behavioural Support</span>
-          </label>
+
+        <div class="row">
+          <div class="input-group">
+            <label for="contactNumber"><i class="fa-solid fa-phone"></i> Contact Number *</label>
+            <input id="contactNumber" placeholder="e.g., 0412 345 678" type="tel" required />
+          </div>
+          <div class="input-group">
+            <label for="email"><i class="fa-solid fa-envelope"></i> Email *</label>
+            <input id="email" placeholder="e.g., jane@therapy.com" type="email" required />
+          </div>
         </div>
-        
-        <label for="description">Description *</label>
-        <textarea id="description" placeholder="Describe your services, experience, etc..." required></textarea>
-        
-        <label style="margin-top:8px" for="photoFiles">Profile Picture (Optional)</label>
-        <input id="photoFiles" type="file" accept="image/*" />
-        <div id="photoPreview" class="thumbs" style="margin-top:8px"></div>
+
+        <div class="input-group">
+          <label for="qualifications"><i class="fa-solid fa-graduation-cap"></i> Qualifications *</label>
+          <textarea id="qualifications" placeholder="e.g., Bachelor of Occupational Therapy, Registered with AHPRA..."
+            required></textarea>
+        </div>
+
+        <div class="input-group">
+          <label for="aboutYou"><i class="fa-solid fa-id-card"></i> About You *</label>
+          <textarea id="aboutYou" placeholder="Bio, Years of Experience, Languages Spoken etc..." required></textarea>
+        </div>
+
+        <div class="input-group">
+          <label for="description"><i class="fa-solid fa-file-invoice"></i> Description *</label>
+          <textarea id="description"
+            placeholder="Therapist available days. Therapist available time. Therapy delivery method. Pricing details etc..."
+            required></textarea>
+        </div>
+
+        <div class="input-group">
+          <label style="margin-top:12px"><i class="fa-solid fa-hand-holding-dollar"></i> Funding Type Accepted *</label>
+          <div class="checkbox-tags" id="fundingTypeAccepted">
+            <label class="tag">
+              <input value="NDIS" type="checkbox" />
+              <span><i class="fa-solid fa-circle-check"></i> NDIS</span>
+            </label>
+            <label class="tag">
+              <input value="Medicare" type="checkbox" />
+              <span><i class="fa-solid fa-notes-medical"></i> Medicare</span>
+            </label>
+            <label class="tag">
+              <input value="Private" type="checkbox" />
+              <span><i class="fa-solid fa-shield-heart"></i> Private</span>
+            </label>
+            <label class="tag">
+              <input value="MHCP" type="checkbox" />
+              <span><i class="fa-solid fa-brain"></i> MHCP</span>
+            </label>
+            <label class="tag">
+              <input value="Bulk Billing" type="checkbox" />
+              <span><i class="fa-solid fa-file-invoice-dollar"></i> Bulk Billing</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label style="margin-top:12px"><i class="fa-solid fa-users-viewfinder"></i> Type of Clients *</label>
+          <div class="checkbox-tags" id="typeOfClients">
+            <label class="tag">
+              <input value="Early Childhood" type="checkbox" />
+              <span><i class="fa-solid fa-baby"></i> Early Childhood</span>
+            </label>
+            <label class="tag">
+              <input value="Children" type="checkbox" />
+              <span><i class="fa-solid fa-child"></i> Children</span>
+            </label>
+            <label class="tag">
+              <input value="Teenage" type="checkbox" />
+              <span><i class="fa-solid fa-child-reaching"></i> Teenage</span>
+            </label>
+            <label class="tag">
+              <input value="Adults" type="checkbox" />
+              <span><i class="fa-solid fa-user"></i> Adults</span>
+            </label>
+            <label class="tag">
+              <input value="Older Participants" type="checkbox" />
+              <span><i class="fa-solid fa-user-group"></i> Older Participants</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label style="margin-top:8px" for="photoFiles"><i class="fa-solid fa-camera"></i> Profile Picture
+            (Optional)</label>
+          <input id="photoFiles" type="file" accept="image/*" />
+          <div id="photoPreview" class="thumbs" style="margin-top:8px"></div>
+        </div>
         
         <div style="display:flex;gap:10px;margin-top:20px;align-items:center;flex-wrap:wrap">
           <button id="createBtn" class="btn-base btn-primary"><i class="fa-solid fa-plus"></i> Create Post</button>

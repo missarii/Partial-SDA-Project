@@ -127,7 +127,7 @@ function renderPostCard(p) {
             <div style="color:var(--muted); font-size:0.9rem;">
               <i class="fas fa-envelope"></i> ${esc(p.posterEmail)}
               &bull; <i class="fas fa-calendar-alt"></i> ${new Date(p.createdAt).toLocaleDateString()}
-              &bull; <i class="fas fa-map-marker-alt"></i> ${esc(p.locationServed)}
+              &bull; <i class="fas fa-map-marker-alt"></i> ${esc(p.serviceLocation)} ${p.state ? `(${esc(p.state)})` : ""}
             </div>
           </div>
         </div>
@@ -138,8 +138,8 @@ function renderPostCard(p) {
 
       <div style="margin:16px 0; line-height:1.7;">
         <strong>Qualifications:</strong> ${esc(p.qualifications)}<br>
-        <strong>Contact:</strong> ${esc(p.contactPhone)} &bull; ${esc(p.contactEmail)}<br>
-        <strong>Languages:</strong> ${p.languages?.join(", ") || "N/A"}
+        <strong>Contact:</strong> ${esc(p.contactNumber)} &bull; ${esc(p.email)}<br>
+        <strong>About You:</strong> ${esc(p.aboutYou)}
       </div>
 
       <div style="background:rgba(0,0,0,0.03); border-radius:10px; padding:14px; margin-bottom:14px; border:1px solid rgba(0,0,0,0.06);">
@@ -230,9 +230,9 @@ async function openEditModal(id) {
 
   document.getElementById("editPostId").value = id;
   document.getElementById("editFullName").value = p.fullName || "";
-  document.getElementById("editContactPhone").value = p.contactPhone || "";
-  document.getElementById("editLocationServed").value = p.locationServed || "";
-  document.getElementById("editContactEmail").value = p.contactEmail || "";
+  document.getElementById("editContactPhone").value = p.contactNumber || "";
+  document.getElementById("editLocationServed").value = p.serviceLocation || "";
+  document.getElementById("editContactEmail").value = p.email || "";
   document.getElementById("editQualifications").value = p.qualifications || "";
   document.getElementById("editDescription").value = p.description || "";
   document.getElementById("editStatus").value = p.status || "pending";
@@ -251,9 +251,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const id = document.getElementById("editPostId").value;
     const body = {
       fullName: document.getElementById("editFullName").value.trim(),
-      contactPhone: document.getElementById("editContactPhone").value.trim(),
-      locationServed: document.getElementById("editLocationServed").value.trim(),
-      contactEmail: document.getElementById("editContactEmail").value.trim(),
+      contactNumber: document.getElementById("editContactPhone").value.trim(),
+      serviceLocation: document.getElementById("editLocationServed").value.trim(),
+      email: document.getElementById("editContactEmail").value.trim(),
       qualifications: document.getElementById("editQualifications").value.trim(),
       description: document.getElementById("editDescription").value.trim(),
       status: document.getElementById("editStatus").value,
