@@ -60,7 +60,7 @@ const authenticate = (req, res, next) => {
     req.user = decoded;
     next();
   } catch (err) {
-    return res.status(403).json({ success: false, message: "Invalid token" });
+    return res.status(401).json({ success: false, message: "Invalid or expired token" });
   }
 };
 
@@ -132,7 +132,7 @@ router.get("/:id/interested", authenticate, async (req, res) => {
     const doc = await ECI.findById(req.params.id);
     if (!doc) return res.status(404).json({ success: false });
 
-    if (doc.posterEmail !== req.user.email && req.user.email !== "admin@onsolve.au") {
+    if (doc.posterEmail !== req.user.email && !req.user.isAdmin) {
       return res.status(403).json({ success: false, message: "Unauthorized" });
     }
 
@@ -145,7 +145,7 @@ router.get("/:id/interested", authenticate, async (req, res) => {
 
 // get pending posts (admin)
 router.get("/pending", authenticate, async (req, res) => {
-  if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+  if (!req.user.isAdmin) return res.status(403).json({ success: false, message: "Admin access required" });
   try {
     const list = await ECI.find({ status: "pending" }).sort({ createdAt: -1 });
     res.json({ success: true, data: list });
@@ -259,7 +259,7 @@ router.patch("/:id", authenticate, async (req, res) => {
 router.delete("/:id", authenticate, async (req, res) => {
   const doc = await ECI.findById(req.params.id);
   if (!doc) return res.status(404).json({ success: false });
-  if (req.user.email !== doc.posterEmail && req.user.email !== "admin@onsolve.au")
+  if (req.user.email !== doc.posterEmail && !req.user.isAdmin)
     return res.status(403).json({ success: false, message: "Unauthorized" });
 
   // Photos are stored in MongoDB, no file cleanup needed
@@ -281,7 +281,7 @@ router.delete("/:id/photo", async (req, res) => {
 
 // get all posts (admin only - for management)
 router.get("/admin/all", authenticate, async (req, res) => {
-  if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+  if (!req.user.isAdmin) return res.status(403).json({ success: false, message: "Admin access required" });
   try {
     const list = await ECI.find({}).sort({ createdAt: -1 });
     res.json({ success: true, data: list });
@@ -294,7 +294,7 @@ router.get("/admin/all", authenticate, async (req, res) => {
 // admin edit post (full edit capability)
 router.patch("/:id/admin-edit", authenticate, async (req, res) => {
   try {
-    if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+    if (!req.user.isAdmin) return res.status(403).json({ success: false, message: "Admin access required" });
     const { id } = req.params;
     const body = req.body;
     const doc = await ECI.findById(id);

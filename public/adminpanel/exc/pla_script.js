@@ -1,6 +1,6 @@
 const API = "/plan-manage";
 let filter = "all";
-const token = localStorage.getItem('adminToken') || localStorage.getItem('token');
+const token = localStorage.getItem('token');
 
 if (!token) {
   alert("Please login first");

@@ -112,7 +112,7 @@ const authenticate = (req, res, next) => {
     req.user = decoded;
     next();
   } catch (err) {
-    return res.status(403).json({ success: false, message: "Invalid token" });
+    return res.status(401).json({ success: false, message: "Invalid or expired token" });
   }
 };
 
@@ -178,7 +178,7 @@ router.post("/:id/photo", authenticate, upload.array("photos", 10), async (req, 
 
 // get pending posts (admin) — lean=true strips photos for fast list loading
 router.get("/pending", authenticate, async (req, res) => {
-  if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+  if (!req.user.isAdmin) return res.status(403).json({ success: false, message: "Admin access required" });
   try {
     const page  = Math.max(1, parseInt(req.query.page)  || 1);
     const limit = Math.min(50, parseInt(req.query.limit) || 20);
@@ -277,7 +277,7 @@ router.get("/mine", authenticate, async (req, res) => {
 
 // approve a post (admin only)
 router.patch("/:id/approve", authenticate, async (req, res) => {
-  if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+  if (!req.user.isAdmin) return res.status(403).json({ success: false, message: "Admin access required" });
   try {
     const { id } = req.params;
     const doc = await Accommodation.findById(id);
@@ -310,7 +310,7 @@ router.patch("/:id/approve", authenticate, async (req, res) => {
 // reject a post with note
 router.patch("/:id/reject", authenticate, async (req, res) => {
   try {
-    if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+    if (!req.user.isAdmin) return res.status(403).json({ success: false, message: "Admin access required" });
     const { id } = req.params;
     const { note } = req.body;
     const doc = await Accommodation.findById(id);
@@ -378,7 +378,7 @@ router.delete("/:id", authenticate, async (req, res) => {
     if (!doc) return res.status(404).json({ success: false, message: "Not found" });
 
     // Allow deletion if it's the poster or an admin
-    if (doc.posterEmail !== req.user.email && req.user.email !== "admin@onsolve.au") {
+    if (doc.posterEmail !== req.user.email && !req.user.isAdmin) {
       return res.status(403).json({ success: false, message: "Unauthorized" });
     }
 
@@ -402,7 +402,7 @@ router.delete("/:id/photo", authenticate, async (req, res) => {
     if (!doc) return res.status(404).json({ success: false, message: "Post not found" });
 
     // Allow deletion if it's the poster or an admin
-    if (doc.posterEmail !== req.user.email && req.user.email !== "admin@onsolve.au") {
+    if (doc.posterEmail !== req.user.email && !req.user.isAdmin) {
       return res.status(403).json({ success: false, message: "Unauthorized" });
     }
 
@@ -421,7 +421,7 @@ router.delete("/:id/photo", authenticate, async (req, res) => {
 // admin edit post (full edit capability)
 router.patch("/:id/admin-edit", authenticate, async (req, res) => {
   try {
-    if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+    if (!req.user.isAdmin) return res.status(403).json({ success: false, message: "Admin access required" });
     const { id } = req.params;
     const body = req.body;
     const doc = await Accommodation.findById(id);
@@ -453,7 +453,7 @@ router.get("/:id/interested", authenticate, async (req, res) => {
     if (!doc) return res.status(404).json({ success: false, message: "Not found" });
 
     // Only poster or admin can view interested users
-    if (doc.posterEmail !== req.user.email && req.user.email !== "admin@onsolve.au") {
+    if (doc.posterEmail !== req.user.email && !req.user.isAdmin) {
       return res.status(403).json({ success: false, message: "Unauthorized" });
     }
 
@@ -466,7 +466,7 @@ router.get("/:id/interested", authenticate, async (req, res) => {
 
 // get all posts (admin only) — paginated & lean (no photo blobs) for the list view
 router.get("/admin/all", authenticate, async (req, res) => {
-  if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+  if (!req.user.isAdmin) return res.status(403).json({ success: false, message: "Admin access required" });
   try {
     const page   = Math.max(1, parseInt(req.query.page)   || 1);
     const limit  = Math.min(50, parseInt(req.query.limit)  || 20);
@@ -509,7 +509,7 @@ router.get("/admin/all", authenticate, async (req, res) => {
 
 // get photos for a single post (admin lazy-loads on demand)
 router.get("/:id/photos", authenticate, async (req, res) => {
-  if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+  if (!req.user.isAdmin) return res.status(403).json({ success: false, message: "Admin access required" });
   try {
     const doc = await Accommodation.findById(req.params.id).select("photos").lean();
     if (!doc) return res.status(404).json({ success: false, message: "Not found" });

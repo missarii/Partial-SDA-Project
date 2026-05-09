@@ -70,14 +70,14 @@ const verifyToken = (req, res, next) => {
     if (!token) return res.status(401).json({ success: false, message: "Access token required" });
 
     jsonwebtoken.verify(token, JWT_SECRET, (err, user) => {
-        if (err) return res.status(403).json({ success: false, message: "Invalid token" });
+        if (err) return res.status(401).json({ success: false, message: "Invalid or expired token" });
         req.user = user;
         next();
     });
 };
 
 const isAdmin = (req, res, next) => {
-    if (req.user && (req.user.isAdmin || req.user.email === 'admin@onsolve.au')) {
+    if (req.user && req.user.isAdmin) {
         next();
     } else {
         res.status(403).json({ success: false, message: "Admin access required" });

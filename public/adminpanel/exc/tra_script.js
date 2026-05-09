@@ -1,5 +1,5 @@
 const API_BASE = "/transport";
-let token = localStorage.getItem("adminToken") || localStorage.getItem("token");
+let token = localStorage.getItem("token");
 let currentFilter = "all";
 
 async function loadPosts() {

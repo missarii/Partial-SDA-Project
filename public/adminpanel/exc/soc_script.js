@@ -1,6 +1,6 @@
 const API = "/social";
 let filter = "all";
-let token = localStorage.getItem("adminToken") || localStorage.getItem("token");
+let token = localStorage.getItem("token");
 
 async function load() {
   if (!token) {

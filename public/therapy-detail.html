@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Therapist Profile | Unified Support</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="https://img.icons8.com/?size=100&id=wKwdkAJsCGev&format=png&color=000000">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --accent: #ec4899;
+      --gradient: linear-gradient(135deg, var(--primary), var(--accent));
+      --bg-body: #f8fafc;
+      --bg-card: rgba(255, 255, 255, 0.95);
+      --bg-glass: rgba(255, 255, 255, 0.9);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: 1px solid rgba(0, 0, 0, 0.08);
+      --radius: 20px;
+      --shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.1);
+      --font: 'Outfit', sans-serif;
+    }
+    [data-theme="dark"] {
+      --bg-body: #071825;
+      --bg-card: rgba(10, 40, 65, 0.85);
+      --bg-glass: rgba(7, 24, 37, 0.92);
+      --text-main: #e8f4fd;
+      --text-muted: #90b8d4;
+      --border: 1px solid rgba(26, 100, 150, 0.3);
+      --shadow: 0 15px 40px -5px rgba(0, 0, 0, 0.5);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ===== TOP NAV BAR ===== */
+    .top-bar {
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: var(--border);
+      padding: 14px 5vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .top-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      border: var(--border);
+      color: var(--text-muted);
+      padding: 9px 18px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: var(--font);
+      transition: 0.25s;
+    }
+    .back-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(79, 70, 229, 0.05);
+    }
+    .page-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .theme-toggle {
+      cursor: pointer;
+      font-size: 1.15rem;
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      transition: 0.3s;
+      color: var(--text-muted);
+    }
+    .theme-toggle:hover { background: rgba(0, 0, 0, 0.05); color: var(--primary); }
+
+    /* ===== MAIN CONTAINER ===== */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 5vw 80px;
+    }
+
+    /* ===== PROFILE HEADER ===== */
+    .profile-hero {
+      display: flex;
+      gap: 30px;
+      align-items: center;
+      margin-bottom: 32px;
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      padding: 30px;
+      box-shadow: var(--shadow);
+    }
+    .profile-photo {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 5px solid rgba(79, 70, 229, 0.15);
+      flex-shrink: 0;
+      background: var(--gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 4rem;
+    }
+    .profile-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .profile-info h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+    .qualifications {
+      font-size: 1.1rem;
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .location {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    /* ===== TAGS ===== */
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .tag {
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-weight: 600;
+      background: rgba(79, 70, 229, 0.1);
+      color: var(--primary);
+    }
+    .tag.accent { background: rgba(236, 72, 153, 0.1); color: var(--accent); }
+    .tag.green { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+
+    /* ===== SECTIONS ===== */
+    .section-block {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+    .section-block h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-block h3 i { color: var(--primary); }
+
+    .content-text {
+      white-space: pre-wrap;
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1.8;
+    }
+
+    /* ===== CONTACT FORM ===== */
+    .contact-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    .form-group.full { grid-column: span 2; }
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+    input, textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 2px solid rgba(0, 0, 0, 0.05);
+      background: rgba(255, 255, 255, 0.8);
+      font-family: var(--font);
+      font-size: 1rem;
+      transition: 0.3s;
+    }
+    input:focus, textarea:focus {
+      border-color: var(--primary);
+      outline: none;
+      background: white;
+    }
+    .btn-submit {
+      background: var(--gradient);
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 50px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.3s;
+      width: 100%;
+      font-size: 1rem;
+      box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
+    }
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(236, 72, 153, 0.45);
+    }
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .alert {
+      padding: 14px;
+      border-radius: 12px;
+      margin-top: 15px;
+      font-size: 0.95rem;
+      text-align: center;
+    }
+    .alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+    /* ===== LOADING ===== */
+    .page-loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 60vh;
+      gap: 16px;
+      color: var(--text-muted);
+    }
+    .page-loading i { font-size: 2.5rem; color: var(--primary); }
+
+    @media (max-width: 768px) {
+      .profile-hero { flex-direction: column; text-align: center; }
+      .contact-form { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <a href="therapy.html" class="back-btn">
+        <i class="fa-solid fa-arrow-left"></i> Back to Therapy
+      </a>
+      <span class="page-label">Therapist Profile</span>
+    </div>
+    <div class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">
+      <i class="fa-solid fa-moon"></i>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="loadingState" class="page-loading">
+      <i class="fa-solid fa-circle-notch fa-spin"></i>
+      <p>Loading therapist profile...</p>
+    </div>
+    
+    <div id="pageContent" style="display:none;">
+      <!-- Profile Hero -->
+      <div class="profile-hero" id="hero"></div>
+
+      <!-- About Section -->
+      <div class="section-block">
+        <h3><i class="fa-solid fa-id-card"></i> About the Therapist</h3>
+        <div class="content-text" id="aboutText"></div>
+      </div>
+
+      <!-- Services & Details -->
+      <div class="section-block">
+        <h3><i class="fa-solid fa-briefcase-medical"></i> Service Details</h3>
+        <div style="margin-bottom: 20px;">
+          <h4 style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">SERVICES OFFERED</h4>
+          <div class="tags" id="servicesTags"></div>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+          <div>
+            <h4 style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">CLIENTS ACCEPTED</h4>
+            <div class="tags" id="clientsTags"></div>
+          </div>
+          <div>
+            <h4 style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">FUNDING ACCEPTED</h4>
+            <div class="tags" id="fundingTags"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="section-block">
+        <h3><i class="fa-solid fa-file-lines"></i> Service Description & Availability</h3>
+        <div class="content-text" id="descriptionText"></div>
+      </div>
+
+      <!-- Interest Form -->
+      <div class="section-block" id="interest">
+        <h3><i class="fa-solid fa-calendar-check"></i> Book a Consultation / Express Interest</h3>
+        <p style="color:var(--text-muted); margin-bottom:24px; font-size:0.95rem;">
+          Send a message to this provider to inquire about availability or book a session.
+        </p>
+        <div class="contact-form">
+          <div class="form-group">
+            <label>Your Name</label>
+            <input type="text" id="i_name" placeholder="Full Name">
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="i_email" placeholder="email@example.com">
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="i_phone" placeholder="0400 000 000">
+          </div>
+          <div class="form-group full">
+            <label>Message (Optional)</label>
+            <textarea id="i_message" rows="4" placeholder="How can this therapist help you?"></textarea>
+          </div>
+          <div class="form-group full">
+            <div id="modalStatus"></div>
+            <button class="btn-submit" id="sendInterest">Send Inquiry</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Theme Logic
+    const themeToggle = document.getElementById('themeToggle');
+    function setTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('theme', t);
+      themeToggle.querySelector('i').className = t === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+    }
+    setTheme(localStorage.getItem('theme') || 'light');
+    themeToggle.addEventListener('click', () => {
+      setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    const postId = new URLSearchParams(location.search).get('id');
+
+    function esc(s) {
+      if (!s) return '';
+      return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]);
+    }
+
+    async function loadProfile() {
+      if (!postId) {
+        document.getElementById('loadingState').innerHTML = `<p>Error: No therapist ID provided.</p>`;
+        return;
+      }
+
+      try {
+        const res = await fetch(`/therapy/${postId}`);
+        const json = await res.json();
+        if (!json.success) throw new Error('Therapist not found');
+        const p = json.data;
+
+        document.title = `${p.fullName} | Therapist Profile`;
+        document.getElementById('loadingState').style.display = 'none';
+        document.getElementById('pageContent').style.display = 'block';
+
+        // Hero
+        const photoHtml = p.photo 
+          ? `<img src="${p.photo}" alt="${esc(p.fullName)}">`
+          : `<i class="fa-solid fa-user-doctor"></i>`;
+        
+        document.getElementById('hero').innerHTML = `
+          <div class="profile-photo">${photoHtml}</div>
+          <div class="profile-info">
+            <h1>${esc(p.fullName)}</h1>
+            <div class="qualifications">${esc(p.qualifications)}</div>
+            <div class="location">
+              <i class="fa-solid fa-location-dot"></i> ${esc(p.serviceLocation)} ${p.state ? `(${esc(p.state)})` : ""}
+            </div>
+          </div>
+        `;
+
+        // About & Description
+        document.getElementById('aboutText').textContent = p.aboutYou || 'No bio provided.';
+        document.getElementById('descriptionText').textContent = p.description || 'No detailed description provided.';
+
+        // Tags
+        const servicesTags = document.getElementById('servicesTags');
+        p.services?.forEach(s => {
+          const span = document.createElement('span');
+          span.className = 'tag accent';
+          span.textContent = s;
+          servicesTags.appendChild(span);
+        });
+
+        const clientsTags = document.getElementById('clientsTags');
+        p.typeOfClients?.forEach(c => {
+          const span = document.createElement('span');
+          span.className = 'tag';
+          span.textContent = c;
+          clientsTags.appendChild(span);
+        });
+
+        const fundingTags = document.getElementById('fundingTags');
+        p.fundingTypeAccepted?.forEach(f => {
+          const span = document.createElement('span');
+          span.className = 'tag green';
+          span.textContent = f;
+          fundingTags.appendChild(span);
+        });
+
+        // Form Logic
+        document.getElementById('sendInterest').onclick = async () => {
+          const btn = document.getElementById('sendInterest');
+          const status = document.getElementById('modalStatus');
+          const name = document.getElementById('i_name').value.trim();
+          const email = document.getElementById('i_email').value.trim();
+          const phone = document.getElementById('i_phone').value.trim();
+          const message = document.getElementById('i_message').value.trim();
+
+          if (!name || (!email && !phone)) {
+            status.innerHTML = `<div class="alert alert-error">Please provide Name and Email/Phone.</div>`;
+            return;
+          }
+
+          btn.disabled = true;
+          btn.textContent = 'Sending Inquiry...';
+
+          try {
+            const res = await fetch(`/therapy/${postId}/interest`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name, email, phone, message })
+            });
+            const data = await res.json();
+            if (data.success) {
+              status.innerHTML = `<div class="alert alert-success">Inquiry sent successfully! The therapist will contact you soon.</div>`;
+              document.getElementById('i_message').value = '';
+            } else {
+              throw new Error(data.message);
+            }
+          } catch (e) {
+            status.innerHTML = `<div class="alert alert-error">Failed to send inquiry: ${e.message}</div>`;
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'Send Inquiry';
+          }
+        };
+
+        // Scroll to interest if hash present
+        if (location.hash === '#interest') {
+          setTimeout(() => {
+            document.getElementById('interest').scrollIntoView({ behavior: 'smooth' });
+          }, 500);
+        }
+
+      } catch (err) {
+        document.getElementById('loadingState').innerHTML = `<p>Error loading profile: ${err.message}</p>`;
+      }
+    }
+
+    loadProfile();
+  </script>
+</body>
+</html>

@@ -64,7 +64,7 @@ const authenticate = (req, res, next) => {
     req.user = decoded;
     next();
   } catch (err) {
-    res.status(403).json({ success: false, message: "Invalid token" });
+    res.status(401).json({ success: false, message: "Invalid or expired token" });
   }
 };
 
@@ -181,7 +181,7 @@ router.patch("/:id/approve", async (req, res) => {
 
 // Reject with note
 router.patch("/:id/reject", authenticate, async (req, res) => {
-  if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false });
+  if (!req.user.isAdmin) return res.status(403).json({ success: false });
   const { note } = req.body;
   const doc = await Assistive.findByIdAndUpdate(req.params.id, { status: "rejected", rejectionNote: note || "No note", updatedAt: new Date() }, { new: true });
   if (!doc) return res.status(404).json({ success: false });
@@ -200,7 +200,7 @@ router.patch("/:id/reject", authenticate, async (req, res) => {
 router.patch("/:id", authenticate, async (req, res) => {
   const doc = await Assistive.findById(req.params.id);
   if (!doc) return res.status(404).json({ success: false });
-  if (req.body.posterEmail !== doc.posterEmail && req.user.email !== "admin@onsolve.au")
+  if (req.body.posterEmail !== doc.posterEmail && !req.user.isAdmin)
     return res.status(401).json({ success: false });
 
   Object.keys(req.body).forEach(key => {
@@ -217,7 +217,7 @@ router.patch("/:id", authenticate, async (req, res) => {
 router.delete("/:id", authenticate, async (req, res) => {
   const doc = await Assistive.findById(req.params.id);
   if (!doc) return res.status(404).json({ success: false });
-  if (req.body.posterEmail !== doc.posterEmail && req.user.email !== "admin@onsolve.au")
+  if (req.body.posterEmail !== doc.posterEmail && !req.user.isAdmin)
     return res.status(401).json({ success: false });
 
   // Photos are stored in MongoDB, no file cleanup needed
@@ -229,7 +229,7 @@ router.delete("/:id", authenticate, async (req, res) => {
 router.delete("/:id/photo", authenticate, async (req, res) => {
   const { photoUrl, posterEmail } = req.body;
   const doc = await Assistive.findById(req.params.id);
-  if (!doc || (posterEmail !== doc.posterEmail && req.user.email !== "admin@onsolve.au"))
+  if (!doc || (posterEmail !== doc.posterEmail && !req.user.isAdmin))
     return res.status(401).json({ success: false });
 
   // Remove from array (photos are Base64 strings in MongoDB)
@@ -241,7 +241,7 @@ router.delete("/:id/photo", authenticate, async (req, res) => {
 
 // Admin edit (full access)
 router.patch("/:id/admin-edit", authenticate, async (req, res) => {
-  if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false });
+  if (!req.user.isAdmin) return res.status(403).json({ success: false });
   const doc = await Assistive.findByIdAndUpdate(req.params.id, { ...req.body, updatedAt: new Date() }, { new: true });
   res.json({ success: true, post: doc });
 });

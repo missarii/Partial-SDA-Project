@@ -622,49 +622,6 @@
     </div>
     </div>
 
-    <!-- Contact Modal -->
-    <div id="modal" class="modal">
-      <div class="modal-box">
-        <h3 style="margin-bottom:14px; font-size:2rem;">Book a Consultation</h3>
-        <p id="modalTitle" style="color:var(--text-muted); font-size:1.12rem; margin-bottom:36px;">Loading therapist...
-        </p>
-        <div class="form-group">
-          <label>Your Name</label>
-          <input id="i_name" placeholder="Participant / Parent / Carer" />
-        </div>
-        <div class="form-group">
-          <label>Email Address</label>
-          <input id="i_email" type="email" placeholder="you@example.com" />
-        </div>
-        <div class="form-group">
-          <label>Phone Number</label>
-          <input id="i_phone" type="tel" placeholder="0400 000 000" />
-        </div>
-        <div class="form-group">
-          <label>Message (Optional)</label>
-          <textarea id="i_message" rows="5"
-            placeholder="Hi, I'm looking for [service] support for [condition/age group]. Are you taking new clients?"></textarea>
-        </div>
-        <div id="modalStatus"></div>
-        <div style="display:flex; gap:22px; margin-top:36px;">
-          <button id="sendInterest" class="btn-primary" style="flex:1; justify-content:center;">Send Message</button>
-          <button id="closeModal" class="btn-ghost" style="flex:1;">Cancel</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Details Modal -->
-    <div id="detailsModal" class="modal">
-      <div class="modal-box">
-        <button id="closeDetailsModal"
-          style="position:absolute; top:20px; right:20px; background:none; border:none; font-size:1.5rem; cursor:pointer; color:var(--text-muted);">&times;</button>
-        <div id="detailsContent"></div>
-        <div style="text-align:center; margin-top:30px;">
-          <button class="btn-ghost"
-            onclick="document.getElementById('detailsModal').classList.remove('show')">Close</button>
-        </div>
-      </div>
-    </div>
 
     <script>
       const API_BASE = "/therapy";
@@ -789,12 +746,12 @@
               <div class="services-tags">${servicesHtml}</div>
               <div class="card-desc">${escapeHtml(therapist.description)}</div>
               <div class="card-actions">
-                <button class="btn-sm btn-action" onclick='openInterestModal("${therapist._id}", "${escapeHtml(therapist.fullName)}")'>
+                <a href="therapy-detail.html?id=${therapist._id}#interest" target="_blank" class="btn-sm btn-action" style="text-decoration:none; text-align:center;">
                   I'm Interested
-                </button>
-                <button class="btn-sm btn-outline" onclick='showDetails("${therapist._id}")'>
+                </a>
+                <a href="therapy-detail.html?id=${therapist._id}" target="_blank" class="btn-sm btn-outline" style="text-decoration:none; text-align:center;">
                   Details
-                </button>
+                </a>
               </div>
             </div>
           `;

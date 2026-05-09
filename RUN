@@ -1,3 +1,11 @@
 sudo fuser -k 3000/tcp
 
 node server.js
+
+
+
+
+1. public/postpage/therapypost.html
+2. public/adminpanel/the.html
+3. public/therapy.html 
+4. subservers/therapy.js

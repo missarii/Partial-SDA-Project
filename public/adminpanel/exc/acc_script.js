@@ -1,5 +1,5 @@
 const API_BASE = "/accommodation";
-let token = localStorage.getItem("adminToken") || localStorage.getItem("token");
+let token = localStorage.getItem("token");
 let currentFilter = "all";
 let currentPage = 1;
 const PAGE_LIMIT = 20;

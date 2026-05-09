@@ -23,7 +23,7 @@ const authenticate = (req, res, next) => {
     req.user = decoded;
     next();
   } catch (err) {
-    return res.status(403).json({ success: false, message: "Invalid token" });
+    return res.status(401).json({ success: false, message: "Invalid or expired token" });
   }
 };
 
@@ -70,7 +70,7 @@ router.get("/public", async (req, res) => {
 
 // Get pending posts (admin)
 router.get("/pending", authenticate, async (req, res) => {
-  if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+  if (!req.user.isAdmin) return res.status(403).json({ success: false, message: "Admin access required" });
   try {
     const list = await PlanManagement.find({ status: "pending" }).sort({ createdAt: -1 });
     res.json({ success: true, data: list });
@@ -121,7 +121,7 @@ router.get("/:id", authenticate, async (req, res) => {
     const doc = await PlanManagement.findById(req.params.id);
     if (!doc) return res.status(404).json({ success: false });
     // Allow access if user is the poster or admin
-    if (doc.posterEmail !== req.user.email && req.user.email !== "admin@onsolve.au") {
+    if (doc.posterEmail !== req.user.email && !req.user.isAdmin) {
       return res.status(403).json({ success: false, message: "Unauthorized" });
     }
     res.json({ success: true, data: doc });
@@ -167,7 +167,7 @@ router.delete("/:id", authenticate, async (req, res) => {
     if (!doc) return res.status(404).json({ success: false, message: "Post not found" });
 
     // Check if user is the poster or admin
-    if (doc.posterEmail !== req.user.email && req.user.email !== "admin@onsolve.au") {
+    if (doc.posterEmail !== req.user.email && !req.user.isAdmin) {
       return res.status(403).json({ success: false, message: "Unauthorized" });
     }
 
@@ -181,7 +181,7 @@ router.delete("/:id", authenticate, async (req, res) => {
 
 // get all posts (admin only - for management)
 router.get("/admin/all", authenticate, async (req, res) => {
-  if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+  if (!req.user.isAdmin) return res.status(403).json({ success: false, message: "Admin access required" });
   try {
     const list = await PlanManagement.find({}).sort({ createdAt: -1 });
     res.json({ success: true, data: list });
@@ -193,7 +193,7 @@ router.get("/admin/all", authenticate, async (req, res) => {
 
 // approve a post (admin only)
 router.patch("/:id/approve", authenticate, async (req, res) => {
-  if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+  if (!req.user.isAdmin) return res.status(403).json({ success: false, message: "Admin access required" });
   try {
     const { id } = req.params;
     const doc = await PlanManagement.findById(id);
@@ -226,7 +226,7 @@ router.patch("/:id/approve", authenticate, async (req, res) => {
 // reject a post with note
 router.patch("/:id/reject", authenticate, async (req, res) => {
   try {
-    if (req.user.email !== "admin@onsolve.au") return res.status(403).json({ success: false, message: "Admin access required" });
+    if (!req.user.isAdmin) return res.status(403).json({ success: false, message: "Admin access required" });
     const { id } = req.params;
     const { note } = req.body;
     const doc = await PlanManagement.findById(id);
@@ -297,7 +297,7 @@ router.get("/:id/interested", authenticate, async (req, res) => {
     if (!doc) return res.status(404).json({ success: false, message: "Not found" });
 
     // Only poster or admin can view interested users
-    if (doc.posterEmail !== req.user.email && req.user.email !== "admin@onsolve.au") {
+    if (doc.posterEmail !== req.user.email && !req.user.isAdmin) {
       return res.status(403).json({ success: false, message: "Unauthorized" });
     }
 
