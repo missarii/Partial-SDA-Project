@@ -40,18 +40,29 @@ const transporter = nodemailer.createTransport({
 
 const TherapySchema = new mongoose.Schema({
   posterEmail: { type: String, required: true },
-  fullName: { type: String, required: true },
-  qualifications: { type: String, required: true },
-  state: { type: String, required: true },
-  serviceLocation: { type: String, required: true },
+  postType: { type: String, enum: ["therapist", "organisation"], default: "therapist" },
+  fullName: { type: String, required: true }, // For Org: Primary Contact Person
+  organisationName: String,
+  abn: String,
+  businessAddress: String,
+  contactRole: String,
+  website: String,
+  ndisStatus: String,
+  ndisProviderNumber: String,
+  statesServiced: [String],
+  serviceDeliveryMethod: [String],
+  
+  qualifications: String, // Optional for Org
+  state: String, // For therapist (single), for Org we use statesServiced
+  serviceLocation: String, // For therapist (suburb/city), for Org we use businessAddress
   contactNumber: { type: String, required: true },
   email: { type: String, required: true },
-  aboutYou: { type: String, required: true },
-  services: [{ type: String, required: true }], // e.g., "Occupational Therapy"
-  description: { type: String, required: true },
+  aboutYou: { type: String, required: true }, // For Org: About the Organisation
+  services: [{ type: String, required: true }],
+  description: String, // Optional for Org
   fundingTypeAccepted: [{ type: String, required: true }],
   typeOfClients: [{ type: String, required: true }],
-  photo: String, // single profile photo
+  photo: String, // For Org: Logo
   status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
   rejectionNote: String,
   interested: [
@@ -103,8 +114,10 @@ router.get("/public", async (req, res) => {
       const regex = new RegExp(search, 'i');
       query.$or = [
         { fullName: regex },
+        { organisationName: regex },
         { qualifications: regex },
         { serviceLocation: regex },
+        { businessAddress: regex },
         { description: regex },
         { aboutYou: regex }
       ];
@@ -148,10 +161,23 @@ router.get("/public", async (req, res) => {
 router.post("/post", authenticate, async (req, res) => {
   try {
     const data = req.body;
-    data.posterEmail = req.user.email; // Override with authenticated user's email
-    const required = ["fullName", "qualifications", "state", "serviceLocation", "contactNumber", "email", "aboutYou", "services", "description", "fundingTypeAccepted", "typeOfClients"];
-    for (const field of required) if (!data[field] || (Array.isArray(data[field]) && data[field].length === 0))
-      return res.status(400).json({ success: false, message: `Missing or empty ${field}` });
+    data.posterEmail = req.user.email; 
+    
+    let required = ["fullName", "contactNumber", "email", "aboutYou", "services", "fundingTypeAccepted", "typeOfClients"];
+    
+    if (data.postType === "organisation") {
+      required = [...required, "organisationName", "abn", "businessAddress", "contactRole", "ndisStatus", "statesServiced", "serviceDeliveryMethod"];
+    } else {
+      // Default to therapist
+      data.postType = "therapist";
+      required = [...required, "qualifications", "state", "serviceLocation", "description"];
+    }
+
+    for (const field of required) {
+      if (!data[field] || (Array.isArray(data[field]) && data[field].length === 0)) {
+        return res.status(400).json({ success: false, message: `Missing or empty ${field}` });
+      }
+    }
 
     const doc = await Therapy.create({ ...data, photo: null });
     res.json({ success: true, post: doc });
@@ -259,7 +285,14 @@ router.get("/admin/all", authenticate, async (req, res) => {
     const filter = status ? { status } : {};
     if (search) {
       const regex = new RegExp(search, 'i');
-      filter.$or = [{ fullName: regex }, { posterEmail: regex }, { serviceLocation: regex }, { description: regex }];
+      filter.$or = [
+        { fullName: regex },
+        { organisationName: regex },
+        { posterEmail: regex },
+        { serviceLocation: regex },
+        { businessAddress: regex },
+        { description: regex }
+      ];
     }
     const total  = await Therapy.countDocuments(filter);
 
@@ -288,7 +321,9 @@ router.patch("/:id/admin-edit", authenticate, async (req, res) => {
 
     // Admin can edit any field
     const allowed = [
-      "fullName", "qualifications", "state", "serviceLocation", "contactNumber", "email",
+      "postType", "fullName", "organisationName", "abn", "businessAddress", "contactRole", "website",
+      "ndisStatus", "ndisProviderNumber", "statesServiced", "serviceDeliveryMethod",
+      "qualifications", "state", "serviceLocation", "contactNumber", "email",
       "aboutYou", "services", "description", "fundingTypeAccepted", "typeOfClients", "status", "rejectionNote"
     ];
     for (const key of allowed) {
@@ -318,11 +353,30 @@ router.patch("/:id/approve", authenticate, async (req, res) => {
 
     // optional email notify
     try {
+      const isOrg = doc.postType === 'organisation';
+      const displayName = isOrg ? doc.organisationName : doc.fullName;
+      const displayLocation = isOrg ? doc.businessAddress : `${doc.serviceLocation} (${doc.state || ''})`;
+      
+      const emailBody = `Hi ${doc.fullName},
+
+Wonderful news! Your ${isOrg ? 'organisation' : 'therapy services'} profile is now LIVE on Unified Support.
+
+Profile Details:
+- Name: ${displayName}
+- Type: ${isOrg ? 'Organisation' : 'Individual Therapist'}
+${isOrg ? `- ABN: ${doc.abn || 'N/A'}\n- NDIS Status: ${doc.ndisStatus || 'N/A'}\n- Business Address: ${doc.businessAddress}` : `- Qualifications: ${doc.qualifications || 'N/A'}\n- Service Location: ${displayLocation}`}
+- Contact: ${doc.contactNumber}
+- Services Offered: ${doc.services?.join(", ") || 'N/A'}
+
+You can now view your listing publicly on our platform.
+
+Thank you for being part of Unified Support!`;
+
       await transporter.sendMail({
         from: "onsolve.com.au@gmail.com",
         to: doc.posterEmail,
-        subject: "Your Therapy Services Profile is LIVE!",
-        text: `Hi ${doc.fullName},\n\nWonderful news! Your therapy services in ${doc.serviceLocation} have been approved and are now visible to the public.\n\nThank you for being part of Unified Support!`
+        subject: `LIVE: Your ${isOrg ? 'Organisation' : 'Therapy'} Profile - ${displayName}`,
+        text: emailBody
       });
     } catch (e) {
       console.warn("Email send failed", e.message);
@@ -351,11 +405,27 @@ router.patch("/:id/reject", authenticate, async (req, res) => {
 
     // optional email
     try {
+      const isOrg = doc.postType === 'organisation';
+      const displayName = isOrg ? doc.organisationName : doc.fullName;
+
       await transporter.sendMail({
         from: "onsolve.com.au@gmail.com",
         to: doc.posterEmail,
-        subject: "Your Therapy Services Post Was Rejected",
-        text: `Reason: ${doc.rejectionNote}\n\nYou may edit and resubmit your profile.`
+        subject: `Update regarding your profile: ${displayName}`,
+        text: `Hi ${doc.fullName},
+
+Thank you for submitting your ${isOrg ? 'organisation' : 'therapy services'} profile to Unified Support.
+
+After reviewing your submission for "${displayName}", we unfortunately cannot approve it at this time for the following reason:
+
+Reason: ${doc.rejectionNote}
+
+You can log in to your dashboard, edit your profile based on the feedback above, and resubmit it for review.
+
+Thank you for your understanding.
+
+Best regards,
+The Unified Support Team`
       });
     } catch (e) {
       console.warn("Email send failed", e.message);

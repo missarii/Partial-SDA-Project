@@ -9,3 +9,58 @@ node server.js
 2. public/adminpanel/the.html
 3. public/therapy.html 
 4. subservers/therapy.js
+
+
+
+
+
+>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>><<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<>>>>>>>>>>>>>>>
+S A M P L E _ P R O M P T
+>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>><<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<>>>>>>>>>>>>>>>
+
+read and understand the project first then,
+
+i need to do some of features,
+
+1. in public/therapy.html in 
+
+<a href="postpage/therapypost.html" class="btn-primary" style="padding:14px 28px; height:48px; box-shadow:0 10px 30px rgba(79, 70, 229, 0.3);"><i class="fa-solid fa-plus"></i> Join as Provider</a>
+
+change this Join as Provider button as "Register as Therapist" (naem change)
+
+2. in public/therapy.html in  on that "Register as Therapist" button below make a new button as "Register as Organisation" (add a new button)
+
+
+3. while click "Register as Therapist" button it will target to go navigation as public/postpage/therapypost.html (this is correct)
+
+now that like make while user click "Register as Organisation" button, go to 
+public/postpage/therapyorganisationpost.html (new file create style like postpage/therapypost.html )
+
+that need to ask input as 
+
+    1. Organisation / Trading Name* - Small Text Box
+    2. ABN / ACN* - Small Text Box (validate ABN format)
+    3. Registered Business Address* - Small Text Box
+    4. Primary Contact Person (Full Name)* - Small Text Box
+    5. Primary Contact Role* - Small Text Box (e.g., Director, Practice Manager)
+    6. Contact Number* - Number
+
+
+4. now public/postpage/therapyorganisationpost.html also need a add in public/adminpanel/the.html for admin permission!
+
+so basically 
+public/postpage/therapyorganisationpost.html and public/postpage/therapypost.html are diffrent pages but going to admin permission for same page as public/adminpanel/the.html
+
+
+so give these features as good and check all correct as these files
+
+1. public/postpage/therapypost.html
+2. public/postpage/therapyorganisationpost.html 
+3. public/adminpanel/the.html
+4. public/therapy.html 
+5. subservers/therapy.js
+
+>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>><<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<>>>>>>>>>>>>>>>
+S A M P L E _ P R O M P T
+>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>><<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<>>>>>>>>>>>>>>>
+

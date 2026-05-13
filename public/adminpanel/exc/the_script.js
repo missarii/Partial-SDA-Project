@@ -121,13 +121,14 @@ function renderPostCard(p) {
     <div class="card" id="card-${p._id}">
       <div class="post-header" style="display:flex; justify-content:space-between; align-items:start; margin-bottom:15px;">
         <div style="display:flex; gap:15px; align-items:center;">
-          ${p.photo ? `<img src="${p.photo}" style="width:60px; height:60px; border-radius:50%; object-fit:cover;" />` : `<div style="width:60px;height:60px;border-radius:50%;background:#e2e8f0;display:grid;place-items:center;"><i class="fa-solid fa-user-doctor" style="color:#94a3b8"></i></div>`}
+          ${p.photo ? `<img src="${p.photo}" style="width:60px; height:60px; border-radius:50%; object-fit:cover;" />` : `<div style="width:60px;height:60px;border-radius:50%;background:#e2e8f0;display:grid;place-items:center;"><i class="fa-solid fa-${p.postType==='organisation'?'building-ngo':'user-doctor'}" style="color:#94a3b8"></i></div>`}
           <div>
-            <div class="post-title" style="font-size:1.2rem; font-weight:700;">${esc(p.fullName)}</div>
+            <div style="font-size:0.75rem; font-weight:800; color:var(--primary); text-transform:uppercase; margin-bottom:2px;">${p.postType || 'therapist'}</div>
+            <div class="post-title" style="font-size:1.2rem; font-weight:700;">${esc(p.postType === 'organisation' ? p.organisationName : p.fullName)}</div>
             <div style="color:var(--muted); font-size:0.9rem;">
               <i class="fas fa-envelope"></i> ${esc(p.posterEmail)}
               &bull; <i class="fas fa-calendar-alt"></i> ${new Date(p.createdAt).toLocaleDateString()}
-              &bull; <i class="fas fa-map-marker-alt"></i> ${esc(p.serviceLocation)} ${p.state ? `(${esc(p.state)})` : ""}
+              &bull; <i class="fas fa-map-marker-alt"></i> ${esc(p.postType === 'organisation' ? p.businessAddress : p.serviceLocation)} ${p.state ? `(${esc(p.state)})` : ""}
             </div>
           </div>
         </div>
@@ -137,15 +138,23 @@ function renderPostCard(p) {
       </div>
 
       <div style="margin:16px 0; line-height:1.7;">
-        <strong>Qualifications:</strong> ${esc(p.qualifications)}<br>
+        ${p.postType === 'organisation' ? `
+          <strong>ABN:</strong> ${esc(p.abn)}<br>
+          <strong>Contact Person:</strong> ${esc(p.fullName)} (${esc(p.contactRole)})<br>
+          <strong>NDIS:</strong> ${esc(p.ndisStatus)} ${p.ndisProviderNumber ? `(${esc(p.ndisProviderNumber)})` : ''}<br>
+          <strong>States:</strong> ${p.statesServiced?.join(", ") || 'N/A'}<br>
+          <strong>Delivery:</strong> ${p.serviceDeliveryMethod?.join(", ") || 'N/A'}<br>
+        ` : `
+          <strong>Qualifications:</strong> ${esc(p.qualifications)}<br>
+        `}
         <strong>Contact:</strong> ${esc(p.contactNumber)} &bull; ${esc(p.email)}<br>
-        <strong>About You:</strong> ${esc(p.aboutYou)}
+        <strong>About:</strong> ${esc(p.aboutYou)}
       </div>
 
       <div style="background:rgba(0,0,0,0.03); border-radius:10px; padding:14px; margin-bottom:14px; border:1px solid rgba(0,0,0,0.06);">
-        <strong style="display:block; margin-bottom:6px;">Description:</strong>
+        <strong style="display:block; margin-bottom:6px;">Description / Additional Info:</strong>
         <div style="white-space:pre-wrap; font-size:0.95rem; color:var(--muted); max-height:80px; overflow:hidden;">
-          ${esc(p.description)}
+          ${esc(p.description || 'No additional description provided.')}
         </div>
       </div>
 
@@ -229,15 +238,36 @@ async function openEditModal(id) {
   const p = json.data;
 
   document.getElementById("editPostId").value = id;
-  document.getElementById("editFullName").value = p.fullName || "";
+  const isOrg = p.postType === "organisation";
+  document.getElementById("editPostType").value = p.postType || "therapist";
+  
+  // Toggle sections
+  document.getElementById("therapistFields").style.display = isOrg ? "none" : "block";
+  document.getElementById("organisationFields").style.display = isOrg ? "block" : "none";
+
+  // Common
   document.getElementById("editContactPhone").value = p.contactNumber || "";
-  document.getElementById("editLocationServed").value = p.serviceLocation || "";
   document.getElementById("editContactEmail").value = p.email || "";
-  document.getElementById("editQualifications").value = p.qualifications || "";
   document.getElementById("editDescription").value = p.description || "";
   document.getElementById("editStatus").value = p.status || "pending";
   document.getElementById("editRejectionNote").value = p.rejectionNote || "";
   document.getElementById("editRejectionNoteWrap").style.display = p.status === "rejected" ? "block" : "none";
+  
+  // Therapist
+  document.getElementById("editFullName").value = p.fullName || "";
+  document.getElementById("editLocationServed").value = p.serviceLocation || "";
+  document.getElementById("editQualifications").value = p.qualifications || "";
+
+  // Organisation
+  if (isOrg) {
+    document.getElementById("editOrganisationName").value = p.organisationName || "";
+    document.getElementById("editAbn").value = p.abn || "";
+    document.getElementById("editOrgContactName").value = p.fullName || "";
+    document.getElementById("editOrgContactRole").value = p.contactRole || "";
+    document.getElementById("editBusinessAddress").value = p.businessAddress || "";
+    document.getElementById("editNdisStatus").value = p.ndisStatus || "";
+    document.getElementById("editNdisNumber").value = p.ndisProviderNumber || "";
+  }
   
   document.getElementById("editModal").style.display = "flex";
 }
@@ -249,16 +279,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("saveEditBtn")?.addEventListener("click", async () => {
     const id = document.getElementById("editPostId").value;
+    const postType = document.getElementById("editPostType").value;
     const body = {
-      fullName: document.getElementById("editFullName").value.trim(),
-      contactNumber: document.getElementById("editContactPhone").value.trim(),
-      serviceLocation: document.getElementById("editLocationServed").value.trim(),
-      email: document.getElementById("editContactEmail").value.trim(),
-      qualifications: document.getElementById("editQualifications").value.trim(),
-      description: document.getElementById("editDescription").value.trim(),
       status: document.getElementById("editStatus").value,
-      rejectionNote: document.getElementById("editRejectionNote").value.trim()
+      rejectionNote: document.getElementById("editRejectionNote").value.trim(),
+      contactNumber: document.getElementById("editContactPhone").value.trim(),
+      email: document.getElementById("editContactEmail").value.trim(),
+      description: document.getElementById("editDescription").value.trim()
     };
+
+    if (postType === "organisation") {
+      body.organisationName = document.getElementById("editOrganisationName").value.trim();
+      body.abn = document.getElementById("editAbn").value.trim();
+      body.fullName = document.getElementById("editOrgContactName").value.trim();
+      body.contactRole = document.getElementById("editOrgContactRole").value.trim();
+      body.businessAddress = document.getElementById("editBusinessAddress").value.trim();
+      body.ndisStatus = document.getElementById("editNdisStatus").value.trim();
+      body.ndisProviderNumber = document.getElementById("editNdisNumber").value.trim();
+    } else {
+      body.fullName = document.getElementById("editFullName").value.trim();
+      body.serviceLocation = document.getElementById("editLocationServed").value.trim();
+      body.qualifications = document.getElementById("editQualifications").value.trim();
+    }
 
     const res = await fetch(`${API_BASE}/${id}/admin-edit`, {
       method: "PATCH",

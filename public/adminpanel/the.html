@@ -167,29 +167,79 @@
 
       <div class="form-row">
         <div class="form-group">
-          <label>Full Name</label>
-          <input type="text" id="editFullName" />
+          <label>Post Type</label>
+          <select id="editPostType" disabled>
+            <option value="therapist">Therapist</option>
+            <option value="organisation">Organisation</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Therapist Specific -->
+      <div id="therapistFields">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="editFullName" />
+          </div>
+          <div class="form-group">
+            <label>Location Served (Suburb/City)</label>
+            <input type="text" id="editLocationServed" />
+          </div>
         </div>
         <div class="form-group">
-          <label>Contact Phone</label>
-          <input type="tel" id="editContactPhone" />
+          <label>Qualifications</label>
+          <textarea id="editQualifications"></textarea>
+        </div>
+      </div>
+
+      <!-- Organisation Specific -->
+      <div id="organisationFields" style="display:none;">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Organisation Name</label>
+            <input type="text" id="editOrganisationName" />
+          </div>
+          <div class="form-group">
+            <label>ABN</label>
+            <input type="text" id="editAbn" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Primary Contact Name</label>
+            <input type="text" id="editOrgContactName" />
+          </div>
+          <div class="form-group">
+            <label>Contact Role</label>
+            <input type="text" id="editOrgContactRole" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Business Address</label>
+          <input type="text" id="editBusinessAddress" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>NDIS Status</label>
+            <input type="text" id="editNdisStatus" />
+          </div>
+          <div class="form-group">
+            <label>NDIS Provider Number</label>
+            <input type="text" id="editNdisNumber" />
+          </div>
         </div>
       </div>
 
       <div class="form-row">
         <div class="form-group">
-          <label>Location Served</label>
-          <input type="text" id="editLocationServed" />
+          <label>Contact Phone</label>
+          <input type="tel" id="editContactPhone" />
         </div>
         <div class="form-group">
           <label>Contact Email</label>
           <input type="email" id="editContactEmail" />
         </div>
-      </div>
-
-      <div class="form-group">
-        <label>Qualifications</label>
-        <textarea id="editQualifications"></textarea>
       </div>
 
       <div class="form-row">
@@ -209,7 +259,7 @@
       </div>
 
       <div class="form-group">
-        <label>Description</label>
+        <label>About / Description</label>
         <textarea id="editDescription"></textarea>
       </div>
 

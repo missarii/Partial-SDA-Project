@@ -59,6 +59,7 @@
 [data-theme="dark"] input[type="text"],
 [data-theme="dark"] input[type="email"],
 [data-theme="dark"] input[type="tel"],
+[data-theme="dark"] input[type="url"],
 [data-theme="dark"] input[type="date"],
 [data-theme="dark"] select,
 [data-theme="dark"] textarea {
@@ -70,11 +71,6 @@
 [data-theme="dark"] select option {
   background: #0a2841;
   color: #e8f4fd;
-}
-
-[data-theme="dark"] input::placeholder,
-[data-theme="dark"] textarea::placeholder {
-  color: rgba(255, 255, 255, 0.4);
 }
 
 [data-theme="dark"] .checkbox-tags .tag {
@@ -240,6 +236,7 @@ label i {
 input[type="text"],
 input[type="email"],
 input[type="tel"],
+input[type="url"],
 input[type="date"],
 select,
 textarea {
@@ -251,7 +248,13 @@ textarea {
   color: var(--text-main);
   margin-top: 8px;
   font-family: var(--font);
-  transition: border-color 0.3s;
+  transition: all 0.3s;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 0.7;
 }
 
 input:focus,
@@ -358,6 +361,16 @@ textarea {
 .btn-warn {
   background: var(--danger);
   color: white;
+}
+
+.btn-info {
+  background: var(--info);
+  color: white;
+}
+
+.btn-info:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
 }
 
 .btn:disabled {

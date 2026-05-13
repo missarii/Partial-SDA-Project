@@ -118,7 +118,6 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 25px;
       margin-bottom: 40px;
-      align-items: start;
       max-height: 80vh;
       overflow-y: auto;
       padding-right: 6px;
@@ -529,9 +528,10 @@
           <h1 style="font-size:2.8rem; margin-bottom:10px;"><i class="fa-solid fa-user-doctor" style="color:var(--primary); margin-right:15px;"></i>Therapy</h1>
           <p style="font-size:1.1rem; opacity:0.8; max-width:600px;">Find Therapy Services tailored to your needs</p>
         </div>
-        <div style="display:flex; gap:12px; align-items:center;">
+        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
           <button id="refreshBtn" class="btn-ghost" style="border-width:2px; height:48px;"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
-          <a href="postpage/therapypost.html" class="btn-primary" style="padding:14px 28px; height:48px; box-shadow:0 10px 30px rgba(79, 70, 229, 0.3);"><i class="fa-solid fa-plus"></i> Join as Provider</a>
+          <a href="postpage/therapypost.html" class="btn-primary" style="padding:14px 28px; height:48px; box-shadow:0 10px 30px rgba(79, 70, 229, 0.3);"><i class="fa-solid fa-user-md"></i> Register as Therapist</a>
+          <a href="postpage/therapyorganisationpost.html" class="btn-primary" style="padding:14px 28px; height:48px; box-shadow:0 10px 30px rgba(79, 70, 229, 0.3);"><i class="fa-solid fa-building-ngo"></i> Register as Organisation</a>
         </div>
       </header>
 
@@ -612,7 +612,10 @@
         <h3>No Therapists Listed Yet</h3>
         <p>Help participants heal and thrive — be the first to offer your expertise!</p>
         <br>
-        <a href="/postpage/therapypost.html" class="btn-primary">Register Your Practice</a>
+        <div style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
+          <a href="/postpage/therapypost.html" class="btn-primary">Register as Therapist</a>
+          <a href="/postpage/therapyorganisationpost.html" class="btn-primary">Register as Organisation</a>
+        </div>
       </div>
 
       <div id="grid" class="grid"></div>
@@ -725,9 +728,10 @@
           card.className = "card";
           card.dataset.therapist = JSON.stringify(therapist);
 
+          const isOrg = therapist.postType === "organisation";
           const photoHtml = therapist.photo
-            ? `<div class="therapist-img"><img src="${therapist.photo}" alt="${escapeHtml(therapist.fullName)}"></div>`
-            : `<div class="therapist-img therapist-img-placeholder"><i class="fa-solid fa-user-md"></i></div>`;
+            ? `<div class="therapist-img"><img src="${therapist.photo}" alt="${escapeHtml(isOrg ? therapist.organisationName : therapist.fullName)}"></div>`
+            : `<div class="therapist-img therapist-img-placeholder"><i class="fa-solid fa-${isOrg ? 'building-ngo' : 'user-md'}"></i></div>`;
 
           const servicesHtml = therapist.services?.map(s =>
             `<span class="service-tag">${escapeHtml(s)}</span>`
@@ -736,15 +740,16 @@
           card.innerHTML = `
             <div class="card-header">
               ${photoHtml}
-              <div class="card-title">${escapeHtml(therapist.fullName)}</div>
-              <div class="qualifications">${escapeHtml(therapist.qualifications)}</div>
+              <div style="font-size:0.7rem; font-weight:800; color:var(--primary); text-transform:uppercase; margin-bottom:4px; opacity:0.8;">${therapist.postType || 'therapist'}</div>
+              <div class="card-title">${escapeHtml(therapist.postType === 'organisation' ? therapist.organisationName : therapist.fullName)}</div>
+              <div class="qualifications">${escapeHtml(isOrg ? therapist.ndisStatus : therapist.qualifications)}</div>
             </div>
             <div class="card-body">
               <div class="card-location">
-                <i class="fa-solid fa-location-dot"></i> ${escapeHtml(therapist.serviceLocation)} ${therapist.state ? `(${escapeHtml(therapist.state)})` : ""}
+                <i class="fa-solid fa-location-dot"></i> ${escapeHtml(isOrg ? therapist.businessAddress : therapist.serviceLocation)} ${therapist.state ? `(${escapeHtml(therapist.state)})` : ""}
               </div>
               <div class="services-tags">${servicesHtml}</div>
-              <div class="card-desc">${escapeHtml(therapist.description)}</div>
+              <div class="card-desc">${escapeHtml(therapist.description || therapist.aboutYou)}</div>
               <div class="card-actions">
                 <a href="therapy-detail.html?id=${therapist._id}#interest" target="_blank" class="btn-sm btn-action" style="text-decoration:none; text-align:center;">
                   I'm Interested

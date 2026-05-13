@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Post Organisation Therapy Services • Unified Support</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="external/therapypost_style.css">
+  <script>
+    if (!localStorage.getItem('token')) {
+      window.location.href = '../login.html?redirect=' + encodeURIComponent(window.location.href);
+    }
+  </script>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo"><i class="fa-solid fa-building-ngo"></i></div>
+        <div class="page-title">
+          <h1>Organisation Post Hub</h1>
+          <p>Register Your Organisation & Services</p>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <a href="../index.html" class="btn-base btn-ghost" style="text-decoration:none;"><i
+            class="fa-solid fa-house"></i> Back to Home</a>
+        <div class="theme-toggle" id="themeToggle" title="Toggle Dark Mode"
+          style="cursor:pointer; font-size:1.2rem; width:40px; height:40px; display:grid; place-items:center; border-radius:50%; transition:0.3s; color:var(--text-main);">
+          <i class="fa-solid fa-moon"></i>
+        </div>
+        <div class="user-info" id="userInfo">
+          <i class="fa-solid fa-user" style="margin-right: 5px;"></i> <span id="userEmail">Loading...</span>
+        </div>
+      </div>
+    </header>
+
+    <script>
+      // Theme Toggle Logic
+      const themeToggle = document.getElementById('themeToggle');
+      const htmlElement = document.documentElement;
+
+      function setTheme(theme) {
+        htmlElement.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+        const icon = themeToggle.querySelector('i');
+        if (theme === 'dark') {
+          icon.classList.replace('fa-moon', 'fa-sun');
+        } else {
+          icon.classList.replace('fa-sun', 'fa-moon');
+        }
+      }
+
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      setTheme(savedTheme);
+
+      themeToggle.addEventListener('click', () => {
+        const currentTheme = htmlElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        setTheme(newTheme);
+      });
+    </script>
+    <div class="wrap">
+      <div class="card" id="formCard">
+        <h1 id="formTitle">Organisation Registration</h1>
+        <div class="small">All posts require admin approval before going live.</div>
+        <div id="formAlert"></div>
+
+        <div class="input-group">
+          <label for="organisationName"><i class="fa-solid fa-building"></i> Organisation / Trading Name *</label>
+          <input id="organisationName" placeholder="e.g., Healthy Minds Clinic" type="text" required />
+        </div>
+
+        <div class="row">
+          <div class="input-group">
+            <label for="abn"><i class="fa-solid fa-id-card"></i> ABN / ACN *</label>
+            <input id="abn" placeholder="11-digit ABN" type="text" required />
+          </div>
+          <div class="input-group">
+            <label for="website"><i class="fa-solid fa-globe"></i> Website (Optional)</label>
+            <input id="website" placeholder="https://..." type="url" />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="businessAddress"><i class="fa-solid fa-location-dot"></i> Registered Business Address *</label>
+          <input id="businessAddress" placeholder="Full street address" type="text" required />
+        </div>
+
+        <div class="row">
+          <div class="input-group">
+            <label for="fullName"><i class="fa-solid fa-user-tie"></i> Primary Contact Person *</label>
+            <input id="fullName" placeholder="Full Name" type="text" required />
+          </div>
+          <div class="input-group">
+            <label for="contactRole"><i class="fa-solid fa-briefcase"></i> Primary Contact Role *</label>
+            <input id="contactRole" placeholder="e.g., Director, Manager" type="text" required />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="input-group">
+            <label for="contactNumber"><i class="fa-solid fa-phone"></i> Contact Number *</label>
+            <input id="contactNumber" placeholder="e.g., 0412 345 678" type="tel" required />
+          </div>
+          <div class="input-group">
+            <label for="email"><i class="fa-solid fa-envelope"></i> Email *</label>
+            <input id="email" placeholder="e.g., info@organisation.com" type="email" required />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="input-group">
+            <label for="ndisStatus"><i class="fa-solid fa-award"></i> NDIS Registration Status *</label>
+            <select id="ndisStatus" required>
+              <option value="" disabled selected>Select Options</option>
+              <option value="Registered NDIS Provider">Registered NDIS Provider</option>
+              <option value="Unregistered Provider">Unregistered Provider</option>
+            </select>
+          </div>
+          <div class="input-group" id="ndisNumberGroup">
+            <label for="ndisProviderNumber">NDIS Provider Number (If Registered)</label>
+            <input id="ndisProviderNumber" placeholder="Provider Number" type="text" />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label style="margin-top:12px"><i class="fa-solid fa-hand-holding-medical"></i> Service Offered * (Multi Select)</label>
+          <div class="checkbox-tags" id="services">
+            <label class="tag"><input value="Speech Pathology" type="checkbox" /><span>Speech Pathology</span></label>
+            <label class="tag"><input value="Occupational Therapy" type="checkbox" /><span>Occupational Therapy</span></label>
+            <label class="tag"><input value="Psychology" type="checkbox" /><span>Psychology</span></label>
+            <label class="tag"><input value="Physiotherapy" type="checkbox" /><span>Physiotherapy</span></label>
+            <label class="tag"><input value="Dietetics" type="checkbox" /><span>Dietetics</span></label>
+            <label class="tag"><input value="Music Therapy" type="checkbox" /><span>Music Therapy</span></label>
+            <label class="tag"><input value="Art Therapy" type="checkbox" /><span>Art Therapy</span></label>
+            <label class="tag"><input value="Exercise Physiology" type="checkbox" /><span>Exercise Physiology</span></label>
+            <label class="tag"><input value="Audiology" type="checkbox" /><span>Audiology</span></label>
+            <label class="tag"><input value="Counselling" type="checkbox" /><span>Counselling</span></label>
+            <label class="tag"><input value="Social Work" type="checkbox" /><span>Social Work</span></label>
+            <label class="tag"><input value="Allied Health Assistant" type="checkbox" /><span>Allied Health Assistant</span></label>
+            <label class="tag"><input value="Developmental Education" type="checkbox" /><span>Developmental Education</span></label>
+            <label class="tag"><input value="Orthoptics" type="checkbox" /><span>Orthoptics</span></label>
+            <label class="tag"><input value="Podiatry" type="checkbox" /><span>Podiatry</span></label>
+            <label class="tag"><input value="Positive Behaviour Support" type="checkbox" /><span>Positive Behaviour Support</span></label>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label style="margin-top:12px"><i class="fa-solid fa-map-location-dot"></i> States Serviced * (Multi Select)</label>
+          <div class="checkbox-tags" id="statesServiced">
+            <label class="tag"><input value="ACT" type="checkbox" /><span>ACT</span></label>
+            <label class="tag"><input value="NSW" type="checkbox" /><span>NSW</span></label>
+            <label class="tag"><input value="NT" type="checkbox" /><span>NT</span></label>
+            <label class="tag"><input value="QLD" type="checkbox" /><span>QLD</span></label>
+            <label class="tag"><input value="SA" type="checkbox" /><span>SA</span></label>
+            <label class="tag"><input value="TAS" type="checkbox" /><span>TAS</span></label>
+            <label class="tag"><input value="VIC" type="checkbox" /><span>VIC</span></label>
+            <label class="tag"><input value="WA" type="checkbox" /><span>WA</span></label>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label style="margin-top:12px"><i class="fa-solid fa-truck-fast"></i> Service Delivery Method * (Multi Select)</label>
+          <div class="checkbox-tags" id="serviceDeliveryMethod">
+            <label class="tag"><input value="In-clinic" type="checkbox" /><span>In-clinic</span></label>
+            <label class="tag"><input value="In-home" type="checkbox" /><span>In-home</span></label>
+            <label class="tag"><input value="Community" type="checkbox" /><span>Community</span></label>
+            <label class="tag"><input value="Telehealth/Online" type="checkbox" /><span>Telehealth/Online</span></label>
+            <label class="tag"><input value="School visits" type="checkbox" /><span>School visits</span></label>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label style="margin-top:12px"><i class="fa-solid fa-users-viewfinder"></i> Client Groups * (Multi Select)</label>
+          <div class="checkbox-tags" id="typeOfClients">
+            <label class="tag"><input value="Early Childhood" type="checkbox" /><span>Early Childhood</span></label>
+            <label class="tag"><input value="Children" type="checkbox" /><span>Children</span></label>
+            <label class="tag"><input value="Teenage" type="checkbox" /><span>Teenage</span></label>
+            <label class="tag"><input value="Adults" type="checkbox" /><span>Adults</span></label>
+            <label class="tag"><input value="Older Participants" type="checkbox" /><span>Older Participants</span></label>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label style="margin-top:12px"><i class="fa-solid fa-hand-holding-dollar"></i> Funding Types Accepted * (Multi Select)</label>
+          <div class="checkbox-tags" id="fundingTypeAccepted">
+            <label class="tag"><input value="NDIS" type="checkbox" /><span>NDIS</span></label>
+            <label class="tag"><input value="Medicare" type="checkbox" /><span>Medicare</span></label>
+            <label class="tag"><input value="Private" type="checkbox" /><span>Private</span></label>
+            <label class="tag"><input value="MHCP" type="checkbox" /><span>MHCP</span></label>
+            <label class="tag"><input value="Bulk Billing" type="checkbox" /><span>Bulk Billing</span></label>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="aboutYou"><i class="fa-solid fa-id-card"></i> About the Organisation *</label>
+          <textarea id="aboutYou" placeholder="Overview of the practice, years operating, team size, approach/philosophy, languages offered, accessibility info etc…" required></textarea>
+        </div>
+
+        <div class="input-group">
+          <label style="margin-top:8px" for="photoFiles"><i class="fa-solid fa-camera"></i> Organisation Logo (Optional)</label>
+          <input id="photoFiles" type="file" accept="image/*" />
+          <div id="photoPreview" class="thumbs" style="margin-top:8px"></div>
+        </div>
+        
+        <div style="display:flex;gap:10px;margin-top:20px;align-items:center;flex-wrap:wrap">
+          <button id="createBtn" class="btn-base btn-primary"><i class="fa-solid fa-plus"></i> Create Post</button>
+          <button id="updateBtn" class="btn-base btn-ok" style="display:none"><i class="fa-solid fa-floppy-disk"></i>
+            Save Changes</button>
+          <button id="resetBtn" class="btn-base btn-ghost"><i class="fa-solid fa-rotate-left"></i> Reset Form</button>
+        </div>
+        <div id="status" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+          <h2 style="margin:0;"><i class="fa-solid fa-list-check" style="margin-right:5px; color: var(--primary);"></i>
+            My Posts</h2>
+          <button id="refreshBtn" class="btn-base btn-ghost" style="margin:0"><i class="fa-solid fa-rotate-right"></i>
+            Refresh</button>
+        </div>
+        <div style="margin-top:15px;display:flex;gap:8px; flex-wrap: wrap;">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="pending">Pending</button>
+          <button class="filter-btn" data-filter="approved">Approved</button>
+          <button class="filter-btn" data-filter="rejected">Rejected</button>
+        </div>
+        <div class="posts" id="postsList">
+          <div class="loading">
+            <div class="spinner"></div>
+            <div style="margin-top:10px">Loading your posts...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer>
+      Your posts will be reviewed by admin before appearing publicly. You can edit or delete your posts anytime.
+    </footer>
+  </div>
+  <script src="external/therapyorganisationpost_script.js"></script>
+</body>
+
+</html>

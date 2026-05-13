@@ -405,30 +405,36 @@
         const json = await res.json();
         if (!json.success) throw new Error('Therapist not found');
         const p = json.data;
+        const isOrg = p.postType === "organisation";
 
-        document.title = `${p.fullName} | Therapist Profile`;
+        document.title = `${esc(isOrg ? p.organisationName : p.fullName)} | Profile`;
         document.getElementById('loadingState').style.display = 'none';
         document.getElementById('pageContent').style.display = 'block';
 
         // Hero
         const photoHtml = p.photo 
-          ? `<img src="${p.photo}" alt="${esc(p.fullName)}">`
-          : `<i class="fa-solid fa-user-doctor"></i>`;
+          ? `<img src="${p.photo}" alt="${esc(isOrg ? p.organisationName : p.fullName)}">`
+          : `<i class="fa-solid fa-${isOrg ? 'building-ngo' : 'user-doctor'}"></i>`;
         
         document.getElementById('hero').innerHTML = `
           <div class="profile-photo">${photoHtml}</div>
           <div class="profile-info">
-            <h1>${esc(p.fullName)}</h1>
-            <div class="qualifications">${esc(p.qualifications)}</div>
+            <div style="font-size:0.85rem; font-weight:800; color:var(--primary); text-transform:uppercase; margin-bottom:4px;">${p.postType || 'therapist'}</div>
+            <h1>${esc(isOrg ? p.organisationName : p.fullName)}</h1>
+            <div class="qualifications">${esc(isOrg ? p.ndisStatus : p.qualifications)}</div>
             <div class="location">
-              <i class="fa-solid fa-location-dot"></i> ${esc(p.serviceLocation)} ${p.state ? `(${esc(p.state)})` : ""}
+              <i class="fa-solid fa-location-dot"></i> ${esc(isOrg ? p.businessAddress : p.serviceLocation)} ${p.state ? `(${esc(p.state)})` : ""}
             </div>
           </div>
         `;
 
         // About & Description
-        document.getElementById('aboutText').textContent = p.aboutYou || 'No bio provided.';
-        document.getElementById('descriptionText').textContent = p.description || 'No detailed description provided.';
+        document.getElementById('aboutText').textContent = p.aboutYou || 'No information provided.';
+        if (p.description) {
+            document.getElementById('descriptionText').textContent = p.description;
+        } else {
+            document.getElementById('descriptionText').closest('.section-block').style.display = 'none';
+        }
 
         // Tags
         const servicesTags = document.getElementById('servicesTags');
@@ -455,6 +461,51 @@
           fundingTags.appendChild(span);
         });
 
+        // Add Organisation Specific Sections if any
+        if (isOrg) {
+            const detailBlock = document.createElement('div');
+            detailBlock.className = 'section-block';
+            detailBlock.innerHTML = `
+                <h3><i class="fa-solid fa-circle-info"></i> Organisation Details</h3>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+                    <div>
+                        <h4 style="font-size:0.9rem; color:var(--text-muted); margin-bottom:5px;">ABN / ACN</h4>
+                        <div style="font-weight:600;">${esc(p.abn)}</div>
+                    </div>
+                    ${p.website ? `
+                    <div>
+                        <h4 style="font-size:0.9rem; color:var(--text-muted); margin-bottom:5px;">WEBSITE</h4>
+                        <a href="${p.website}" target="_blank" style="color:var(--primary); font-weight:600; text-decoration:none;">Visit Website <i class="fa-solid fa-external-link-alt" style="font-size:0.8rem"></i></a>
+                    </div>` : ''}
+                    <div>
+                        <h4 style="font-size:0.9rem; color:var(--text-muted); margin-bottom:5px;">PRIMARY CONTACT</h4>
+                        <div style="font-weight:600;">${esc(p.fullName)} (${esc(p.contactRole)})</div>
+                    </div>
+                    ${p.ndisProviderNumber ? `
+                    <div>
+                        <h4 style="font-size:0.9rem; color:var(--text-muted); margin-bottom:5px;">NDIS PROVIDER #</h4>
+                        <div style="font-weight:600;">${esc(p.ndisProviderNumber)}</div>
+                    </div>` : ''}
+                </div>
+                <div style="margin-top:20px;">
+                    <h4 style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">STATES SERVICED</h4>
+                    <div class="tags">
+                        ${p.statesServiced?.map(s => `<span class="tag">${esc(s)}</span>`).join('') || ''}
+                    </div>
+                </div>
+                <div style="margin-top:20px;">
+                    <h4 style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">DELIVERY METHODS</h4>
+                    <div class="tags">
+                        ${p.serviceDeliveryMethod?.map(m => `<span class="tag accent">${esc(m)}</span>`).join('') || ''}
+                    </div>
+                </div>
+            `;
+            document.getElementById('pageContent').insertBefore(detailBlock, document.getElementById('interest'));
+            
+            // Rename sections
+            document.querySelectorAll('.section-block h3')[0].innerHTML = `<i class="fa-solid fa-id-card"></i> About the Organisation`;
+        }
+
         // Form Logic
         document.getElementById('sendInterest').onclick = async () => {
           const btn = document.getElementById('sendInterest');
@@ -480,7 +531,7 @@
             });
             const data = await res.json();
             if (data.success) {
-              status.innerHTML = `<div class="alert alert-success">Inquiry sent successfully! The therapist will contact you soon.</div>`;
+              status.innerHTML = `<div class="alert alert-success">Inquiry sent successfully! The ${isOrg?'organisation':'therapist'} will contact you soon.</div>`;
               document.getElementById('i_message').value = '';
             } else {
               throw new Error(data.message);
