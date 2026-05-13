@@ -375,7 +375,7 @@ function renderPosts(posts) {
         <button class="btn-base btn-ghost" onclick="loadPostForEdit('${p._id}')"><i class="fa-solid fa-pen"></i> Edit</button>
         <button class="btn-base btn-warn" onclick="deletePost('${p._id}')"><i class="fa-solid fa-trash"></i> Delete</button>
         <button class="btn-base btn-info" onclick="viewInterestedUsers('${p._id}')"><i class="fa-solid fa-users"></i> Interests (${p.interested?.length || 0})</button>
-        ${p.status === "approved" ? `<a href="/therapy-detail.html?id=${p._id}" target="_blank" class="btn-base btn-primary"><i class="fa-solid fa-eye"></i> View</a>` : ""}
+        ${p.status === "approved" ? `<a href="/details/therapy-detail.html?id=${p._id}" target="_blank" class="btn-base btn-primary"><i class="fa-solid fa-eye"></i> View</a>` : ""}
       </div>
     </div>
   `).join("");

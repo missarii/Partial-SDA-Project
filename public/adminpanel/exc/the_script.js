@@ -169,7 +169,7 @@ function renderPostCard(p) {
         ${!isRejected ? `<button class="btn btn-danger" style="background:#ef4444; color:white; border:none; padding:8px 16px; border-radius:10px; cursor:pointer;" onclick="openReject('${p._id}')"><i class="fas fa-times"></i> Reject</button>` : ""}
         <button class="btn btn-ghost" style="background:#f1f5f9; color:#475569; border:none; padding:8px 16px; border-radius:10px; cursor:pointer;" onclick="openEditModal('${p._id}')"><i class="fas fa-edit"></i> Edit</button>
         <button class="btn btn-danger" style="background:#fee2e2; color:#ef4444; border:none; padding:8px 16px; border-radius:10px; cursor:pointer;" onclick="deletePost('${p._id}')"><i class="fas fa-trash"></i> Delete</button>
-        ${isApproved ? `<a href="/therapy-detail.html?id=${p._id}" target="_blank" class="btn btn-primary" style="background:var(--primary); color:white; border:none; padding:8px 16px; border-radius:10px; cursor:pointer; text-decoration:none;"><i class="fas fa-external-link-alt"></i> View Live</a>` : ""}
+        ${isApproved ? `<a href="/details/therapy-detail.html?id=${p._id}" target="_blank" class="btn btn-primary" style="background:var(--primary); color:white; border:none; padding:8px 16px; border-radius:10px; cursor:pointer; text-decoration:none;"><i class="fas fa-external-link-alt"></i> View Live</a>` : ""}
       </div>
     </div>
   `;

@@ -7,7 +7,7 @@
   <link rel="icon" href="https://img.icons8.com/?size=100&id=wKwdkAJsCGev&format=png&color=000000">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="../shared.css">
   <style>
     :root {
       --primary: #4f46e5;
@@ -426,7 +426,7 @@
   <!-- TOP BAR -->
   <div class="top-bar">
     <div class="top-bar-left">
-      <a href="accommodation.html" class="back-btn">
+      <a href="../accommodation.html" class="back-btn">
         <i class="fa-solid fa-arrow-left"></i> Back to Listings
       </a>
       <span class="page-label">Property Detail</span>
@@ -513,7 +513,7 @@
         loadEl.innerHTML = `
           <i class="fa-solid fa-circle-exclamation" style="color:#ef4444;"></i>
           <p>No property ID provided.</p>
-          <a href="accommodation.html" style="color:var(--primary); font-weight:600;">← Back to Listings</a>`;
+          <a href="../accommodation.html" style="color:var(--primary); font-weight:600;">← Back to Listings</a>`;
         return;
       }
 
@@ -630,7 +630,7 @@
           </div>
 
           <div class="back-cta">
-            <a href="accommodation.html">
+            <a href="../accommodation.html">
               <i class="fa-solid fa-arrow-left"></i> Back to All Listings
             </a>
           </div>`;
@@ -651,7 +651,7 @@
         document.getElementById('loadingState').innerHTML = `
           <i class="fa-solid fa-triangle-exclamation" style="color:#f59e0b;"></i>
           <p>Could not load this property. It may no longer be available.</p>
-          <a href="accommodation.html" style="color:var(--primary); font-weight:600; margin-top:10px; display:inline-block;">← Back to Listings</a>`;
+          <a href="../accommodation.html" style="color:var(--primary); font-weight:600; margin-top:10px; display:inline-block;">← Back to Listings</a>`;
       }
     }
 

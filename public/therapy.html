@@ -116,15 +116,36 @@
     .grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 25px;
+      gap: 30px;
       margin-bottom: 40px;
       align-items: stretch;
       grid-auto-rows: 1fr;
-      max-height: 80vh;
-      overflow-y: auto;
-      padding-right: 6px;
-      scrollbar-width: thin;
-      scrollbar-color: var(--primary) transparent;
+      align-content: start;
+    }
+
+    @media (max-width: 1100px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+        max-width: 500px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      
+      .therapist-img {
+        width: 120px;
+        height: 120px;
+      }
+      
+      .therapist-img img {
+        width: 110px;
+        height: 110px;
+      }
     }
     .grid::-webkit-scrollbar { width: 6px; }
     .grid::-webkit-scrollbar-track { background: transparent; }
@@ -763,10 +784,10 @@
               <div class="services-tags">${servicesHtml}</div>
               <div class="card-desc">${escapeHtml(therapist.description || therapist.aboutYou)}</div>
               <div class="card-actions">
-                <a href="therapy-detail.html?id=${therapist._id}#interest" target="_blank" class="btn-sm btn-action" style="text-decoration:none; text-align:center;">
+                <a href="details/therapy-detail.html?id=${therapist._id}#interest" target="_blank" class="btn-sm btn-action" style="text-decoration:none; text-align:center;">
                   I'm Interested
                 </a>
-                <a href="therapy-detail.html?id=${therapist._id}" target="_blank" class="btn-sm btn-outline" style="text-decoration:none; text-align:center;">
+                <a href="details/therapy-detail.html?id=${therapist._id}" target="_blank" class="btn-sm btn-outline" style="text-decoration:none; text-align:center;">
                   Details
                 </a>
               </div>
