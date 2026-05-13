@@ -118,6 +118,8 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 25px;
       margin-bottom: 40px;
+      align-items: stretch;
+      grid-auto-rows: 1fr;
       max-height: 80vh;
       overflow-y: auto;
       padding-right: 6px;
@@ -138,6 +140,7 @@
       transition: transform 0.3s ease, box-shadow 0.3s ease;
       display: flex;
       flex-direction: column;
+      height: 100%;
     }
 
     .card:hover {
@@ -189,6 +192,10 @@
       font-weight: 700;
       margin-bottom: 8px;
       color: var(--text-main);
+      min-height: 2.8rem; /* Ensure consistent height for titles */
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .qualifications {
@@ -196,6 +203,7 @@
       color: var(--primary);
       margin-bottom: 12px;
       font-weight: 600;
+      min-height: 1.5rem; /* Ensure consistent height for qualifications */
     }
 
     .card-location {
@@ -206,6 +214,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
+      min-height: 2.5rem; /* Ensure consistent height for location */
     }
 
     .services-tags {
@@ -214,6 +223,8 @@
       justify-content: center;
       gap: 8px;
       margin-bottom: 16px;
+      min-height: 70px; /* Standardize tag area height */
+      align-items: center;
     }
 
     .service-tag {
@@ -235,6 +246,7 @@
       line-clamp: 4;
       -webkit-box-orient: vertical;
       overflow: hidden;
+      min-height: 4.5rem; /* Ensure minimum space for description */
     }
 
     .card-actions {
