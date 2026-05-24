@@ -104,6 +104,7 @@ app.post("/send-otp", async (req, res) => {
     if (!email) return res.status(400).json({ success: false, message: "Email required" });
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
     OTP_STORE[email] = { otp, createdAt: Date.now() };
+    console.log("OTP for", email, "is", otp);
     await transporter.sendMail({
       from: process.env.EMAIL_USER || "onsolve.com.au@gmail.com",
       to: email,

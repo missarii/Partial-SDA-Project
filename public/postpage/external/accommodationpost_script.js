@@ -369,6 +369,23 @@ els.updateBtn.addEventListener("click", async () => {
 els.resetBtn.addEventListener("click", resetForm);
 
 // ---------- LOAD MY POSTS ----------
+async function fetchAndCacheMyPosts() {
+  const res = await fetch(`${API_BASE}/mine`, {
+    headers: { "Authorization": `Bearer ${token}` }
+  });
+  const data = await res.json();
+
+  if (!data.success) {
+    els.postsList.innerHTML = `<div class="alert alert-error">Failed to load posts: ${data.message}</div>`;
+    return;
+  }
+
+  localStorage.setItem(CACHE_KEY, JSON.stringify(data.data || []));
+  localStorage.setItem(CACHE_TS_KEY, Date.now().toString());
+
+  renderPosts(data.data || []);
+}
+
 async function loadMyPosts() {
   try {
     // 1. CHECK CACHE
@@ -377,34 +394,29 @@ async function loadMyPosts() {
     
     if (cached && cachedTs && (Date.now() - Number(cachedTs)) < SEVEN_DAYS) {
       try {
-        const tsRes = await fetch(`${API_BASE}/last-update`);
+        const cachedData = JSON.parse(cached);
+        // Render cached data immediately
+        console.log("Loading 'My Posts' from cache immediately");
+        renderPosts(cachedData);
+        
+        // Validate in background
+        const tsRes = await fetch(`${API_BASE}/mine/last-update`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
         const tsData = await tsRes.json();
-        if (tsData.success && tsData.timestamp <= Number(cachedTs)) {
-          console.log("Loading 'My Posts' from cache");
-          renderPosts(JSON.parse(cached));
+        
+        if (tsData.success && tsData.timestamp <= Number(cachedTs) && tsData.total === cachedData.length) {
+          console.log("Cache is valid");
           return;
         }
+        console.log("Cache is stale, revalidating...");
       } catch (e) {
-        console.warn("Cache timestamp check failed, falling back to fetch");
+        console.warn("Cache timestamp check failed, falling back to fetch", e);
       }
     }
 
     // 2. FETCH FRESH DATA
-    const res = await fetch(`${API_BASE}/mine`, {
-      headers: { "Authorization": `Bearer ${token}` }
-    });
-    const data = await res.json();
-
-    if (!data.success) {
-      els.postsList.innerHTML = `<div class="alert alert-error">Failed to load posts: ${data.message}</div>`;
-      return;
-    }
-
-    // 3. UPDATE CACHE
-    localStorage.setItem(CACHE_KEY, JSON.stringify(data.data || []));
-    localStorage.setItem(CACHE_TS_KEY, Date.now().toString());
-
-    renderPosts(data.data || []);
+    await fetchAndCacheMyPosts();
   } catch (err) {
     console.error(err);
     els.postsList.innerHTML = `<div class="alert alert-error">Error loading posts. Please try refreshing.</div>`;

@@ -1,4 +1,8 @@
 const API_BASE = "/therapy";
+const CACHE_KEY = "therapy_org_mine_data";
+const CACHE_TS_KEY = "therapy_org_mine_ts";
+const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
+
 let userEmail = null;
 let editingId = null;
 let selectedFiles = [];
@@ -243,7 +247,10 @@ els.photoPreview.addEventListener("click", async (e) => {
           body: JSON.stringify({ photoUrl: url })
         });
         const data = await res.json();
-        if (data.success) { renderPhotoPreview([]); }
+        if (data.success) {
+          clearMineCache();
+          renderPhotoPreview([]);
+        }
       } catch (err) { console.error(err); }
     } else if (index !== undefined) {
       selectedFiles.splice(parseInt(index), 1);
@@ -287,6 +294,7 @@ els.createBtn.addEventListener("click", async () => {
     }
     
     showFormAlert("Organisation registered! Awaiting approval.", "success");
+    clearMineCache();
     resetForm();
     await loadMyPosts();
   } catch (err) {
@@ -332,6 +340,7 @@ els.updateBtn.addEventListener("click", async () => {
     }
     
     showFormAlert("Updated successfully!", "success");
+    clearMineCache();
     resetForm();
     await loadMyPosts();
   } catch (err) {
@@ -344,15 +353,64 @@ els.updateBtn.addEventListener("click", async () => {
 
 els.resetBtn.addEventListener("click", resetForm);
 
+function clearMineCache() {
+  localStorage.removeItem(CACHE_KEY);
+  localStorage.removeItem(CACHE_TS_KEY);
+}
+
 // ---------- LOAD MY POSTS ----------
+async function fetchAndCacheMyPosts() {
+  const token = localStorage.getItem('token');
+  const res = await fetch(`${API_BASE}/mine`, {
+    headers: { "Authorization": `Bearer ${token}` }
+  });
+  const data = await res.json();
+
+  if (data.success) {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(data.data || []));
+    localStorage.setItem(CACHE_TS_KEY, Date.now().toString());
+    renderPosts(data.data || []);
+  } else {
+    els.postsList.innerHTML = `<div class="alert alert-error">Failed to load posts: ${data.message}</div>`;
+  }
+}
+
 async function loadMyPosts() {
   try {
-    const res = await fetch(`${API_BASE}/mine`, {
-      headers: { "Authorization": `Bearer ${localStorage.getItem('token')}` }
-    });
-    const data = await res.json();
-    if (data.success) renderPosts(data.data || []);
-  } catch (err) { console.error(err); }
+    // 1. CHECK CACHE
+    const cached = localStorage.getItem(CACHE_KEY);
+    const cachedTs = localStorage.getItem(CACHE_TS_KEY);
+    const token = localStorage.getItem('token');
+    
+    if (cached && cachedTs && (Date.now() - Number(cachedTs)) < SEVEN_DAYS) {
+      try {
+        const cachedData = JSON.parse(cached);
+        // Render cached data immediately
+        console.log("Loading 'My Posts' from cache immediately");
+        renderPosts(cachedData);
+        
+        // Validate in background
+        const tsRes = await fetch(`${API_BASE}/mine/last-update`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        const tsData = await tsRes.json();
+        
+        if (tsData.success && tsData.timestamp <= Number(cachedTs) && tsData.total === cachedData.length) {
+          console.log("Cache is valid");
+          return;
+        }
+        console.log("Cache is stale, revalidating...");
+      } catch (e) {
+        console.warn("Cache timestamp check failed, falling back to fetch", e);
+      }
+    }
+
+    // 2. FETCH FRESH DATA
+    await fetchAndCacheMyPosts();
+  } catch (err) { 
+    console.error(err); 
+    els.postsList.innerHTML = `<div class="alert alert-error">Error loading posts. Please try refreshing.</div>`;
+  }
 }
 
 function renderPosts(posts) {
@@ -445,7 +503,10 @@ async function deletePost(id) {
       method: "DELETE",
       headers: { "Authorization": `Bearer ${localStorage.getItem('token')}` }
     });
-    if (res.ok) await loadMyPosts();
+    if (res.ok) {
+      clearMineCache();
+      await loadMyPosts();
+    }
   } catch (err) { console.error(err); }
 }
 
@@ -458,7 +519,10 @@ document.querySelectorAll(".filter-btn").forEach(btn => {
   });
 });
 
-document.getElementById("refreshBtn").addEventListener("click", loadMyPosts);
+document.getElementById("refreshBtn").addEventListener("click", () => {
+  clearMineCache();
+  loadMyPosts();
+});
 
 // NDIS Number Toggle
 els.ndisStatus.addEventListener("change", function() {

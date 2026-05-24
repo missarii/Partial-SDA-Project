@@ -103,6 +103,22 @@ router.get("/last-update", async (req, res) => {
   }
 });
 
+// get mine last update timestamp and count
+router.get("/mine/last-update", authenticate, async (req, res) => {
+  try {
+    const email = req.user.email;
+    const latest = await Therapy.findOne({ posterEmail: email }).sort({ updatedAt: -1 }).select("updatedAt").lean();
+    const total = await Therapy.countDocuments({ posterEmail: email });
+    res.json({ 
+      success: true, 
+      timestamp: latest ? new Date(latest.updatedAt).getTime() : 0,
+      total: total
+    });
+  } catch (err) {
+    res.json({ success: false, timestamp: 0, total: 0 });
+  }
+});
+
 // get public (approved) posts with optional filters
 router.get("/public", async (req, res) => {
   try {
