@@ -1,12 +1,15 @@
-const API_BASE = "/therapy";
-const CACHE_KEY = "therapy_org_mine_data";
+const API_BASE     = "/therapy";
+const CACHE_KEY    = "therapy_org_mine_data";
 const CACHE_TS_KEY = "therapy_org_mine_ts";
-const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
+const SEVEN_DAYS   = 7 * 24 * 60 * 60 * 1000;
+const PAGE_SIZE    = 10;
 
-let userEmail = null;
-let editingId = null;
+let userEmail     = null;
+let editingId     = null;
 let selectedFiles = [];
 let currentFilter = "all";
+let currentPage   = 1;
+let allMyPosts    = [];
 
 // ---------- DOM REFS ----------
 const els = {
@@ -356,72 +359,123 @@ els.resetBtn.addEventListener("click", resetForm);
 function clearMineCache() {
   localStorage.removeItem(CACHE_KEY);
   localStorage.removeItem(CACHE_TS_KEY);
+  allMyPosts  = [];
+  currentPage = 1;
+}
+
+// ---------- PAGINATION RENDERER ----------
+function renderPaginatedPosts() {
+  const filtered = currentFilter === "all"
+    ? allMyPosts
+    : allMyPosts.filter(p => p.status === currentFilter);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (currentPage > totalPages) currentPage = 1;
+
+  const page = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  renderPosts(page);
+  renderPagination(filtered.length, totalPages);
+}
+
+function renderPagination(total, totalPages) {
+  let pager = document.getElementById("postsPagination");
+  if (!pager) {
+    pager = document.createElement("div");
+    pager.id = "postsPagination";
+    pager.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:16px;";
+    els.postsList.parentElement.appendChild(pager);
+  }
+  if (totalPages <= 1) { pager.innerHTML = ""; return; }
+
+  const btn = (label, pg, active) =>
+    `<button onclick="goToPage(${pg})" style="display:inline-flex;align-items:center;justify-content:center;` +
+    `min-width:36px;height:36px;padding:0 10px;border-radius:10px;` +
+    `border:1px solid var(--border,rgba(0,0,0,0.12));cursor:pointer;font-size:.85rem;font-weight:600;transition:.2s;` +
+    (active ? `background:var(--primary,#4f46e5);color:#fff;border-color:var(--primary,#4f46e5);` : `background:var(--bg-card,#fff);color:var(--text-main,#111);`) +
+    `">${label}</button>`;
+
+  let html = `<span style="font-size:.85rem;color:var(--text-muted);margin-right:4px;">Page:</span>`;
+  if (currentPage > 1) html += btn('<i class="fa-solid fa-chevron-left"></i>', currentPage - 1, false);
+
+  let start = Math.max(1, Math.min(currentPage - 3, totalPages - 6));
+  let end   = Math.min(totalPages, start + 6);
+
+  if (start > 1) html += btn(1, 1, false) + `<span style="padding:0 4px;color:var(--text-muted);">…</span>`;
+  for (let i = start; i <= end; i++) html += btn(i, i, i === currentPage);
+  if (end < totalPages) html += `<span style="padding:0 4px;color:var(--text-muted);">…</span>` + btn(totalPages, totalPages, false);
+
+  if (currentPage < totalPages) html += btn('<i class="fa-solid fa-chevron-right"></i>', currentPage + 1, false);
+  html += `<span style="font-size:.8rem;color:var(--text-muted);margin-left:4px;">(${total} total)</span>`;
+  pager.innerHTML = html;
+}
+
+function goToPage(n) {
+  currentPage = n;
+  renderPaginatedPosts();
+  els.postsList.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 // ---------- LOAD MY POSTS ----------
-async function fetchAndCacheMyPosts() {
-  const token = localStorage.getItem('token');
-  const res = await fetch(`${API_BASE}/mine`, {
-    headers: { "Authorization": `Bearer ${token}` }
-  });
-  const data = await res.json();
-
-  if (data.success) {
-    localStorage.setItem(CACHE_KEY, JSON.stringify(data.data || []));
-    localStorage.setItem(CACHE_TS_KEY, Date.now().toString());
-    renderPosts(data.data || []);
-  } else {
-    els.postsList.innerHTML = `<div class="alert alert-error">Failed to load posts: ${data.message}</div>`;
+async function fetchAndCacheMyPosts(showLoader = true) {
+  if (showLoader) {
+    els.postsList.innerHTML = `<div class="loading"><div class="spinner"></div><div style="margin-top:10px">Loading your posts…</div></div>`;
   }
+  const token = localStorage.getItem('token');
+  const res   = await fetch(`${API_BASE}/mine`, { headers: { "Authorization": `Bearer ${token}` } });
+  const data  = await res.json();
+
+  if (!data.success) {
+    els.postsList.innerHTML = `<div class="alert alert-error">Failed to load posts. Please try the Refresh button.</div>`;
+    return;
+  }
+
+  allMyPosts = data.data || [];
+  localStorage.setItem(CACHE_KEY,    JSON.stringify(allMyPosts));
+  localStorage.setItem(CACHE_TS_KEY, Date.now().toString());
+  currentPage = 1;
+  renderPaginatedPosts();
 }
 
 async function loadMyPosts() {
   try {
-    // 1. CHECK CACHE
-    const cached = localStorage.getItem(CACHE_KEY);
+    const cached   = localStorage.getItem(CACHE_KEY);
     const cachedTs = localStorage.getItem(CACHE_TS_KEY);
-    const token = localStorage.getItem('token');
-    
+    const token    = localStorage.getItem('token');
+
     if (cached && cachedTs && (Date.now() - Number(cachedTs)) < SEVEN_DAYS) {
       try {
-        const cachedData = JSON.parse(cached);
-        // Render cached data immediately
-        console.log("Loading 'My Posts' from cache immediately");
-        renderPosts(cachedData);
-        
-        // Validate in background
-        const tsRes = await fetch(`${API_BASE}/mine/last-update`, {
-          headers: { "Authorization": `Bearer ${token}` }
-        });
+        allMyPosts = JSON.parse(cached);
+        console.log("[Cache] Rendering from localStorage immediately");
+        renderPaginatedPosts();
+
+        const tsRes  = await fetch(`${API_BASE}/mine/last-update`, { headers: { "Authorization": `Bearer ${token}` } });
         const tsData = await tsRes.json();
-        
-        if (tsData.success && tsData.timestamp <= Number(cachedTs) && tsData.total === cachedData.length) {
-          console.log("Cache is valid");
+
+        if (tsData.success && tsData.timestamp <= Number(cachedTs) && tsData.total === allMyPosts.length) {
+          console.log("[Cache] Valid — skipping DB fetch");
           return;
         }
-        console.log("Cache is stale, revalidating...");
+        console.log("[Cache] Stale — refreshing silently");
+        await fetchAndCacheMyPosts(false);
+        return;
       } catch (e) {
-        console.warn("Cache timestamp check failed, falling back to fetch", e);
+        console.warn("[Cache] Validation error, falling back", e);
       }
     }
-
-    // 2. FETCH FRESH DATA
     await fetchAndCacheMyPosts();
-  } catch (err) { 
-    console.error(err); 
-    els.postsList.innerHTML = `<div class="alert alert-error">Error loading posts. Please try refreshing.</div>`;
+  } catch (err) {
+    console.error(err);
+    els.postsList.innerHTML = `<div class="alert alert-error">Error loading posts. Please try the Refresh button.</div>`;
   }
 }
 
-function renderPosts(posts) {
-  let filtered = currentFilter === "all" ? posts : posts.filter(p => p.status === currentFilter);
-  
-  if (filtered.length === 0) {
+function renderPosts(posts) {  // receives the current PAGE slice only
+  if (posts.length === 0) {
     els.postsList.innerHTML = `<div class="small muted" style="text-align:center;padding:20px">No posts found.</div>`;
     return;
   }
   
-  els.postsList.innerHTML = filtered.map(p => `
+  els.postsList.innerHTML = posts.map(p => `
     <div class="post">
       <div class="status-badge status-${p.status}">${p.status.toUpperCase()}</div>
       <div style="font-size:0.8rem; color:var(--primary); font-weight:700; margin-bottom:4px;">${p.postType?.toUpperCase() || 'THERAPIST'}</div>
@@ -515,7 +569,12 @@ document.querySelectorAll(".filter-btn").forEach(btn => {
     document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
     e.currentTarget.classList.add("active");
     currentFilter = e.currentTarget.dataset.filter;
-    loadMyPosts();
+    currentPage = 1;
+    if (allMyPosts.length > 0) {
+      renderPaginatedPosts();
+    } else {
+      loadMyPosts();
+    }
   });
 });
 

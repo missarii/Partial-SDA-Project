@@ -5,14 +5,24 @@ let selectedFiles = [];
 let currentFilter = "all";
 let token = null;
 
-// Caching Constants
-const CACHE_KEY = "accommodation_mine_data";
-const CACHE_TS_KEY = "accommodation_mine_ts";
+// Caching + Pagination
+const CACHE_PRE  = "acc_mine_";       // acc_mine_{filter}_p{N}
+const CACHE_META = "acc_mine_meta_";  // acc_mine_meta_{filter} → {total,pages}
+const CACHE_TS   = "acc_mine_ts";     // shared last-fetch timestamp
 const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
+const PAGE_SIZE  = 10;
+let currentPage  = 1;
+let totalPages   = 1;
+let totalCount   = 0;
+
+function pageKey(filter, page) { return `${CACHE_PRE}${filter}_p${page}`; }
+function metaKey(filter)       { return `${CACHE_META}${filter}`; }
 
 function clearMineCache() {
-  localStorage.removeItem(CACHE_KEY);
-  localStorage.removeItem(CACHE_TS_KEY);
+  Object.keys(localStorage)
+    .filter(k => k.startsWith("acc_mine_"))
+    .forEach(k => localStorage.removeItem(k));
+  currentPage = 1; totalPages = 1; totalCount = 0;
 }
 
 // ---------- INIT ----------
@@ -368,76 +378,133 @@ els.updateBtn.addEventListener("click", async () => {
 
 els.resetBtn.addEventListener("click", resetForm);
 
-// ---------- LOAD MY POSTS ----------
-async function fetchAndCacheMyPosts() {
-  const res = await fetch(`${API_BASE}/mine`, {
+// ---------- PAGINATION RENDERER ----------
+function renderPagination(total, pages) {
+  let pager = document.getElementById("postsPagination");
+  if (!pager) {
+    pager = document.createElement("div");
+    pager.id = "postsPagination";
+    pager.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:16px;";
+    els.postsList.parentElement.appendChild(pager);
+  }
+  if (pages <= 1) { pager.innerHTML = ""; return; }
+
+  const s = (active) =>
+    `display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;` +
+    `padding:0 10px;border-radius:10px;border:1px solid var(--border-color,rgba(0,0,0,0.12));` +
+    `cursor:pointer;font-size:.85rem;font-weight:600;transition:.2s;` +
+    (active ? `background:var(--primary,#4f46e5);color:#fff;border-color:var(--primary,#4f46e5);`
+            : `background:var(--bg-card,#fff);color:var(--text-main,#111);`);
+
+  let html = `<span style="font-size:.85rem;color:var(--text-muted);margin-right:4px;">Page:</span>`;
+  if (currentPage > 1) html += `<button onclick="goToPage(${currentPage-1})" style="${s(false)}"><i class="fa-solid fa-chevron-left"></i></button>`;
+
+  let st = Math.max(1, Math.min(currentPage - 3, pages - 6));
+  let en = Math.min(pages, st + 6);
+  if (st > 1) html += `<button onclick="goToPage(1)" style="${s(false)}">1</button><span style="padding:0 4px;color:var(--text-muted);">…</span>`;
+  for (let i = st; i <= en; i++) html += `<button onclick="goToPage(${i})" style="${s(i===currentPage)}">${i}</button>`;
+  if (en < pages) html += `<span style="padding:0 4px;color:var(--text-muted);">…</span><button onclick="goToPage(${pages})" style="${s(false)}">${pages}</button>`;
+
+  if (currentPage < pages) html += `<button onclick="goToPage(${currentPage+1})" style="${s(false)}"><i class="fa-solid fa-chevron-right"></i></button>`;
+  html += `<span style="font-size:.8rem;color:var(--text-muted);margin-left:4px;">(${total} total)</span>`;
+  pager.innerHTML = html;
+}
+
+// ---------- FETCH A PAGE (with per-page cache) ----------
+async function fetchPage(page, showLoader = true) {
+  if (showLoader) {
+    els.postsList.innerHTML = `<div class="loading"><div class="spinner"></div><div style="margin-top:10px">Loading your posts…</div></div>`;
+  }
+  const statusParam = currentFilter !== "all" ? `&status=${currentFilter}` : "";
+  const res  = await fetch(`${API_BASE}/mine?page=${page}&limit=${PAGE_SIZE}${statusParam}`, {
     headers: { "Authorization": `Bearer ${token}` }
   });
   const data = await res.json();
+  if (!data.success) throw new Error(data.message || "Fetch failed");
 
-  if (!data.success) {
-    els.postsList.innerHTML = `<div class="alert alert-error">Failed to load posts: ${data.message}</div>`;
-    return;
-  }
+  totalCount = data.totalCount;
+  totalPages = data.totalPages;
 
-  localStorage.setItem(CACHE_KEY, JSON.stringify(data.data || []));
-  localStorage.setItem(CACHE_TS_KEY, Date.now().toString());
+  // Cache this page safely (ignore quota errors)
+  try {
+    localStorage.setItem(pageKey(currentFilter, page), JSON.stringify(data.data || []));
+    localStorage.setItem(metaKey(currentFilter), JSON.stringify({ total: totalCount, pages: totalPages }));
+    localStorage.setItem(CACHE_TS, Date.now().toString());
+  } catch (e) { /* quota exceeded — skip caching, still render */ }
 
-  renderPosts(data.data || []);
+  return data.data || [];
 }
 
+// ---------- LOAD MY POSTS ----------
 async function loadMyPosts() {
   try {
-    // 1. CHECK CACHE
-    const cached = localStorage.getItem(CACHE_KEY);
-    const cachedTs = localStorage.getItem(CACHE_TS_KEY);
-    
-    if (cached && cachedTs && (Date.now() - Number(cachedTs)) < SEVEN_DAYS) {
+    const cachedTs   = localStorage.getItem(CACHE_TS);
+    const cachedPage = localStorage.getItem(pageKey(currentFilter, currentPage));
+    const cachedMeta = localStorage.getItem(metaKey(currentFilter));
+
+    if (cachedTs && cachedPage && cachedMeta && (Date.now() - Number(cachedTs)) < SEVEN_DAYS) {
+      // Render from cache immediately
+      const meta = JSON.parse(cachedMeta);
+      totalCount = meta.total; totalPages = meta.pages;
+      console.log("[Cache] Rendering page", currentPage, "from localStorage");
+      renderPosts(JSON.parse(cachedPage));
+      renderPagination(totalCount, totalPages);
+
+      // Background validate
       try {
-        const cachedData = JSON.parse(cached);
-        // Render cached data immediately
-        console.log("Loading 'My Posts' from cache immediately");
-        renderPosts(cachedData);
-        
-        // Validate in background
-        const tsRes = await fetch(`${API_BASE}/mine/last-update`, {
-          headers: { "Authorization": `Bearer ${token}` }
-        });
+        const allMeta = localStorage.getItem(metaKey("all"));
+        const allTotal = allMeta ? JSON.parse(allMeta).total : totalCount;
+        const tsRes  = await fetch(`${API_BASE}/mine/last-update`, { headers: { "Authorization": `Bearer ${token}` } });
         const tsData = await tsRes.json();
-        
-        if (tsData.success && tsData.timestamp <= Number(cachedTs) && tsData.total === cachedData.length) {
-          console.log("Cache is valid");
+        if (tsData.success && tsData.timestamp <= Number(cachedTs) && tsData.total === allTotal) {
+          console.log("[Cache] Valid — skipping DB fetch");
           return;
         }
-        console.log("Cache is stale, revalidating...");
-      } catch (e) {
-        console.warn("Cache timestamp check failed, falling back to fetch", e);
-      }
+        console.log("[Cache] Stale — clearing and re-fetching");
+        clearMineCache();
+      } catch (e) { /* ignore validation errors */ }
     }
 
-    // 2. FETCH FRESH DATA
-    await fetchAndCacheMyPosts();
+    // Fetch from server
+    const posts = await fetchPage(currentPage);
+    renderPosts(posts);
+    renderPagination(totalCount, totalPages);
   } catch (err) {
     console.error(err);
-    els.postsList.innerHTML = `<div class="alert alert-error">Error loading posts. Please try refreshing.</div>`;
+    els.postsList.innerHTML = `<div class="alert alert-error">Error loading posts. Please try the Refresh button.</div>`;
   }
+}
+
+function goToPage(n) {
+  currentPage = n;
+  const cachedTs   = localStorage.getItem(CACHE_TS);
+  const cachedPage = localStorage.getItem(pageKey(currentFilter, n));
+  const cachedMeta = localStorage.getItem(metaKey(currentFilter));
+
+  if (cachedTs && cachedPage && cachedMeta && (Date.now() - Number(cachedTs)) < SEVEN_DAYS) {
+    const meta = JSON.parse(cachedMeta);
+    totalCount = meta.total; totalPages = meta.pages;
+    renderPosts(JSON.parse(cachedPage));
+    renderPagination(totalCount, totalPages);
+  } else {
+    fetchPage(n, true)
+      .then(posts => { renderPosts(posts); renderPagination(totalCount, totalPages); })
+      .catch(err => {
+        console.error(err);
+        els.postsList.innerHTML = `<div class="alert alert-error">Error loading page. Please try again.</div>`;
+      });
+  }
+  els.postsList.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function renderPosts(posts) {
-  // Filter by current filter
-  let filtered = posts;
-  if (currentFilter !== "all") {
-    filtered = posts.filter(p => p.status === currentFilter);
-  }
-
-  if (filtered.length === 0) {
+  if (posts.length === 0) {
     els.postsList.innerHTML = `<div class="small muted" style="text-align:center;padding:20px"><i class="fa-solid fa-box-open" style="font-size: 2rem; opacity: 0.5; margin-bottom: 10px;"></i><br>No posts found in the '${currentFilter}' category.</div>`;
     return;
   }
 
   els.postsList.innerHTML = "";
-
-  for (const post of filtered) {
+  for (const post of posts) {
     const el = document.createElement("div");
     el.className = "post";
 
@@ -619,7 +686,8 @@ document.querySelectorAll(".filter-btn").forEach(btn => {
     document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
     e.currentTarget.classList.add("active");
     currentFilter = e.currentTarget.dataset.filter;
-    loadMyPosts();
+    currentPage = 1;   // reset to page 1 on filter change
+    loadMyPosts();     // fetch from server (or per-page cache)
   });
 });
 

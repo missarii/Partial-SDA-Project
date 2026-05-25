@@ -229,8 +229,26 @@ router.post("/:id/photo", authenticate, upload.array("photos", 1), async (req, r
 
 // Get user's posts
 router.get("/mine", authenticate, async (req, res) => {
-  const list = await Therapy.find({ posterEmail: req.user.email }).sort({ createdAt: -1 });
-  res.json({ success: true, data: list });
+  try {
+    const email = req.user.email;
+    const page  = parseInt(req.query.page) || 0;  // 0 = all
+    const limit = parseInt(req.query.limit) || 10;
+
+    const totalCount = await Therapy.countDocuments({ posterEmail: email });
+
+    let query = Therapy.find({ posterEmail: email }).sort({ createdAt: -1 });
+    if (page > 0) {
+      query = query.skip((page - 1) * limit).limit(limit);
+    }
+
+    const list = await query.lean();
+    const totalPages = page > 0 ? Math.ceil(totalCount / limit) : 1;
+
+    res.json({ success: true, data: list, totalCount, totalPages, page: page || 1 });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
 });
 
 // Get single post

@@ -279,12 +279,27 @@ router.get("/public", async (req, res) => {
 // get posts by poster email
 router.get("/mine", authenticate, async (req, res) => {
   try {
-    const email = req.user.email;
-    // OPTIMIZATION: Also slice photos here so the "My Posts" list loads fast but has a preview.
-    const list = await Accommodation.find({ posterEmail: email })
+    const email  = req.user.email;
+    const page   = parseInt(req.query.page)  || 0;   // 0 = all
+    const limit  = parseInt(req.query.limit) || 10;
+    const status = req.query.status && req.query.status !== "all" ? req.query.status : null;
+
+    const filter = status ? { posterEmail: email, status } : { posterEmail: email };
+
+    const totalCount = await Accommodation.countDocuments(filter);
+
+    let query = Accommodation.find(filter)
       .sort({ createdAt: -1 })
       .select({ photos: { $slice: 1 } });
-    res.json({ success: true, data: list });
+
+    if (page > 0) {
+      query = query.skip((page - 1) * limit).limit(limit);
+    }
+
+    const list = await query.lean();
+    const totalPages = page > 0 ? Math.ceil(totalCount / limit) : 1;
+
+    res.json({ success: true, data: list, totalCount, totalPages, page: page || 1 });
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false });
